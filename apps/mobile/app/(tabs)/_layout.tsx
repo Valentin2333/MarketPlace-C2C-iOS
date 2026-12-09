@@ -4,7 +4,7 @@ import { useColorTokens } from "@/theme";
 export default function TabsLayout() {
   const tokens = useColorTokens();
   return (
-    <NativeTabs minimizeBehavior="onScrollDown" tintColor={tokens.primary}>
+    <NativeTabs minimizeBehavior="onScrollDown" tintColor={tokens.tint}>
       <NativeTabs.Trigger name="(browse)">
         <NativeTabs.Trigger.Label>Browse</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
