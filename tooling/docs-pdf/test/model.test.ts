@@ -83,6 +83,20 @@ describe("checkDocument", () => {
     expect(stats.citations).toBe(1);
   });
 
+  it("fails on a source that is never cited", () => {
+    const chapters = sampleChapters("99-sources.md#s1").map((entry) =>
+      entry.number === 99
+        ? { ...entry, body: `${entry.body}| <a id="s2"></a>S2 | Two |\n` }
+        : entry,
+    );
+    const { problems } = checkDocument(
+      parseDocument(createMarkdown(), chapters),
+    );
+    expect(problems.map((p) => p.message)).toContain(
+      "source S2 is never cited; cite it or remove it and renumber",
+    );
+  });
+
   it("requires the timeline to open chapter 1", () => {
     const chapters = sampleChapters("99-sources.md#s1");
     const fixed = chapters.map((entry) =>

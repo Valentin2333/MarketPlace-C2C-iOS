@@ -1,5 +1,6 @@
 import path from "node:path";
 import {
+  type Chapter,
   COVER_CHAPTER,
   isNumberedChapter,
   SOURCES_CHAPTER,
@@ -37,6 +38,13 @@ export interface CheckResult {
 }
 
 const SCREENS_DIR = path.join(repoRoot, "docs", "assets", "screens");
+
+function sourceLine(chapter: Chapter | undefined, id: string): number {
+  if (!chapter) return 1;
+  const at = chapter.body.indexOf(`id="${id}"`);
+  if (at === -1) return 1;
+  return chapter.bodyLineOffset + chapter.body.slice(0, at).split("\n").length;
+}
 
 export function checkDocument(model: DocModel): CheckResult {
   const problems: Problem[] = [...model.problems];
@@ -169,6 +177,25 @@ export function checkDocument(model: DocModel): CheckResult {
         citations += 1;
       }
     }
+  }
+
+  const sourcesFile = sourcesEntry?.chapter.file ?? "99-sources.md";
+  for (const id of sourceIds) {
+    if (!cited.has(id)) {
+      problems.push({
+        file: sourcesFile,
+        line: sourceLine(sourcesEntry?.chapter, id),
+        message: `source ${id.toUpperCase()} is never cited; cite it or remove it and renumber`,
+      });
+    }
+  }
+  const expected = sourceIds.map((_id, index) => `s${index + 1}`);
+  if (sourceIds.join() !== expected.join()) {
+    problems.push({
+      file: sourcesFile,
+      line: 1,
+      message: "source ids must run S1, S2, … without gaps, in order",
+    });
   }
 
   const allShots = chapters.flatMap((entry) => entry.screenshots);
