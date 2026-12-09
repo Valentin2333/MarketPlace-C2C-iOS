@@ -15,6 +15,19 @@
     "test": {
       "dependsOn": ["^build"]
     },
+    "@marketplace/mobile#typecheck": {
+      "dependsOn": [],
+      "passThroughEnv": ["CI", "EXPO_NO_TELEMETRY"]
+    },
+    "@marketplace/mobile#test": {
+      "dependsOn": []
+    },
+    "@marketplace/mobile#build": {
+      "dependsOn": ["^build"],
+      "env": ["EXPO_PUBLIC_*", "APP_VARIANT"],
+      "passThroughEnv": ["CI", "EXPO_NO_TELEMETRY"],
+      "outputs": ["dist/**"]
+    },
     "@marketplace/web#build": {
       "dependsOn": ["^build"],
       "env": ["VITE_*"],
