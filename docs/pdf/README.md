@@ -31,7 +31,7 @@ The chapters are in `src/`. The build joins them in file-name order. There are 5
 | `10-costs-and-accounts.md` | 10. Costs and accounts | 2 |
 | `11-risks-and-open-questions.md` | 11. Risks and open questions | 2 |
 | `90-glossary.md` | Glossary (about 168 terms) | 1 |
-| `99-sources.md` | Sources S1 to S165 | 1 |
+| `99-sources.md` | Sources S1 to S160 | 1 |
 
 ## 2. Pipeline notes
 
@@ -134,12 +134,12 @@ These were researched on 2026-12-09 and no official source settled them. The tex
 | Apple enrollment | How long Apple's own enrollment review takes (the D-U-N-S part is documented) | Ch 1, 7 |
 | App name | Whether "MarketPlace" is free in App Store Connect | Ch 7 |
 | App Privacy | Whether a typed city should be declared as "Coarse location" (owner's call) | Ch 7 |
-| Encryption | Whether the year-end self-classification report applies (S59 says "might") | Ch 7, Q16 in ch 11 |
+| Encryption | Whether the year-end self-classification report applies (S58 says "might") | Ch 7, Q16 in ch 11 |
 | Guideline 1.2 | Any number behind "timely responses" to reports | Ch 11 (Q6 proposes a 24-hour target) |
 | Apple design tools | Whether SF Symbols 8 and Icon Composer 2 are out of beta | Ch 11 |
 | Signing lifetimes | Exact validity of distribution certificates and App Store profiles (the technotes say "typically" one year) | Ch 7, 11 |
-| Certificate limit | Apple allows one distribution certificate of each type per team, Expo's docs say up to three per account (S51 vs S80) | Ch 7, 11 (N5), 99 |
-| Accessibility Nutrition Labels | When they become required (S35 gives no date) | Ch 6 |
+| Certificate limit | Apple allows one distribution certificate of each type per team, Expo's docs say up to three per account (S50 vs S79) | Ch 7, 11 (N5), 99 |
+| Accessibility Nutrition Labels | When they become required (S34 gives no date) | Ch 6 |
 | iPhone SE | Whether it runs iOS 27 | Ch 6 |
 | Play target API | The next deadline after API 36 (none announced) | Ch 11 |
 | Android 18 | Its API level | Ch 11 |

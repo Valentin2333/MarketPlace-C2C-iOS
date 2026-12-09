@@ -70,7 +70,7 @@ Every screen handles the same eleven cases the same way.
 
 ## 2.3 Navigation map
 
-The app uses Apple's own tab bar through Expo Router **NativeTabs**, so on iOS 26 and later it gets the floating Liquid Glass look and minimizes when the user scrolls [S70](99-sources.md#s70) [S38](99-sources.md#s38). Five tabs: **Browse · Favorites · Sell · Inbox · Profile**.
+The app uses Apple's own tab bar through Expo Router **NativeTabs**, so on iOS 26 and later it gets the floating Liquid Glass look and minimizes when the user scrolls [S69](99-sources.md#s69) [S37](99-sources.md#s37). Five tabs: **Browse · Favorites · Sell · Inbox · Profile**.
 
 ```mermaid
 flowchart TB
@@ -113,7 +113,7 @@ flowchart TB
 | **URLs mirror the website** | `/listings/123` opens the same listing in the browser, in the web preview and (later) from a Universal Link |
 | **Sheets, not pop-ups** | Filters, report and the camera explainer are sheets with a grabber and a medium height; New listing is a full-height sheet that asks before discarding changes |
 | **No search tab in v1** | Search lives at the top of Browse |
-| **Sell is a section, not an action tab** | Apple's guidance says tabs are for navigation, not actions [S38](99-sources.md#s38). The Sell tab shows "Your listings" and a **List an item** button. |
+| **Sell is a section, not an action tab** | Apple's guidance says tabs are for navigation, not actions [S37](99-sources.md#s37). The Sell tab shows "Your listings" and a **List an item** button. |
 | **Badges** | Inbox shows the number of unread conversations; Profile shows a dot for admins with unseen reports |
 
 ## 2.4 Key flows
@@ -385,7 +385,7 @@ flowchart TB
     R -- "error" --> ERR
 ```
 
-*Figure 2.8: If the account uses Sign in with Apple, the server also revokes the Apple token, as Apple asks [S31](99-sources.md#s31) [S34](99-sources.md#s34).*
+*Figure 2.8: If the account uses Sign in with Apple, the server also revokes the Apple token, as Apple asks [S31](99-sources.md#s31) [S33](99-sources.md#s33).*
 
 ### 2.4.10 Moderation (J7)
 

@@ -75,7 +75,7 @@ The brand colour is **sky blue**: `#38bdf8` on the dark theme and `#0284c7` on t
 
 ### Contrast fixes found during planning
 
-Contrast is measured with the WCAG 2.x formula: **4.5 : 1** for normal text, **3 : 1** for large text and for control outlines. Apple's accessibility guidance uses the same thresholds [S46](99-sources.md#s46).
+Contrast is measured with the WCAG 2.x formula: **4.5 : 1** for normal text, **3 : 1** for large text and for control outlines. Apple's accessibility guidance uses the same thresholds [S45](99-sources.md#s45).
 
 | Pair | Ratio before | Problem | Fix | Ratio after |
 |---|---|---|---|---|
@@ -89,7 +89,7 @@ Contrast is measured with the WCAG 2.x formula: **4.5 : 1** for normal text, **3
 
 ## 4.4 Type
 
-The app uses Apple's system font (**SF Pro**) and Apple's built-in text styles, so text grows and shrinks with the user's Dynamic Type setting [S41](99-sources.md#s41).
+The app uses Apple's system font (**SF Pro**) and Apple's built-in text styles, so text grows and shrinks with the user's Dynamic Type setting [S40](99-sources.md#s40).
 
 | Style | Default size (pt) | Used for |
 |---|---|---|
@@ -105,7 +105,7 @@ The app uses Apple's system font (**SF Pro**) and Apple's built-in text styles, 
 | Caption 1 | 12 | Metadata |
 | Caption 2 | 11 | Chat time and status |
 
-Apple's minimum readable size is 11 pt, which is the smallest style used [S41](99-sources.md#s41).
+Apple's minimum readable size is 11 pt, which is the smallest style used [S40](99-sources.md#s40).
 
 ## 4.5 Spacing, radii, elevation and motion
 
@@ -127,7 +127,7 @@ Apple's minimum readable size is 11 pt, which is the smallest style used [S41](9
 | `Avatar`, `Badge`, `Chip` | Small identity and status elements | Badges capped at 1.5× text size |
 | `SearchBar`, `FilterSheet` | Search and filters | Filters as a medium-height sheet |
 | `PhotoPicker` | Pick, take, reorder and remove photos | Library without a prompt; camera just in time |
-| `FormField`, `PrimaryButton`, `SocialAuthButton` | Forms and buttons | Apple and Google buttons the same size [S48](99-sources.md#s48) |
+| `FormField`, `PrimaryButton`, `SocialAuthButton` | Forms and buttons | Apple and Google buttons the same size [S47](99-sources.md#s47) |
 | `TurnstileWidget` | The bot-check WebView | Login and sign-up only |
 | `ChatBubble`, `Composer` | Chat | Bubbles are content (no glass); the composer is a control (glass) |
 | `ListRow`, `SegmentedControl`, `ReasonList` | Settings, moderation and report lists | — |
@@ -151,7 +151,7 @@ flowchart TB
     NAVL -- "floats above" --> CONT
 ```
 
-*Figure 4.2: Apple's rule applied: Liquid Glass only on the navigation and controls layer, never on content [S37](99-sources.md#s37).*
+*Figure 4.2: Apple's rule applied: Liquid Glass only on the navigation and controls layer, never on content [S36](99-sources.md#s36).*
 
 ## 4.7 Light and dark
 
@@ -196,30 +196,30 @@ Visuals to be updated with final screenshots after the design review (milestone 
 | **Contrast** | 4.5 : 1 for text, 3 : 1 for large text and outlines; fixes in §4.3 | `check-contrast.ts` in CI |
 | **Dynamic Type** | Text scales at every size, including the largest accessibility sizes; from a 1.8× text scale, grids become one column and buttons stack. Size caps only on badges (max 1.5×). | Every screen tested at default, xxxLarge and AX5; 200 % zoom on the web preview |
 | **VoiceOver** | Every control has a label, role and state; cards read "title, price, city"; swipe and long-press actions also exist as custom actions; sheets move focus to their title | Manual VoiceOver pass per screen |
-| **Touch targets** | At least 44 × 44 pt (visual minimum 28 pt, enlarged with `hitSlop`); 8 pt between targets. Apple's default control size is 44 × 44 pt and the minimum 28 × 28 pt [S46](99-sources.md#s46). | A component test asserts ≥ 44 pt for every pressable in `src/ui` |
-| **Reduce Motion** | Cross-fades instead of slides; no shimmer; heart toggles with opacity, not a bounce [S44](99-sources.md#s44) | Manual pass with the setting on |
+| **Touch targets** | At least 44 × 44 pt (visual minimum 28 pt, enlarged with `hitSlop`); 8 pt between targets. Apple's default control size is 44 × 44 pt and the minimum 28 × 28 pt [S45](99-sources.md#s45). | A component test asserts ≥ 44 pt for every pressable in `src/ui` |
+| **Reduce Motion** | Cross-fades instead of slides; no shimmer; heart toggles with opacity, not a bounce [S43](99-sources.md#s43) | Manual pass with the setting on |
 | **Reduce Transparency** | Glass bars and blurred chips become solid `surfaceSolid` | Manual pass |
 | **Increase Contrast** | High-contrast colour variants for muted text, borders and links | Manual pass |
 | **Colour alone** | Unread is bold text plus a dot plus the word "unread"; errors have an icon and text | Review |
 
 ## 4.9 How Apple's design guidelines were applied
 
-The **Human Interface Guidelines (HIG)** are Apple's design rules. Their current visual language, **Liquid Glass**, was introduced with iOS 26 and refined at WWDC26; no new design language was announced for iOS 27 [S36](99-sources.md#s36), **as of 2026-12-09**.
+The **Human Interface Guidelines (HIG)** are Apple's design rules. Their current visual language, **Liquid Glass**, was introduced with iOS 26 and refined at WWDC26; no new design language was announced for iOS 27 [S35](99-sources.md#s35), **as of 2026-12-09**.
 
 | HIG guidance | How the app applies it | Source |
 |---|---|---|
-| Liquid Glass is for navigation and controls only, "Don't use Liquid Glass in the content layer" | Glass on the tab bar, navigation bar, composer and floating controls; cards, photos and bubbles stay solid | [S37](99-sources.md#s37) |
-| Tab bars are for navigation, not actions; they float and can minimize on scroll | Five NativeTabs that minimize on scroll; Sell is a section, not an action tab | [S38](99-sources.md#s38) [S70](99-sources.md#s70) |
-| Large titles help people stay oriented and collapse on scroll | Large titles on tab roots | [S39](99-sources.md#s39) |
-| Sheets with detents and a grabber; Cancel leading, Done trailing; confirm before discarding changes | Filters, report and explainers as medium sheets; New listing as a full-height sheet that asks before discarding | [S40](99-sources.md#s40) |
-| Context menu items must also exist in the main interface | Every long-press action is also in a visible ⋯ menu | [S50](99-sources.md#s50) |
-| SF Symbols for icons; custom symbols need labels | All icons are SF Symbols (web fallbacks on the preview) | [S47](99-sources.md#s47) |
-| Use system haptic patterns by meaning, not excessively | Selection on the heart; light impact on send; success on publish and report; warning before destructive confirms; error on validation | [S45](99-sources.md#s45) |
-| Colours must work in light, dark and increased contrast | Both themes from one token map; high-contrast variants | [S42](99-sources.md#s42) |
-| Respect safe areas; adapt by size class, not device | Layouts follow size classes, which also prepares for iPhone Duo | [S43](99-sources.md#s43) |
-| Make motion optional | Reduce Motion fallbacks for every animation | [S44](99-sources.md#s44) |
-| Sign in with Apple button no smaller than other sign-in buttons | Apple and Google buttons share one size | [S48](99-sources.md#s48) |
-| Layered app icon (Icon Composer) for Liquid Glass effects | Icon to be designed in Icon Composer (needs a Mac) | [S49](99-sources.md#s49) |
+| Liquid Glass is for navigation and controls only, "Don't use Liquid Glass in the content layer" | Glass on the tab bar, navigation bar, composer and floating controls; cards, photos and bubbles stay solid | [S36](99-sources.md#s36) |
+| Tab bars are for navigation, not actions; they float and can minimize on scroll | Five NativeTabs that minimize on scroll; Sell is a section, not an action tab | [S37](99-sources.md#s37) [S69](99-sources.md#s69) |
+| Large titles help people stay oriented and collapse on scroll | Large titles on tab roots | [S38](99-sources.md#s38) |
+| Sheets with detents and a grabber; Cancel leading, Done trailing; confirm before discarding changes | Filters, report and explainers as medium sheets; New listing as a full-height sheet that asks before discarding | [S39](99-sources.md#s39) |
+| Context menu items must also exist in the main interface | Every long-press action is also in a visible ⋯ menu | [S49](99-sources.md#s49) |
+| SF Symbols for icons; custom symbols need labels | All icons are SF Symbols (web fallbacks on the preview) | [S46](99-sources.md#s46) |
+| Use system haptic patterns by meaning, not excessively | Selection on the heart; light impact on send; success on publish and report; warning before destructive confirms; error on validation | [S44](99-sources.md#s44) |
+| Colours must work in light, dark and increased contrast | Both themes from one token map; high-contrast variants | [S41](99-sources.md#s41) |
+| Respect safe areas; adapt by size class, not device | Layouts follow size classes, which also prepares for iPhone Duo | [S42](99-sources.md#s42) |
+| Make motion optional | Reduce Motion fallbacks for every animation | [S43](99-sources.md#s43) |
+| Sign in with Apple button no smaller than other sign-in buttons | Apple and Google buttons share one size | [S47](99-sources.md#s47) |
+| Layered app icon (Icon Composer) for Liquid Glass effects | Icon to be designed in Icon Composer (needs a Mac) | [S48](99-sources.md#s48) |
 
 ## 4.10 Styling stack: Uniwind and Tailwind 4 (ADR 0004)
 
@@ -227,8 +227,8 @@ Components are styled with **Tailwind** class names (for example `bg-surface p-4
 
 | Option | Status on 2026-12-09 | Verdict |
 |---|---|---|
-| **Uniwind 1.14.1 + Tailwind 4.3.5** | Stable, MIT-licensed, works with Tailwind 4 [S162](99-sources.md#s162) | **Chosen (D1)**, after a Phase 1 spike |
-| NativeWind 4.2.7 + Tailwind 3.4.19 | Stable, but needs Tailwind v3 [S163](99-sources.md#s163) and officially targets Expo SDK 57, with open memory-leak issues on SDK 58 | Fallback |
+| **Uniwind 1.14.1 + Tailwind 4.3.5** | Stable, MIT-licensed, works with Tailwind 4 [S157](99-sources.md#s157) | **Chosen (D1)**, after a Phase 1 spike |
+| NativeWind 4.2.7 + Tailwind 3.4.19 | Stable, but needs Tailwind v3 [S158](99-sources.md#s158) and officially targets Expo SDK 57, with open memory-leak issues on SDK 58 | Fallback |
 | NativeWind 5 release candidate | Marked by its authors as not for production use | Rejected |
 
 ```mermaid

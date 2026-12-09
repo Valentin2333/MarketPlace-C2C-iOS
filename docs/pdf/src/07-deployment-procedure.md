@@ -54,7 +54,7 @@ flowchart TB
     A5 --> D1
 ```
 
-*Figure 7.1: Release swimlanes. Build processing time is from Expo's documentation [S81](99-sources.md#s81).*
+*Figure 7.1: Release swimlanes. Build processing time is from Expo's documentation [S80](99-sources.md#s80).*
 
 ## 7.2 Stage 1: Accounts
 
@@ -77,11 +77,11 @@ The program costs **99 USD per membership year**; prices may vary by region [S23
 
 ### Google Play Console (only if Android is added)
 
-A **US$25 one-time** fee [S101](99-sources.md#s101). New personal accounts must run a 14-day closed test with at least 12 testers before publishing [S102](99-sources.md#s102). See chapter 5.
+A **US$25 one-time** fee [S98](99-sources.md#s98). New personal accounts must run a 14-day closed test with at least 12 testers before publishing [S99](99-sources.md#s99). See chapter 5.
 
 ### Expo
 
-An Expo account is needed for EAS Build, Submit and Update. The free plan includes 15 iOS builds a month at low priority (chapter 10) [S94](99-sources.md#s94).
+An Expo account is needed for EAS Build, Submit and Update. The free plan includes 15 iOS builds a month at low priority (chapter 10) [S93](99-sources.md#s93).
 
 ## 7.3 Stage 2: Certificates, identifiers and profiles
 
@@ -113,25 +113,25 @@ flowchart TB
 | Credential | What it is | Lifetime and limits | Source |
 |---|---|---|---|
 | **App ID (bundle ID)** | `com.marketplacec2c.app` (placeholder, D12) with capabilities: Associated Domains, Sign in with Apple; Push Notifications later | Permanent; hard to change after the first upload | [S26](99-sources.md#s26) |
-| **Distribution certificate** | Proves the build comes from our team | "Typically a year"; Apple allows only one of each distribution type per team; Expo says up to 3 per account (the sources disagree) | [S51](99-sources.md#s51) [S52](99-sources.md#s52) [S80](99-sources.md#s80) |
-| **Provisioning profile** | Ties App ID, certificate and capabilities together | "Typically not more than a year"; regenerate when capabilities change or it expires; Expo says 12 months | [S53](99-sources.md#s53) [S54](99-sources.md#s54) [S80](99-sources.md#s80) |
-| **APNs key** | Lets the server send push notifications (roadmap) | Does not expire, can be revoked, can be downloaded only once; Expo allows 2 per account | [S55](99-sources.md#s55) [S56](99-sources.md#s56) [S80](99-sources.md#s80) |
-| **App Store Connect API key** | Lets EAS Submit upload builds without a password | Until revoked | [S81](99-sources.md#s81) |
+| **Distribution certificate** | Proves the build comes from our team | "Typically a year"; Apple allows only one of each distribution type per team; Expo says up to 3 per account (the sources disagree) | [S50](99-sources.md#s50) [S51](99-sources.md#s51) [S79](99-sources.md#s79) |
+| **Provisioning profile** | Ties App ID, certificate and capabilities together | "Typically not more than a year"; regenerate when capabilities change or it expires; Expo says 12 months | [S52](99-sources.md#s52) [S53](99-sources.md#s53) [S79](99-sources.md#s79) |
+| **APNs key** | Lets the server send push notifications (roadmap) | Does not expire, can be revoked, can be downloaded only once; Expo allows 2 per account | [S54](99-sources.md#s54) [S55](99-sources.md#s55) [S79](99-sources.md#s79) |
+| **App Store Connect API key** | Lets EAS Submit upload builds without a password | Until revoked | [S80](99-sources.md#s80) |
 
-**What expiry means for users.** If a certificate expires or is revoked while the membership is valid, apps already on the App Store are not affected; you just cannot upload new builds signed with it [S51](99-sources.md#s51). App Store apps are re-signed by Apple, so credentials only need to be valid at submission [S52](99-sources.md#s52).
+**What expiry means for users.** If a certificate expires or is revoked while the membership is valid, apps already on the App Store are not affected; you just cannot upload new builds signed with it [S50](99-sources.md#s50). App Store apps are re-signed by Apple, so credentials only need to be valid at submission [S51](99-sources.md#s51).
 
-**How EAS manages credentials.** On the first `eas build`, EAS offers to generate the distribution certificate, provisioning profile and push key and stores them on Expo's servers [S79](99-sources.md#s79). The team keeps that default (managed credentials). The App Store Connect API key for EAS Submit cannot be set up in non-interactive CI mode, so it is created once by hand [S81](99-sources.md#s81).
+**How EAS manages credentials.** On the first `eas build`, EAS offers to generate the distribution certificate, provisioning profile and push key and stores them on Expo's servers [S78](99-sources.md#s78). The team keeps that default (managed credentials). The App Store Connect API key for EAS Submit cannot be set up in non-interactive CI mode, so it is created once by hand [S80](99-sources.md#s80).
 
 ## 7.4 Stage 3: App Store Connect setup
 
 ### App record
 
-Creating an app needs the Account Holder, Admin or App Manager role, and the Account Holder must have signed the latest agreement [S61](99-sources.md#s61).
+Creating an app needs the Account Holder, Admin or App Manager role, and the Account Holder must have signed the latest agreement [S60](99-sources.md#s60).
 
 | Field | Value for MarketPlace |
 |---|---|
 | Platform | iOS |
-| Name | "MarketPlace" (2 to 30 characters [S62](99-sources.md#s62)); availability of the name is **unconfirmed** until the record is created |
+| Name | "MarketPlace" (2 to 30 characters [S61](99-sources.md#s61)); availability of the name is **unconfirmed** until the record is created |
 | Primary language | English (U.S.), the language v1 ships in |
 | Bundle ID | `com.marketplacec2c.app` |
 | SKU | An internal ID, for example `marketplace-ios-001` |
@@ -159,7 +159,7 @@ Whether a typed city should also be declared as "Coarse location" is a judgement
 
 ### Privacy manifest
 
-A **privacy manifest** (`PrivacyInfo.xcprivacy`) is a file inside the app listing collected data and the reasons for using certain system APIs [S13](99-sources.md#s13). It is generated from `app.config.ts` [S86](99-sources.md#s86):
+A **privacy manifest** (`PrivacyInfo.xcprivacy`) is a file inside the app listing collected data and the reasons for using certain system APIs [S13](99-sources.md#s13). It is generated from `app.config.ts` [S85](99-sources.md#s85):
 
 - `NSPrivacyTracking: false`.
 - Required-reason APIs, for example UserDefaults with reason `CA92.1`, plus any Apple reports by email after the first upload.
@@ -179,10 +179,10 @@ A **privacy manifest** (`PrivacyInfo.xcprivacy`) is a file inside the app listin
 
 ### Export compliance
 
-Apps must declare whether they use encryption. Using only the encryption built into iOS (for example HTTPS) is typically exempt from export documentation [S59](99-sources.md#s59).
+Apps must declare whether they use encryption. Using only the encryption built into iOS (for example HTTPS) is typically exempt from export documentation [S58](99-sources.md#s58).
 
-- `app.config.ts` sets `ITSAppUsesNonExemptEncryption: false`, so App Store Connect stops asking at every submission [S60](99-sources.md#s60).
-- Apple notes that apps using exempt encryption "might alternatively be required to submit a year-end self-classification report to the U.S. government" [S59](99-sources.md#s59). Whether this applies to MarketPlace is a legal question (**unconfirmed**).
+- `app.config.ts` sets `ITSAppUsesNonExemptEncryption: false`, so App Store Connect stops asking at every submission [S59](99-sources.md#s59).
+- Apple notes that apps using exempt encryption "might alternatively be required to submit a year-end self-classification report to the U.S. government" [S58](99-sources.md#s58). Whether this applies to MarketPlace is a legal question (**unconfirmed**).
 
 ### EU Digital Services Act (DSA) trader status
 
@@ -197,19 +197,19 @@ Every developer must declare whether they are a "trader", even without EU distri
 | iPad | Only if the app runs on iPad (it does not in v1) | [S12](99-sources.md#s12) |
 | iPhone Duo | From **April 2027**, required for apps built with the iOS 27.1 SDK or later: 1398 × 2034 (outer) and 2007 × 2853 (inner) | [S11](99-sources.md#s11) [S12](99-sources.md#s12) |
 | Format | 1 to 10 per size; JPEG or PNG; no transparency | [S12](99-sources.md#s12) |
-| Name, subtitle | 30 characters each | [S62](99-sources.md#s62) |
-| Promotional text | 170 characters | [S63](99-sources.md#s63) |
-| Description | 4,000 characters, required | [S63](99-sources.md#s63) |
-| Keywords | 100 bytes, required | [S63](99-sources.md#s63) |
-| What's New | 4,000 characters; required for every version after the first | [S63](99-sources.md#s63) |
-| Support URL | Required | [S63](99-sources.md#s63) |
-| Privacy Policy URL | Required for iOS apps | [S62](99-sources.md#s62) |
+| Name, subtitle | 30 characters each | [S61](99-sources.md#s61) |
+| Promotional text | 170 characters | [S62](99-sources.md#s62) |
+| Description | 4,000 characters, required | [S62](99-sources.md#s62) |
+| Keywords | 100 bytes, required | [S62](99-sources.md#s62) |
+| What's New | 4,000 characters; required for every version after the first | [S62](99-sources.md#s62) |
+| Support URL | Required | [S62](99-sources.md#s62) |
+| Privacy Policy URL | Required for iOS apps | [S61](99-sources.md#s61) |
 
 Screenshots must come from the real build: "inaccurate screenshots" is one of Apple's common rejection reasons [S27](99-sources.md#s27).
 
 ### Demo account and review notes
 
-If an app requires a login, App Review needs a working demo account, entered in **App Review Information**; it must not expire, and the backend must be live during review [S27](99-sources.md#s27) [S63](99-sources.md#s63).
+If an app requires a login, App Review needs a working demo account, entered in **App Review Information**; it must not expire, and the backend must be live during review [S27](99-sources.md#s27) [S62](99-sources.md#s62).
 
 - **Account:** `demo@example.com` (pre-verified, seeded with listings, favourites and a chat), plus a second account the reviewer can chat with.
 - **Notes:** how to report and block, where Moderation is (admin only, explained), that Sign in with Apple is enabled, and that no feature is hidden behind a remote switch (Guideline 2.5.19).
@@ -222,19 +222,19 @@ If an app requires a login, App Review needs a working demo account, entered in 
 | Current upload rule | Since 28 Apr 2026: built with **Xcode 26 or later** using the **iOS 26 SDK** | [S6](99-sources.md#s6) |
 | Deployment target | Since 9 Sep 2026: apps must target iOS 13 or later (ours is 16.4) | [S6](99-sources.md#s6) |
 | Next rule | From **April 2027**: built with the **iOS 27 SDK** or later; exact day **unconfirmed** (not yet on the Upcoming Requirements page) | [S7](99-sources.md#s7) [S8](99-sources.md#s8) |
-| Expo SDK 58 | Needs Xcode 26.4+, supports iOS 16.4+ | [S69](99-sources.md#s69) |
-| EAS build image | `macos-tahoe-26.6-xcode-27.1`, aliased `latest` and `sdk-58` | [S77](99-sources.md#s77) |
+| Expo SDK 58 | Needs Xcode 26.4+, supports iOS 16.4+ | [S68](99-sources.md#s68) |
+| EAS build image | `macos-tahoe-26.6-xcode-27.1`, aliased `latest` and `sdk-58` | [S76](99-sources.md#s76) |
 
-Building on EAS with the Xcode 27 image satisfies today's rule and the April 2027 rule. No local Mac is needed for store builds.
+Building on EAS with the Xcode 27 image satisfies today's rule and the April 2027 rule [S10](99-sources.md#s10). No local Mac is needed for store builds.
 
 ## 7.6 Stage 5: Build, submit and TestFlight
 
 | Step | Command or action | Notes |
 |---|---|---|
-| 1. Version | Set `version` (for example `1.0.0`) in `app.config.ts` | The build number is managed remotely by EAS: `appVersionSource: "remote"`, `autoIncrement: true` on the production profile [S78](99-sources.md#s78) |
+| 1. Version | Set `version` (for example `1.0.0`) in `app.config.ts` | The build number is managed remotely by EAS: `appVersionSource: "remote"`, `autoIncrement: true` on the production profile [S77](99-sources.md#s77) |
 | 2. Build | `eas build --platform ios --profile production` | Runs on EAS macOS workers |
-| 3. Submit | `eas submit --platform ios`, or `eas build --auto-submit` | Needs a paid account, the `ascAppId` and an App Store Connect API key [S81](99-sources.md#s81) |
-| 4. Processing | Automatic | The build appears in TestFlight after processing, usually 10–15 minutes [S81](99-sources.md#s81) |
+| 3. Submit | `eas submit --platform ios`, or `eas build --auto-submit` | Needs a paid account, the `ascAppId` and an App Store Connect API key [S80](99-sources.md#s80) |
+| 4. Processing | Automatic | The build appears in TestFlight after processing, usually 10–15 minutes [S80](99-sources.md#s80) |
 | 5. Internal test | Internal testers install from TestFlight | Up to 100 team members [S30](99-sources.md#s30) |
 | 6. External test | Public link group | First build goes through Beta App Review [S30](99-sources.md#s30) |
 | 7. Submit for review | Attach the build to the version, complete metadata, press Submit | — |
@@ -243,12 +243,12 @@ Building on EAS with the Xcode 27 image satisfies today's rule and the April 202
 
 | Option | When to use | Source |
 |---|---|---|
-| Manually release this version | v1.0, so launch can be announced | [S64](99-sources.md#s64) |
-| Automatically release after approval | Routine updates | [S64](99-sources.md#s64) |
-| Automatically release, no earlier than a date | Coordinated launches | [S64](99-sources.md#s64) |
+| Manually release this version | v1.0, so launch can be announced | [S63](99-sources.md#s63) |
+| Automatically release after approval | Routine updates | [S63](99-sources.md#s63) |
+| Automatically release, no earlier than a date | Coordinated launches | [S63](99-sources.md#s63) |
 | **Phased release** | Every update: over 7 days, 1 %, 2 %, 5 %, 10 %, 20 %, 50 %, 100 % of users with automatic updates; can be paused for up to 30 days in total; anyone can still download manually | [S28](99-sources.md#s28) |
 
-After a manual release, it may take up to 24 hours to appear on the App Store; Apple emails a reminder if a version waits in "Pending Developer Release" for more than 30 days [S64](99-sources.md#s64).
+After a manual release, it may take up to 24 hours to appear on the App Store; Apple emails a reminder if a version waits in "Pending Developer Release" for more than 30 days [S63](99-sources.md#s63).
 
 ## 7.7 Stage 6: App Review
 
@@ -263,9 +263,9 @@ After a manual release, it may take up to 24 hours to appear on the App Store; A
 | DPLA **3.3.1(B)** | Interpreted code may be downloaded only if it does not change the app's primary purpose [S5](99-sources.md#s5) | Same policy (chapter 8) |
 | **3.1.3(e)** | Physical goods must use payment methods other than in-app purchase [S1](99-sources.md#s1) | No payments at all; buyers and sellers pay each other offline |
 | **4.2** Minimum functionality | More than a repackaged website [S1](99-sources.md#s1) | Fully native UI, camera, chat, haptics, sheets, share sheet |
-| **4.8** Login services | Third-party login (Google) needs an equivalent privacy-focused option [S1](99-sources.md#s1) | Sign in with Apple (D3, ADR 0017), button as large as Google's [S48](99-sources.md#s48) |
+| **4.8** Login services | Third-party login (Google) needs an equivalent privacy-focused option [S1](99-sources.md#s1) | Sign in with Apple (D3, ADR 0017), button as large as Google's [S47](99-sources.md#s47) |
 | **5.1.1(i)** Privacy policy | Link in App Store Connect and inside the app [S1](99-sources.md#s1) | Settings → Privacy, sign-up screen, App Store Connect |
-| **5.1.1(v)** Account deletion | In-app deletion if accounts can be created [S1](99-sources.md#s1) [S31](99-sources.md#s31) | PRO-06; Apple tokens revoked on deletion [S34](99-sources.md#s34) |
+| **5.1.1(v)** Account deletion | In-app deletion if accounts can be created [S1](99-sources.md#s1) [S31](99-sources.md#s31) | PRO-06; Apple tokens revoked on deletion [S33](99-sources.md#s33) |
 
 ### Common rejection reasons and how we avoid them
 

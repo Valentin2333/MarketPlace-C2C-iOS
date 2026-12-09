@@ -44,8 +44,8 @@ How to read the outside dates:
 
 - **12 Jan 2027.** Every app must answer Apple's new age-rating questions by this date [S21](99-sources.md#s21), **as of 2026-12-09**.
 - **April 2027.** New uploads must be built with the iOS 27 SDK [S7](99-sources.md#s7) [S8](99-sources.md#s8). Apps built with the iOS 27.1 SDK or later must also include iPhone Duo screenshots [S11](99-sources.md#s11) [S12](99-sources.md#s12). Apple has not published the exact day (**unconfirmed**).
-- **June and September 2027.** WWDC (Apple's developer conference) and the next iOS release follow Apple's yearly pattern: WWDC26 ran 8–12 June 2026 [S67](99-sources.md#s67) and iOS 27.0 shipped on 14 Sep 2026 [S9](99-sources.md#s9). The 2027 dates are **not announced**.
-- **Expo SDK 59.** Expo releases a new SDK three times a year [S83](99-sources.md#s83). The SDK 59 date is **unconfirmed**, so it is not on the chart.
+- **June and September 2027.** WWDC (Apple's developer conference) and the next iOS release follow Apple's yearly pattern: WWDC26 ran 8–12 June 2026 [S66](99-sources.md#s66) and iOS 27.0 shipped on 14 Sep 2026 [S9](99-sources.md#s9). The 2027 dates are **not announced**.
+- **Expo SDK 59.** Expo releases a new SDK three times a year [S82](99-sources.md#s82). The SDK 59 date is **unconfirmed**, so it is not on the chart.
 
 ```mermaid
 gantt
