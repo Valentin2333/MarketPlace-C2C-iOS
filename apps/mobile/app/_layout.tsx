@@ -15,7 +15,7 @@ import {
   navigationColors,
   useColorSchemeName,
 } from "@/theme";
-import { useAppFonts } from "@/ui";
+import { UIProvider, useAppFonts } from "@/ui";
 
 initMonitoring();
 SplashScreen.preventAutoHideAsync();
@@ -45,13 +45,15 @@ function RootLayout() {
   return (
     <AppProviders>
       <ThemeProvider value={navigationTheme(scheme)}>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen
-            name="+not-found"
-            options={{ headerShown: true, title: "Not found" }}
-          />
-        </Stack>
+        <UIProvider>
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen
+              name="+not-found"
+              options={{ headerShown: true, title: "Not found" }}
+            />
+          </Stack>
+        </UIProvider>
       </ThemeProvider>
     </AppProviders>
   );

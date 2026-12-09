@@ -1,40 +1,56 @@
-import { SymbolView } from "expo-symbols";
-import type { ComponentProps } from "react";
-import { Pressable, type PressableProps, Text } from "react-native";
-import { useColorTokens } from "@/theme";
+import { Pressable, type PressableProps, View } from "react-native";
+import { fontScaleCaps } from "@/theme";
+import { Badge } from "./Badge";
+import { cx } from "./cx";
+import { Icon } from "./Icon";
+import type { IconName } from "./icons";
+import { Text } from "./Text";
 
 export type TabBarButtonProps = Omit<PressableProps, "children"> & {
   label: string;
-  icon: ComponentProps<typeof SymbolView>["name"];
+  icon: IconName;
+  selectedIcon?: IconName;
+  badge?: number;
   isFocused?: boolean;
 };
 
 export function TabBarButton({
   label,
   icon,
+  selectedIcon,
+  badge,
   isFocused = false,
   ...pressableProps
 }: TabBarButtonProps) {
-  const tokens = useColorTokens();
   return (
     <Pressable
       {...pressableProps}
       role="tab"
       aria-selected={isFocused}
-      aria-label={label}
-      className="flex-1 items-center gap-0.5 py-1.5 active:opacity-70"
+      aria-label={badge ? `${label}, ${badge}` : label}
+      className={cx(
+        "min-h-11 flex-1 items-center justify-center gap-0.5 rounded-full px-1 py-1.5 outline-none transition-colors hover:bg-fill focus-visible:ring-2 focus-visible:ring-tint",
+        isFocused && "bg-tint-muted hover:bg-tint-muted",
+      )}
     >
-      <SymbolView
-        name={icon}
-        size={24}
-        tintColor={isFocused ? tokens.primary : tokens.textMuted}
-      />
+      <View>
+        <Icon
+          name={isFocused ? (selectedIcon ?? icon) : icon}
+          size={22}
+          color={isFocused ? "tint" : "labelSecondary"}
+        />
+        {badge ? (
+          <View className="absolute -top-1 -right-2.5">
+            <Badge count={badge} />
+          </View>
+        ) : null}
+      </View>
       <Text
-        className={
-          isFocused
-            ? "font-semibold text-primary text-xs"
-            : "text-text-muted text-xs"
-        }
+        variant="caption2"
+        weight={isFocused ? "semibold" : "medium"}
+        tone={isFocused ? "tint" : "secondary"}
+        maxFontSizeMultiplier={fontScaleCaps.badge}
+        numberOfLines={1}
       >
         {label}
       </Text>
