@@ -40,8 +40,8 @@
 | `apps/api` integration + contract | Vitest 5.1.2 + Supertest, Postgres 16 service | `apps/api/tests/` | CI `api` |
 | `apps/web` | **Stays on its Vitest 4.1.x** until the web follow-up PR | `apps/web/src/**/*.test.ts` | CI `web` |
 | `apps/mobile` unit + component | jest-expo + Jest 30 + RNTL 14 (`await render(...)`) | `apps/mobile/src/**/*.test.tsx`, `apps/mobile/jest.config.js` | CI `mobile` |
-| Web preview E2E | Playwright 1.65.2 | `apps/mobile/e2e-web/` | CI `e2e-web`: `expo export -p web` + `npx expo serve` + local API. Also against the Vercel preview URL with the bypass header |
-| iOS E2E | Maestro flows | `apps/mobile/.maestro/` | Authored now; run later on EAS Workflows with a simulator build profile |
+| Web preview E2E | Playwright 1.65.2 + @axe-core/playwright | `e2e/` (`@marketplace/e2e`, see [strategy](../testing/strategy.md)) | CI `e2e`: turbo build (`expo export -p web` + the web app), static servers, local API on embedded Postgres. Also against the Vercel preview URL with the bypass header |
+| iOS E2E | Maestro flows | `e2e/maestro/` | Authored now; run later on EAS Workflows with a simulator build profile |
 
 **Rules**
 - **API upgrade:** move from Vitest 2.1.9 to 5.1.2 in its own commit. Keep `fileParallelism: false` and `setupFiles`. All 38 tests must stay green.

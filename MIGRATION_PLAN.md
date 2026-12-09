@@ -113,7 +113,8 @@ Sources: the npm registry (`npm view <pkg> dist-tags/version/time`) and Expo SDK
 | jest / jest-expo / @testing-library/react-native | **30.5.2 / ~58.0.16 / 14.1.1** | React Native components (D9). |
 | test-renderer | **1.3.3** | RNTL 14's renderer peer, a devDependency of apps/mobile. Checked 2026-12-09. |
 | @types/jest | **30.0.0** | Jest globals for apps/mobile; listed in its `types` because TS 6 defaults `types` to `[]`. Checked 2026-12-09. |
-| @playwright/test | **1.65.2** | End-to-end tests against the web preview, plus PDF printing. |
+| @playwright/test | **1.65.2** | End-to-end tests against the web preview (`e2e/`), plus PDF printing. npm `latest` is 1.65.2 (released 2026-12-01); `next` is a 1.66 alpha. Checked 2026-12-10. |
+| @axe-core/playwright | **4.14.1** | axe scans in `e2e/`. It fails on serious or critical issues. It bundles axe-core ~4.14.1. Checked 2026-12-10. |
 | @mermaid-js/mermaid-cli | **12.2.0** | PDF diagrams. |
 | eas-cli | **28.2.0** | EAS images default to Node 22.23 / pnpm 11.28, so both are pinned per profile. |
 | express (API, unchanged major) | 5.x (npm latest 5.3.0) | No API framework change. |
@@ -391,7 +392,7 @@ gantt
 | T4c | Feature agent: Sell section, create, edit, delete, photo pipeline, duplicate check | Feature agent C | T1, T3, T2 (B9, B16) | worktree; owns `src/features/selling` and its `app/` routes | ⏳ |
 | T4d | Feature agent: Inbox, chat thread, realtime cache integration, unread badge, polling fallback | Feature agent D | T1, T3, T2 (B2, B18) | worktree; owns `src/features/messages` and its `app/` routes (the WebSocket client itself lives in `packages/api-client`, owned by T1) | ⏳ |
 | T4e | Feature agent: Report (listing, user, message), block/unblock and Blocked users, admin moderation | Feature agent E | T1, T3, T2 (B14, B15) | worktree; owns `src/features/moderation` and its `app/` routes | ⏳ |
-| T5 | QA agent: test strategy; unit tests (shared, api-client), component tests, Playwright end-to-end tests per journey; Maestro flows (written, run later) | QA agent | T1 (strategy now); T4* (tests) | worktree; owns `e2e/`, `**/__tests__` | ⏳ |
+| T5 | QA agent: test strategy; unit tests (shared, api-client), component tests, Playwright end-to-end tests per journey; Maestro flows (written, run later) | QA agent | T1 (strategy now); T4* (tests) | worktree; owns `e2e/`, `**/__tests__` | 🟡 part 1 done 2026-12-10: [strategy](docs/testing/strategy.md), `e2e/` harness (embedded Postgres, seed, local API, both web builds), smoke suite, CI `e2e` job, 2 Maestro flows; journey specs wait for T4* |
 | T6 | Docs agent: PDF source (Markdown + Mermaid), TypeScript build pipeline (`pnpm docs:pdf`), store and maintenance chapters with cited sources | Docs agent | T1 | worktree; owns `docs/pdf/` | 🟡 chapter sources done (14 files, 50 diagrams, 165 sources); TypeScript build pipeline in progress |
 | T7 | Demo deployment: Render API, Neon database, R2 bucket, seed, Vercel preview with iPhone frame | Lead + you (accounts) | T2, T4*, §12 | branch | ⏳ |
 | T8 | Hardening: offline, performance budgets, security checklist, accessibility audit | Lead + reviewer agent | T7 | – | ⏳ |
