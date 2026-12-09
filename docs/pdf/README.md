@@ -7,10 +7,12 @@ This folder has the source of the technical documentation PDF for the MarketPlac
 | Command (repo root) | What it does |
 |---|---|
 | `pnpm docs:pdf` | Checks the sources, renders the Mermaid diagrams (cached by content hash in `tooling/docs-pdf/.cache`), builds one HTML file and prints the PDF with Playwright Chromium. Needs `pnpm exec playwright install chromium` once. |
-| `pnpm docs:pdf:check` | Structure only, no browser: front matter, links, citation IDs, a diagram and a summary in every chapter, the timeline first. Runs in the CI lint job. |
+| `pnpm docs:pdf:check` | Structure only, no browser: front matter, links, citation IDs, a diagram and a summary in every chapter, a caption under every diagram, every source cited and source IDs without gaps, the timeline first. Runs in the CI lint job. |
 | `pnpm docs:pdf:verify [pages…]` | Reads the PDF back with pdfjs (TOC, page footers, chapter pages, figure captions, sparse pages) and renders the given pages to PNG in `tooling/docs-pdf/.cache/verify`. |
 
-The build fails with the file and line for any broken link, unknown citation or diagram that does not render. It also prints a note for diagrams that print below 60 % of their natural size. Two layout aids change only how a diagram is laid out, never its content: a top-down flowchart or a timeline that would print below 75 % is rendered sideways (`LR` or `TD`) when that prints at least 15 % larger, and a diagram that would leave a large gap on the page before it is scaled down to fit that gap if it stays at 42 % or more.
+The build fails with the file and line for any broken link, unknown citation or diagram that does not render. It also prints a note for diagrams that print below 60 % of their natural size; split those. Two layout aids change only how a diagram is laid out, never its content: a top-down flowchart or a timeline that would print below 75 % is rendered sideways (`LR` or `TD`) when that prints larger, and a diagram that would leave a large gap on the page before it is scaled down to fit that gap if it stays at 42 % or more.
+
+**When to regenerate the PDF.** The PDF is committed, but regenerate and commit it only at milestones (a review, a release, a hand-over), not on every source edit: each rebuild adds about 8 MB to the repository history. Between milestones, `pnpm docs:pdf:check` in CI keeps the sources valid.
 
 ## 1. Chapters
 
