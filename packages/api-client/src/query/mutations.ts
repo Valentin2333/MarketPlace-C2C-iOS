@@ -97,6 +97,26 @@ function runMarkReportsSeen(api: ApiClient, variables: AdminReportVariables) {
     : api.admin.markUserReportsSeen(variables.id);
 }
 
+async function isListingGone(
+  api: ApiClient,
+  variables: ToggleFavoriteVariables,
+  error: unknown,
+): Promise<boolean> {
+  if (isHttpStatus(error, 404)) return true;
+  const unexplainedServerError =
+    variables.favorite &&
+    isHttpStatus(error, 500) &&
+    isApiError(error) &&
+    error.code === null;
+  if (!unexplainedServerError) return false;
+  try {
+    await api.listings.get(variables.listingId);
+    return false;
+  } catch (lookupError) {
+    return isHttpStatus(lookupError, 404);
+  }
+}
+
 export function toggleFavoriteMutationOptions(
   api: ApiClient,
   listingId?: string,
@@ -113,6 +133,9 @@ export function toggleFavoriteMutationOptions(
     retry: retryOnceOnTimeout,
     ...(listingId ? { scope: { id: favoriteScopeId(listingId) } } : {}),
     onMutate: async (variables, { client }) => {
+      if (client.getQueryData(queryKeys.favorites.ids()) === undefined) {
+        return { previous: null };
+      }
       await client.cancelQueries({ queryKey: queryKeys.favorites.ids() });
       return {
         previous: setFavoriteMembership(
@@ -122,8 +145,8 @@ export function toggleFavoriteMutationOptions(
         ),
       };
     },
-    onError: (error, variables, result, { client }) => {
-      if (isHttpStatus(error, 404)) {
+    onError: async (error, variables, result, { client }) => {
+      if (await isListingGone(api, variables, error)) {
         removeListingFromCaches(client, variables.listingId);
         return;
       }
@@ -131,8 +154,17 @@ export function toggleFavoriteMutationOptions(
         setFavoriteMembership(client, variables.listingId, result.previous);
       }
     },
-    onSettled: (_data, _error, _variables, _result, { client }) =>
-      client.invalidateQueries({ queryKey: queryKeys.listings.byIdsAll() }),
+    onSettled: async (_data, _error, _variables, _result, { client }) => {
+      const pending = client.isMutating({
+        mutationKey: mutationKeys.favorites.toggle(),
+      });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: queryKeys.listings.byIdsAll() }),
+        pending <= 1
+          ? client.invalidateQueries({ queryKey: queryKeys.favorites.ids() })
+          : undefined,
+      ]);
+    },
   });
 }
 
