@@ -1,4 +1,16 @@
-import { Router, type Request } from "express";
+import {
+  Router,
+  type NextFunction,
+  type Request,
+  type Response,
+} from "express";
+import { features } from "../config/env.js";
+import {
+  dismissMessageReports,
+  getMessageReportDetail,
+  listGroupedMessageReports,
+  markMessageReportsSeen,
+} from "../db/messageReports.js";
 import { listUsers, searchUsers } from "../db/adminUsers.js";
 import {
   listGroupedListingReports,
@@ -23,7 +35,64 @@ router.use(requireAuth, requireAdmin);
 validateUuidParams(router, {
   listingId: "Listing not found",
   reportedId: "User not found",
+  reportId: "Report not found",
 });
+
+function requireMessageReports(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
+  if (!features.messageReports()) {
+    res.status(404).json({ error: "Not found" });
+    return;
+  }
+  next();
+}
+
+router.get("/message-reports", requireMessageReports, async (_req, res) => {
+  const reports = await listGroupedMessageReports();
+  res.json({ reports });
+});
+
+router.get(
+  "/message-reports/:reportId",
+  requireMessageReports,
+  async (req, res) => {
+    const detail = await getMessageReportDetail(paramValue(req, "reportId"));
+    if (!detail) {
+      res.status(404).json({ error: "Report not found" });
+      return;
+    }
+    res.json(detail);
+  },
+);
+
+router.patch(
+  "/message-reports/:reportId/seen",
+  requireMessageReports,
+  async (req, res) => {
+    const found = await markMessageReportsSeen(paramValue(req, "reportId"));
+    if (!found) {
+      res.status(404).json({ error: "Report not found" });
+      return;
+    }
+    res.status(204).send();
+  },
+);
+
+router.delete(
+  "/message-reports/:reportId",
+  requireMessageReports,
+  async (req, res) => {
+    const found = await dismissMessageReports(paramValue(req, "reportId"));
+    if (!found) {
+      res.status(404).json({ error: "Report not found" });
+      return;
+    }
+    res.status(204).send();
+  },
+);
 
 function paramValue(req: Request, name: string): string {
   const value = req.params[name];

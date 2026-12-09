@@ -9,7 +9,12 @@ import {
   softDeleteChat,
   listUnread,
 } from "../db/messages.js";
-import { sendToUser } from "../ws/server.js";
+import { broadcastToAdmins, sendToUser } from "../ws/server.js";
+import {
+  createMessageReport,
+  findReportableMessage,
+  MESSAGE_REPORT_REASONS,
+} from "../db/messageReports.js";
 import {
   requireAuth,
   type AuthenticatedRequest,
@@ -32,6 +37,7 @@ const router = Router();
 validateUuidParams(router, {
   listingId: "Listing not found",
   otherId: "User not found",
+  messageId: "Message not found",
 });
 
 function paramValue(req: Request, name: string): string {
@@ -98,6 +104,50 @@ router.get(
       before,
     );
     res.json(page);
+  },
+);
+
+router.post(
+  "/:messageId/reports",
+  (_req, res, next) => {
+    if (!features.messageReports()) {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
+    next();
+  },
+  requireAuth,
+  requireNotBanned,
+  async (req: AuthenticatedRequest, res) => {
+    const { reason } = req.body ?? {};
+    if (
+      typeof reason !== "string" ||
+      !(MESSAGE_REPORT_REASONS as readonly string[]).includes(reason)
+    ) {
+      res.status(400).json({
+        error: `reason must be one of: ${MESSAGE_REPORT_REASONS.join(", ")}`,
+      });
+      return;
+    }
+
+    const message = await findReportableMessage(paramValue(req, "messageId"));
+    const userId = req.user!.id;
+    if (
+      !message ||
+      (message.sender_id !== userId && message.receiver_id !== userId)
+    ) {
+      res.status(404).json({ error: "Message not found" });
+      return;
+    }
+
+    const created = await createMessageReport(message, userId, reason);
+    if ("duplicate" in created) {
+      res.status(409).json({ error: "You've already reported this message." });
+      return;
+    }
+
+    broadcastToAdmins("report:new", { kind: "message", reportId: created.id });
+    res.status(201).send();
   },
 );
 
