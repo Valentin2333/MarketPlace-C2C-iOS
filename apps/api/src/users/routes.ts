@@ -1,5 +1,4 @@
 import { Router, type Request } from "express";
-import { DeleteObjectsCommand } from "@aws-sdk/client-s3";
 import {
   findPublicUserById,
   updateOwnProfile,
@@ -9,7 +8,7 @@ import {
 import { createUserReport } from "../db/userReports.js";
 import { broadcastToAdmins } from "../ws/server.js";
 import { listUserFileKeys, removeUploadedFiles } from "../db/uploadedFiles.js";
-import { r2Client, R2_BUCKET_NAME } from "../storage/r2.js";
+import { deleteObjects } from "../storage/deleteObjects.js";
 import {
   requireAuth,
   type AuthenticatedRequest,
@@ -61,12 +60,7 @@ router.delete("/me", requireAuth, async (req: AuthenticatedRequest, res) => {
   const keys = await listUserFileKeys(userId);
 
   if (keys.length > 0) {
-    await r2Client.send(
-      new DeleteObjectsCommand({
-        Bucket: R2_BUCKET_NAME,
-        Delete: { Objects: keys.map((Key) => ({ Key })) },
-      }),
-    );
+    await deleteObjects(keys);
     await removeUploadedFiles(keys);
   }
 

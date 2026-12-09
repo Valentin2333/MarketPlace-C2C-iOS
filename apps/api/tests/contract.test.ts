@@ -28,6 +28,7 @@ import {
   userReportDetailSchema,
   userReportGroupsResponseSchema,
 } from "@marketplace/shared";
+import { configResponseSchema } from "@marketplace/shared/planned";
 import app from "../src/app.js";
 import { verifyGoogleIdToken } from "../src/auth/google.js";
 import { sendEmail } from "../src/email/gmail.js";
@@ -148,6 +149,12 @@ describe("API contract (strict @marketplace/shared schemas)", () => {
       expectContract(deepHealthResponseSchema, deep);
 
       expectError(await request(app).get("/no-such-route"), 404);
+    });
+
+    it("GET /config", async () => {
+      const response = await request(app).get("/config");
+      expect(response.status).toBe(200);
+      expectContract(configResponseSchema, response);
     });
 
     it("POST /turnstile/verify without a secret", async () => {

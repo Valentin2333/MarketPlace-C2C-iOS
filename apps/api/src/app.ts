@@ -16,6 +16,7 @@ import favoritesRouter from "./favorites/routes.js";
 import adminRouter from "./admin/routes.js";
 import messagesRouter from "./messages/routes.js";
 import turnstileRouter from "./turnstile/routes.js";
+import configRouter from "./config/routes.js";
 
 const app = express();
 
@@ -48,6 +49,7 @@ const routers: [string, express.Router][] = [
   ["/admin", adminRouter],
   ["/messages", messagesRouter],
   ["/turnstile", turnstileRouter],
+  ["/config", configRouter],
 ];
 
 for (const [path, router] of routers) {

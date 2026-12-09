@@ -187,7 +187,15 @@ export interface UnreadRow {
 
 export async function listUnread(userId: string): Promise<UnreadRow[]> {
   const result = await pool.query<UnreadRow>(
-    `SELECT listing_id, sender_id FROM messages WHERE receiver_id = $1 AND read_at IS NULL`,
+    `SELECT m.listing_id, m.sender_id
+     FROM messages m
+     LEFT JOIN chat_deletes d
+       ON d.listing_id = m.listing_id
+      AND d.user_id = m.receiver_id
+      AND d.other_id = m.sender_id
+     WHERE m.receiver_id = $1
+       AND m.read_at IS NULL
+       AND (d.deleted_at IS NULL OR m.created_at > d.deleted_at)`,
     [userId],
   );
   return result.rows;

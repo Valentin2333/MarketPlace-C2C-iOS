@@ -1,7 +1,9 @@
 import { Router } from "express";
 import multer from "multer";
 import { randomUUID } from "node:crypto";
-import { PutObjectCommand, DeleteObjectsCommand } from "@aws-sdk/client-s3";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { deleteObjects } from "../storage/deleteObjects.js";
+import { HttpError } from "../http/errors.js";
 import { r2Client, R2_BUCKET_NAME, R2_PUBLIC_URL } from "../storage/r2.js";
 import {
   getTotalStorageBytes,
@@ -17,16 +19,40 @@ const MAX_FILE_SIZE = 15 * 1024 * 1024;
 const STORAGE_LIMIT_BYTES =
   (Number(process.env.R2_STORAGE_LIMIT_GB) || 9.5) * 1024 * 1024 * 1024;
 
+const MIME_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/jpg": "jpg",
+  "image/pjpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/heic": "heic",
+  "image/heif": "heif",
+  "image/gif": "gif",
+};
+
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_FILE_SIZE },
+  limits: { fileSize: MAX_FILE_SIZE, files: 1 },
+  fileFilter: (_req, file, callback) => {
+    if (file.mimetype.toLowerCase().startsWith("image/")) {
+      callback(null, true);
+      return;
+    }
+    callback(new HttpError(400, "Only image uploads are allowed"));
+  },
 });
 
 const router = Router();
 
-function extFromFilename(filename: string): string {
-  const parts = filename.split(".");
-  return parts.length > 1 ? parts[parts.length - 1].toLowerCase() : "jpg";
+export function extFromMimeType(mimeType: string): string {
+  const normalized = mimeType.toLowerCase();
+  const known = MIME_EXTENSIONS[normalized];
+  if (known) return known;
+  const subtype = normalized
+    .slice("image/".length)
+    .replace(/[^a-z0-9]/g, "")
+    .slice(0, 10);
+  return subtype || "img";
 }
 
 router.post(
@@ -47,7 +73,7 @@ router.post(
       return;
     }
 
-    const ext = extFromFilename(req.file.originalname);
+    const ext = extFromMimeType(req.file.mimetype);
     const key = `${req.user!.id}/${randomUUID()}.${ext}`;
 
     await r2Client.send(
@@ -84,12 +110,7 @@ router.delete("/", requireAuth, async (req: AuthenticatedRequest, res) => {
     return;
   }
 
-  await r2Client.send(
-    new DeleteObjectsCommand({
-      Bucket: R2_BUCKET_NAME,
-      Delete: { Objects: keys.map((Key) => ({ Key })) },
-    }),
-  );
+  await deleteObjects(keys);
 
   await removeUploadedFiles(keys);
 
