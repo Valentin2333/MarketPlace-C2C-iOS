@@ -264,6 +264,9 @@ importers:
         specifier: ^8.18.0
         version: 8.21.2
     devDependencies:
+      '@marketplace/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       '@marketplace/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig

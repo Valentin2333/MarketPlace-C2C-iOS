@@ -114,5 +114,6 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @marketplace/api run migrate:test
+      - run: pnpm turbo run build --filter=@marketplace/shared
       - run: pnpm --filter @marketplace/api test
       - run: pnpm turbo run build --filter=@marketplace/api
