@@ -195,6 +195,19 @@ describe("feed paging", () => {
   });
 });
 
+describe("feed pagination mode", () => {
+  it("keys offset and cursor feeds apart so a persisted feed keeps its mode", () => {
+    const { api } = setupClient();
+    const offset = listingsFeedOptions(api, {});
+    const cursor = listingsFeedOptions(api, {}, { cursorPagination: true });
+
+    expect(offset.queryKey).toEqual(queryKeys.listings.feed({}, "offset"));
+    expect(cursor.queryKey).toEqual(queryKeys.listings.feed({}, "cursor"));
+    expect(offset.queryKey).not.toEqual(cursor.queryKey);
+    expect(cursor.queryKey.slice(0, 2)).toEqual(queryKeys.listings.feeds());
+  });
+});
+
 describe("query options", () => {
   it("loads favourites by id chunks in favourites order", async () => {
     const setup = setupClient();

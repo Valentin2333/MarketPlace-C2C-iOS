@@ -29,6 +29,7 @@ export * from "./hooks.ts";
 export {
   type AdminReportKind,
   type FeedFilters,
+  type FeedPagination,
   isDefaultFeed,
   isQueueableMutationKey,
   mutationKeys,

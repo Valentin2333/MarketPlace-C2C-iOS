@@ -89,7 +89,10 @@ export function listingsFeedOptions(
   const normalized = normalizeFilters(filters);
   const persisted = isDefaultFeed(normalized);
   return infiniteQueryOptions({
-    queryKey: queryKeys.listings.feed(normalized),
+    queryKey: queryKeys.listings.feed(
+      normalized,
+      options.cursorPagination ? "cursor" : "offset",
+    ),
     queryFn: ({ pageParam, signal }) =>
       api.listings.list(
         { ...filtersToQuery(normalized), ...feedPageQuery(pageParam) },

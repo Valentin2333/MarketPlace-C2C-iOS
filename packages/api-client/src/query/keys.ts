@@ -53,6 +53,8 @@ export function isDefaultFeed(filters: NormalizedFeedFilters): boolean {
   );
 }
 
+export type FeedPagination = "offset" | "cursor";
+
 export type AdminReportKind = "listing" | "user";
 
 export const queryKeys = {
@@ -66,8 +68,8 @@ export const queryKeys = {
     all: () => ["listings"] as const,
     cities: () => ["listings", "cities"] as const,
     feeds: () => ["listings", "feed"] as const,
-    feed: (filters: FeedFilters = {}) =>
-      ["listings", "feed", normalizeFilters(filters)] as const,
+    feed: (filters: FeedFilters = {}, pagination: FeedPagination = "offset") =>
+      ["listings", "feed", normalizeFilters(filters), pagination] as const,
     details: () => ["listings", "detail"] as const,
     detail: (id: string) => ["listings", "detail", id] as const,
     byUsers: () => ["listings", "byUser"] as const,

@@ -33,6 +33,7 @@ describe("query keys", () => {
       "listings",
       "feed",
       { q: "bike", sort: "newest" },
+      "offset",
     ]);
     expect(queryKeys.listings.detail(IDS.listing)).toEqual([
       "listings",
