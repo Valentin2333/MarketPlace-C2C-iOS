@@ -27,3 +27,5 @@ Thumbs.db
 
 .claude/settings.local.json
 .claude/worktrees/
+
+tooling/docs-pdf/.cache/
