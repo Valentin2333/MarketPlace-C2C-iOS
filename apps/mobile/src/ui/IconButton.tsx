@@ -25,6 +25,13 @@ const variantClass: Record<IconButtonVariant, string> = {
   glass: "bg-glass border border-separator",
 };
 
+const webInset: Record<NonNullable<IconButtonProps["size"]>, string> = {
+  28: "web:before:absolute web:before:-inset-2 web:before:content-['']",
+  32: "web:before:absolute web:before:-inset-1.5 web:before:content-['']",
+  36: "web:before:absolute web:before:-inset-1 web:before:content-['']",
+  44: "",
+};
+
 const defaultColor: Record<IconButtonVariant, ColorToken> = {
   plain: "tint",
   tinted: "tint",
@@ -61,6 +68,7 @@ export function IconButton({
       className={cx(
         "items-center justify-center rounded-full",
         variantClass[variant],
+        webInset[size],
         disabled && "opacity-50",
         className,
       )}

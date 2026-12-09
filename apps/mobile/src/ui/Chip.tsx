@@ -1,6 +1,6 @@
 import { View } from "react-native";
 import { hitSlopFor } from "@/theme";
-import { cx } from "./cx";
+import { cx, webHitArea } from "./cx";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import { PressableScale } from "./PressableScale";
@@ -33,6 +33,7 @@ export function Chip({
   );
   const chipClass = cx(
     "min-h-8 flex-row items-center gap-1.5 rounded-full bg-tint-muted px-3",
+    webHitArea,
     className,
   );
 
@@ -97,6 +98,7 @@ export function FilterChip({
       onPress={() => onToggle(!selected)}
       className={cx(
         "min-h-8 flex-row items-center gap-1.5 rounded-full px-3",
+        webHitArea,
         selected ? "bg-tint" : "border border-border bg-surface",
         className,
       )}

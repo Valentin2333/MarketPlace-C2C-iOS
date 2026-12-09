@@ -7,3 +7,6 @@ export function cx(
 export function placeholderKeys(count: number, prefix: string): string[] {
   return Array.from({ length: count }, (_, index) => `${prefix}-${index}`);
 }
+
+export const webHitArea =
+  "web:before:absolute web:before:-inset-1.5 web:before:content-['']";

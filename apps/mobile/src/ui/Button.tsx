@@ -1,6 +1,6 @@
 import { ActivityIndicator, View } from "react-native";
 import { type ColorToken, hitSlopFor, useColorTokens } from "@/theme";
-import { cx } from "./cx";
+import { cx, webHitArea } from "./cx";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import {
@@ -34,7 +34,7 @@ const containerClass: Record<ButtonVariant, string> = {
 };
 
 const sizeClass: Record<ButtonSize, string> = {
-  small: "min-h-8 px-3 rounded-full",
+  small: `min-h-8 px-3 rounded-full ${webHitArea}`,
   medium: "min-h-11 px-4 rounded-md",
   large: "min-h-[50px] px-5 rounded-lg",
 };

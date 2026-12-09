@@ -1,11 +1,4 @@
-import type { ReactNode } from "react";
-import {
-  type GestureResponderEvent,
-  Pressable,
-  type PressableProps,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native";
+import { type GestureResponderEvent, Pressable } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -13,26 +6,19 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { haptics, type ImpactStrength } from "@/platform/haptics";
 import { durations, pressedScale, springs } from "@/theme";
+import {
+  type PressableScaleProps,
+  triggerHaptic,
+} from "./PressableScale.types";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export type HapticFeedback = ImpactStrength | "selection" | "none";
-
-export type PressableScaleProps = Omit<PressableProps, "children" | "style"> & {
-  style?: StyleProp<ViewStyle>;
-  children?: ReactNode;
-  className?: string;
-  haptic?: HapticFeedback;
-  scaleTo?: number;
-};
-
-export function triggerHaptic(feedback: HapticFeedback): void {
-  if (feedback === "none") return;
-  if (feedback === "selection") haptics.selection();
-  else haptics.impact(feedback);
-}
+export {
+  type HapticFeedback,
+  type PressableScaleProps,
+  triggerHaptic,
+} from "./PressableScale.types";
 
 export function PressableScale({
   haptic = "none",
