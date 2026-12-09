@@ -208,6 +208,11 @@ async function main(): Promise<void> {
   );
   for (const label of missingFigures)
     failures.push(`${label} not found in the PDF`);
+  if (uncaptioned > 0) {
+    failures.push(
+      `${uncaptioned} diagram(s) have no "*Figure N.M: …*" caption`,
+    );
+  }
   const sparse = fill
     .map((value, index) => ({ value, page: index + 1 }))
     .filter(

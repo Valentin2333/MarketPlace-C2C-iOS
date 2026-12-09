@@ -28,7 +28,7 @@ const FONT_CSS = ["400", "500", "600"].map((weight) => ({
 export const MAX_WIDTH_PX = 640;
 export const MAX_HEIGHT_PX = 870;
 const REORIENT_BELOW = 0.75;
-const REORIENT_GAIN = 1.15;
+const REORIENT_GAIN = 1.02;
 
 export interface RenderedDiagram {
   id: string;

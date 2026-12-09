@@ -124,6 +124,17 @@ export function checkDocument(model: DocModel): CheckResult {
         });
       }
     }
+    entry.tokens.forEach((token, index) => {
+      if (token.type !== "fence" || token.info.trim() !== "mermaid") return;
+      const caption = entry.tokens[index + 2]?.content.trim() ?? "";
+      if (!/^[*_]Figure \d+\.\d+:/.test(caption)) {
+        problems.push({
+          file: chapter.file,
+          line: chapter.bodyLineOffset + (token.map?.[0] ?? 0) + 1,
+          message: 'diagram has no "*Figure N.M: …*" caption right after it',
+        });
+      }
+    });
     for (const shot of entry.screenshots) {
       const inScreens =
         path.dirname(shot.absolutePath) === SCREENS_DIR &&

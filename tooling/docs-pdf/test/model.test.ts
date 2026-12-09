@@ -9,7 +9,8 @@ function chapter(file: string, number: number, title: string, body: string) {
   return parseChapter(file, `/docs/pdf/src/${file}`, text);
 }
 
-const fence = (code: string) => `\n\`\`\`mermaid\n${code}\n\`\`\`\n`;
+const fence = (code: string) =>
+  `\n\`\`\`mermaid\n${code}\n\`\`\`\n\n*Figure 9.9: Caption.*\n`;
 
 function sampleChapters(citation: string) {
   return [
@@ -54,7 +55,7 @@ describe("parseDocument", () => {
     expect(model.problems).toHaveLength(1);
     expect(model.problems[0]).toMatchObject({
       file: "01-timeline.md",
-      line: 13,
+      line: 15,
     });
   });
 
@@ -81,6 +82,22 @@ describe("checkDocument", () => {
     expect(problems).toEqual([]);
     expect(stats.asOfMarks).toBe(1);
     expect(stats.citations).toBe(1);
+  });
+
+  it("fails on a diagram without a caption", () => {
+    const chapters = sampleChapters("99-sources.md#s1").map((entry) =>
+      entry.number === 0
+        ? { ...entry, body: entry.body.replace("*Figure 9.9: Caption.*", "") }
+        : entry,
+    );
+    const { problems } = checkDocument(
+      parseDocument(createMarkdown(), chapters),
+    );
+    expect(problems).toContainEqual({
+      file: "00-cover.md",
+      line: 8,
+      message: 'diagram has no "*Figure N.M: …*" caption right after it',
+    });
   });
 
   it("fails on a source that is never cited", () => {

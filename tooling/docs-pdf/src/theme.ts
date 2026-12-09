@@ -113,7 +113,14 @@ export const mermaidConfig = {
     quadrantExternalBorderStrokeFill: palette.muted,
   },
   flowchart: { htmlLabels: true, curve: "basis", padding: 12 },
-  sequence: { mirrorActors: false, showSequenceNumbers: false },
+  sequence: {
+    mirrorActors: false,
+    showSequenceNumbers: false,
+    wrap: true,
+    width: 105,
+    actorMargin: 22,
+    messageMargin: 32,
+  },
   gantt: {
     barHeight: 18,
     barGap: 5,
