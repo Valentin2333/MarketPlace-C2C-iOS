@@ -28,6 +28,14 @@ export async function findUserById(id: string): Promise<User | null> {
   return result.rows[0] ?? null;
 }
 
+export async function findUserRoleById(id: string): Promise<string | null> {
+  const result = await pool.query<{ role: string }>(
+    "SELECT role FROM users WHERE id = $1",
+    [id],
+  );
+  return result.rows[0]?.role ?? null;
+}
+
 export interface PublicUserProfile {
   id: string;
   name: string | null;

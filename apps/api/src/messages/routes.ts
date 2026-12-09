@@ -77,6 +77,7 @@ router.post(
     );
 
     sendToUser(otherId, "message:new", { listingId, message });
+    sendToUser(req.user!.id, "message:new", { listingId, message });
 
     res.status(201).json({ message });
   },
