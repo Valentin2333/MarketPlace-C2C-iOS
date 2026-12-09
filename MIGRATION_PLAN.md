@@ -110,6 +110,7 @@ Sources: the npm registry (`npm view <pkg> dist-tags/version/time`) and Expo SDK
 | lefthook | **2.3.2** | Git hooks: pre-commit and commit-msg. Its own postinstall is denied in `allowBuilds`; the root `prepare` script installs the hooks instead. Checked 2026-12-09. |
 | @commitlint/cli / @commitlint/config-conventional | **21.3.0 / 21.3.0** | The commit-msg hook. Checked 2026-12-09. |
 | embedded-postgres | **16.16.0-beta.19** | The API's `test:local`, on PostgreSQL 16 like CI. Its platform packages are allowed in `allowBuilds`. npm latest is 19.0.0-beta.20 (PostgreSQL 19). Checked 2026-12-09. |
+| file-type | **22.3.0** (exact pin, API dependency) | Sniffs the magic bytes of uploads (M1 of the backend security review). ESM-only, needs Node >= 22. Checked 2026-12-10. |
 | jest / jest-expo / @testing-library/react-native | **30.5.2 / ~58.0.16 / 14.1.1** | React Native components (D9). |
 | test-renderer | **1.3.3** | RNTL 14's renderer peer, a devDependency of apps/mobile. Checked 2026-12-09. |
 | @types/jest | **30.0.0** | Jest globals for apps/mobile; listed in its `types` because TS 6 defaults `types` to `[]`. Checked 2026-12-09. |

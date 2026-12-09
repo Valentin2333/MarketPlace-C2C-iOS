@@ -15,46 +15,37 @@ import {
   type AuthenticatedRequest,
 } from "../middleware/requireAuth.js";
 import { requireNotBanned } from "../middleware/requireNotBanned.js";
+import {
+  isDeclaredImageAllowed,
+  sniffImageType,
+  UNSUPPORTED_IMAGE_MESSAGE,
+} from "./imageType.js";
 
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
 const STORAGE_LIMIT_BYTES =
   (Number(process.env.R2_STORAGE_LIMIT_GB) || 9.5) * 1024 * 1024 * 1024;
 
-const MIME_EXTENSIONS: Record<string, string> = {
-  "image/jpeg": "jpg",
-  "image/jpg": "jpg",
-  "image/pjpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-  "image/heic": "heic",
-  "image/heif": "heif",
-  "image/gif": "gif",
-};
-
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_FILE_SIZE, files: 1 },
   fileFilter: (_req, file, callback) => {
-    if (file.mimetype.toLowerCase().startsWith("image/")) {
-      callback(null, true);
+    if (!file.mimetype.toLowerCase().startsWith("image/")) {
+      callback(new HttpError(400, "Only image uploads are allowed"));
       return;
     }
-    callback(new HttpError(400, "Only image uploads are allowed"));
+    if (!isDeclaredImageAllowed(file.mimetype)) {
+      callback(
+        new HttpError(415, UNSUPPORTED_IMAGE_MESSAGE, {
+          code: "UNSUPPORTED_IMAGE_TYPE",
+        }),
+      );
+      return;
+    }
+    callback(null, true);
   },
 });
 
 const router = Router();
-
-export function extFromMimeType(mimeType: string): string {
-  const normalized = mimeType.toLowerCase();
-  const known = MIME_EXTENSIONS[normalized];
-  if (known) return known;
-  const subtype = normalized
-    .slice("image/".length)
-    .replace(/[^a-z0-9]/g, "")
-    .slice(0, 10);
-  return subtype || "img";
-}
 
 router.post(
   "/",
@@ -67,6 +58,8 @@ router.post(
       return;
     }
 
+    const imageType = await sniffImageType(req.file.buffer, req.file.mimetype);
+
     const currentUsage = await getTotalStorageBytes();
     if (currentUsage + req.file.size > STORAGE_LIMIT_BYTES) {
       res.status(507).json({
@@ -75,15 +68,14 @@ router.post(
       return;
     }
 
-    const ext = extFromMimeType(req.file.mimetype);
-    const key = `${req.user!.id}/${randomUUID()}.${ext}`;
+    const key = `${req.user!.id}/${randomUUID()}.${imageType.ext}`;
 
     await r2Client.send(
       new PutObjectCommand({
         Bucket: R2_BUCKET_NAME,
         Key: key,
         Body: req.file.buffer,
-        ContentType: req.file.mimetype,
+        ContentType: imageType.mime,
       }),
     );
 

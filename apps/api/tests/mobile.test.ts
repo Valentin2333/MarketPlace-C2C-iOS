@@ -6,7 +6,6 @@ import { toStrictSchema } from "@marketplace/shared";
 import app from "../src/app.js";
 import { pool } from "../src/db/pool.js";
 import { r2Client } from "../src/storage/r2.js";
-import { extFromMimeType } from "../src/uploads/routes.js";
 import {
   ensureTestCategory,
   registerTestUser,
@@ -20,6 +19,24 @@ vi.mock("../src/storage/r2.js", () => ({
   R2_BUCKET_NAME: "dummy",
   R2_PUBLIC_URL: "https://pub-dummy.r2.dev",
 }));
+
+const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46]);
+const PNG = Buffer.concat([
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  Buffer.from([0, 0, 0, 0x0d]),
+  Buffer.from("IHDR"),
+  Buffer.alloc(17),
+]);
+const GIF = Buffer.concat([Buffer.from("GIF89a"), Buffer.alloc(10)]);
+const WEBP = Buffer.concat([
+  Buffer.from("RIFF"),
+  Buffer.from([0x24, 0, 0, 0]),
+  Buffer.from("WEBPVP8 "),
+  Buffer.alloc(24),
+]);
+const SVG = Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+);
 
 let restore: (() => void) | undefined;
 
@@ -141,26 +158,65 @@ describe("upload hardening (B9)", () => {
     expect(r2Client.send).not.toHaveBeenCalled();
   });
 
-  it("derives the key extension from the MIME type, not the filename", async () => {
-    const response = await request(app)
+  function upload(bytes: Buffer, contentType: string, filename = "photo") {
+    return request(app)
       .post("/uploads")
       .set(...auth(user))
-      .attach("file", Buffer.from([0xff, 0xd8, 0xff]), {
-        filename: "photo.php",
-        contentType: "image/jpeg",
-      });
+      .attach("file", bytes, { filename, contentType });
+  }
+
+  function lastPut(): { Key: string; ContentType: string } {
+    const calls = vi.mocked(r2Client.send).mock.calls;
+    const command = calls[calls.length - 1][0] as unknown as {
+      input: { Key: string; ContentType: string };
+    };
+    return command.input;
+  }
+
+  it("derives the key extension and ContentType from the sniffed bytes", async () => {
+    const response = await upload(JPEG, "image/jpg", "photo.php");
     expect(response.status).toBe(201);
     expect(response.body.url).toMatch(
       new RegExp(`^https://pub-dummy\\.r2\\.dev/${user.id}/[0-9a-f-]+\\.jpg$`),
     );
+    expect(lastPut().ContentType).toBe("image/jpeg");
   });
 
-  it("maps known image types and sanitises unknown ones", () => {
-    expect(extFromMimeType("image/png")).toBe("png");
-    expect(extFromMimeType("image/HEIC")).toBe("heic");
-    expect(extFromMimeType("image/webp")).toBe("webp");
-    expect(extFromMimeType("image/gif")).toBe("gif");
-    expect(extFromMimeType("image/svg+xml")).toBe("svgxml");
+  it.each([
+    ["png", PNG, "image/png", "image/png"],
+    ["gif", GIF, "image/gif", "image/gif"],
+    ["webp", WEBP, "image/webp", "image/webp"],
+  ])("accepts %s", async (ext, bytes, declared, stored) => {
+    const response = await upload(bytes, declared);
+    expect(response.status).toBe(201);
+    expect(response.body.url.endsWith(`.${ext}`)).toBe(true);
+    expect(lastPut().ContentType).toBe(stored);
+  });
+
+  it("rejects SVG with 415 whatever it is declared as", async () => {
+    const declaredSvg = await upload(SVG, "image/svg+xml", "x.svg");
+    expect(declaredSvg.status).toBe(415);
+    expect(declaredSvg.body.code).toBe("UNSUPPORTED_IMAGE_TYPE");
+
+    const disguised = await upload(SVG, "image/png", "x.png");
+    expect(disguised.status).toBe(415);
+    expect(disguised.body.code).toBe("UNSUPPORTED_IMAGE_TYPE");
+    expect(r2Client.send).not.toHaveBeenCalled();
+  });
+
+  it("rejects a declared type that does not match the bytes with 415", async () => {
+    const response = await upload(JPEG, "image/png");
+    expect(response.status).toBe(415);
+    expect(response.body).toEqual({
+      error: "The file content does not match its type",
+      code: "IMAGE_TYPE_MISMATCH",
+    });
+    expect(r2Client.send).not.toHaveBeenCalled();
+  });
+
+  it("rejects unknown bytes and other image types with 415", async () => {
+    expect((await upload(Buffer.from("hello"), "image/jpeg")).status).toBe(415);
+    expect((await upload(JPEG, "image/tiff")).status).toBe(415);
   });
 
   it("returns 413 for files over 15 MB", async () => {
