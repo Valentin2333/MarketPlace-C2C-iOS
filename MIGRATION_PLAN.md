@@ -77,8 +77,9 @@ Sources: the npm registry (`npm view <pkg> dist-tags/version/time`) and Expo SDK
 | expo-secure-store | **~58.0.4** | |
 | expo-image-picker / expo-image-manipulator | ~58.0.10 / ~58.0.16 | |
 | react-native-webview | **14.0.1** | Used for Turnstile on native. |
-| expo-updates / expo-dev-client | ~58.0.23 / ~58.0.22 | |
+| expo-updates / expo-dev-client | ~58.0.23 / ~58.0.22 | Both installed in `apps/mobile`; `npx expo install` confirmed the `expo-updates` pin on 2026-12-09. |
 | expo-localization / expo-linking / expo-constants / expo-web-browser | ~58.0.5 / ~58.0.17 / ~58.0.16 / ~58.1.0 | |
+| expo-font / expo-splash-screen / expo-status-bar / expo-system-ui | ~58.0.12 / ~58.0.15 / ~58.0.6 / ~58.0.7 (SDK pins) | Kept from the SDK 58 template. `expo-font` keeps the splash up until fonts load; `expo-system-ui` sets the root background for dark mode. Checked 2026-12-09. |
 | @react-native-community/netinfo | **12.0.1** | |
 | react-native-keyboard-controller | **1.22.7** (SDK pin) | |
 | @react-native-google-signin/google-signin | **17.0.0** | Not listed by the SDK. `expo-auth-session`'s Google provider is deprecated. |
@@ -110,6 +111,8 @@ Sources: the npm registry (`npm view <pkg> dist-tags/version/time`) and Expo SDK
 | @commitlint/cli / @commitlint/config-conventional | **21.3.0 / 21.3.0** | The commit-msg hook. Checked 2026-12-09. |
 | embedded-postgres | **16.16.0-beta.19** | The API's `test:local`, on PostgreSQL 16 like CI. Its platform packages are allowed in `allowBuilds`. npm latest is 19.0.0-beta.20 (PostgreSQL 19). Checked 2026-12-09. |
 | jest / jest-expo / @testing-library/react-native | **30.5.2 / ~58.0.16 / 14.1.1** | React Native components (D9). |
+| test-renderer | **1.3.3** | RNTL 14's renderer peer, a devDependency of apps/mobile. Checked 2026-12-09. |
+| @types/jest | **30.0.0** | Jest globals for apps/mobile; listed in its `types` because TS 6 defaults `types` to `[]`. Checked 2026-12-09. |
 | @playwright/test | **1.65.2** | End-to-end tests against the web preview, plus PDF printing. |
 | @mermaid-js/mermaid-cli | **12.2.0** | PDF diagrams. |
 | eas-cli | **28.2.0** | EAS images default to Node 22.23 / pnpm 11.28, so both are pinned per profile. |

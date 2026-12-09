@@ -19,8 +19,24 @@ catalog:
 allowBuilds:
   esbuild: true
   lefthook: false
+  "@sentry/cli": false
+  "@parcel/watcher": false
   "@embedded-postgres/windows-x64": true
   "@embedded-postgres/linux-x64": true
   "@embedded-postgres/linux-arm64": true
   "@embedded-postgres/darwin-arm64": true
   "@embedded-postgres/darwin-x64": true
+
+minimumReleaseAgeExclude:
+  - "@expo/cli@58.1.24"
+  - "@expo/log-box@58.0.16"
+  - "@expo/metro-config@58.0.26"
+  - "@expo/metro-file-map@58.0.9"
+  - "@expo/metro-runtime@58.0.19"
+  - "@expo/router-server@58.0.26"
+  - babel-preset-expo@58.0.29
+  - expo-file-system@58.0.17
+  - expo-router@58.0.35
+  - expo-status-bar@58.0.6
+  - expo@58.1.2
+  - expo-secure-store@58.0.4

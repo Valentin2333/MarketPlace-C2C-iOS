@@ -1,0 +1,17 @@
+{
+  "extends": "@marketplace/tsconfig/base.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["node"]
+  },
+  "include": [
+    "app.config.ts",
+    "metro.config.ts",
+    "jest/resolver.ts",
+    "jest/uniwind.global-setup.ts",
+    "scripts"
+  ]
+}

@@ -70,6 +70,8 @@ pnpm install
 | --- | --- |
 | Web dev server | `pnpm --filter @marketplace/web dev` |
 | API dev server | `pnpm --filter @marketplace/api dev` |
+| Mobile web preview / Metro for a dev build | `pnpm --filter @marketplace/mobile web` / `start` |
+| Regenerate mobile theme CSS from tokens | `pnpm --filter @marketplace/mobile tokens` |
 | Lint (Biome + no-comments check) | `pnpm lint` |
 | Format and apply safe fixes | `pnpm format` |
 | Type-check every package | `pnpm typecheck` |
@@ -81,7 +83,7 @@ pnpm install
 | Apply migrations (`apps/api/.env.test`) | `pnpm --filter @marketplace/api migrate:test` |
 | Run one package's task through Turbo | `pnpm turbo run build --filter=@marketplace/web` |
 
-Environment variables are documented in [apps/web/README.md](apps/web/README.md) and [apps/api/README.md](apps/api/README.md). Run API commands through `pnpm --filter @marketplace/api …` or from inside `apps/api`: `dotenv` loads `.env` from the current directory, so never start API code from the repository root.
+Environment variables are documented in [apps/web/README.md](apps/web/README.md), [apps/api/README.md](apps/api/README.md) and [apps/mobile/README.md](apps/mobile/README.md). Run API commands through `pnpm --filter @marketplace/api …` or from inside `apps/api`: `dotenv` loads `.env` from the current directory, so never start API code from the repository root.
 
 ### API tests
 
