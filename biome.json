@@ -114,6 +114,10 @@
     {
       "includes": ["apps/web/public/**"],
       "linter": { "rules": { "a11y": { "noSvgWithoutTitle": "off" } } }
+    },
+    {
+      "includes": ["e2e/**"],
+      "linter": { "rules": { "correctness": { "noEmptyPattern": "off" } } }
     }
   ]
 }

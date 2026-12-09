@@ -13,6 +13,8 @@
     "test": "turbo run test",
     "build": "turbo run build",
     "check": "pnpm run lint && turbo run typecheck test build",
+    "e2e": "pnpm --filter @marketplace/e2e run e2e",
+    "e2e:ui": "pnpm --filter @marketplace/e2e run e2e:ui",
     "docs:pdf": "echo \"docs:pdf is not yet implemented\"",
     "prepare": "tsx tooling/scripts/install-git-hooks.ts"
   },
