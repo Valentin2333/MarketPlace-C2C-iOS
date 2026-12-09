@@ -38,8 +38,15 @@ import {
   emailActionLimiter,
 } from "../middleware/rateLimit.js";
 import { requireTurnstile } from "../middleware/requireTurnstile.js";
+import { envString } from "../config/env.js";
 
 const router = Router();
+
+function emailLinkBase(): string {
+  const base =
+    envString("EMAIL_LINK_BASE_URL") ?? envString("FRONTEND_ORIGIN") ?? "";
+  return base.replace(/\/+$/, "");
+}
 
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -73,7 +80,7 @@ function verificationEmailHtml(verifyUrl: string): string {
 
 async function sendVerificationEmail(user: User): Promise<void> {
   const token = await issueEmailVerificationToken(user.id);
-  const verifyUrl = `${process.env.FRONTEND_ORIGIN}/verify-email?token=${token}`;
+  const verifyUrl = `${emailLinkBase()}/verify-email?token=${token}`;
   await sendEmail({
     to: user.email,
     subject: "Verify your MarketPlace C2C email",
@@ -252,7 +259,7 @@ router.post("/password-reset/request", emailActionLimiter, async (req, res) => {
   const user = await findUserByEmail(email.trim().toLowerCase());
   if (user) {
     const token = await issuePasswordResetToken(user.id);
-    const resetUrl = `${process.env.FRONTEND_ORIGIN}/reset-password?token=${token}`;
+    const resetUrl = `${emailLinkBase()}/reset-password?token=${token}`;
     await sendEmail({
       to: user.email,
       subject: "Reset your MarketPlace C2C password",
