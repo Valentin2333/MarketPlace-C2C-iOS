@@ -87,6 +87,10 @@ describe("GET /config (B8)", () => {
       CONTENT_FILTER_ENABLED: "true",
       APPLE_SIGN_IN_ENABLED: "true",
       APPLE_BUNDLE_IDS: "com.example.app",
+      APPLE_TEAM_ID: "TEAM",
+      APPLE_KEY_ID: "KEY",
+      APPLE_PRIVATE_KEY: "pem",
+      APPLE_CREDENTIALS_ENC_KEY: "key",
     });
 
     const response = await request(app).get("/config");
@@ -106,7 +110,7 @@ describe("GET /config (B8)", () => {
     });
   });
 
-  it("keeps appleSignIn off when the flag is on but no bundle id is set", async () => {
+  it("keeps appleSignIn off when the flag is on but Apple is not configured", async () => {
     restore = setEnv({
       APPLE_SIGN_IN_ENABLED: "true",
       APPLE_BUNDLE_IDS: undefined,

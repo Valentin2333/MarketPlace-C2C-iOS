@@ -11,6 +11,7 @@ export interface User {
   role: string;
   email_verified: boolean;
   google_id: string | null;
+  apple_id?: string | null;
   created_at: Date;
 }
 

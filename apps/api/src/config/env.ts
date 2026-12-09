@@ -29,7 +29,14 @@ export const features = {
   messageReports: (): boolean => envFlag("MESSAGE_REPORTS_ENABLED"),
   contentFilter: (): boolean => envFlag("CONTENT_FILTER_ENABLED"),
   appleSignIn: (): boolean =>
-    envFlag("APPLE_SIGN_IN_ENABLED") && envList("APPLE_BUNDLE_IDS").length > 0,
+    envFlag("APPLE_SIGN_IN_ENABLED") &&
+    envList("APPLE_BUNDLE_IDS").length > 0 &&
+    [
+      "APPLE_TEAM_ID",
+      "APPLE_KEY_ID",
+      "APPLE_PRIVATE_KEY",
+      "APPLE_CREDENTIALS_ENC_KEY",
+    ].every((name) => envString(name) !== undefined),
   googleSignIn: (): boolean =>
     envList("GOOGLE_CLIENT_IDS").length > 0 ||
     envString("GOOGLE_CLIENT_ID") !== undefined,

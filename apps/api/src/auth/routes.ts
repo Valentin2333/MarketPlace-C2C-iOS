@@ -39,7 +39,21 @@ import {
   emailActionLimiter,
 } from "../middleware/rateLimit.js";
 import { requireTurnstile } from "../middleware/requireTurnstile.js";
-import { envString } from "../config/env.js";
+import { envString, features } from "../config/env.js";
+import {
+  AppleAuthError,
+  type AppleIdentity,
+  encryptAppleCredential,
+  exchangeAppleAuthorizationCode,
+  verifyAppleIdentityToken,
+} from "./apple.js";
+import {
+  appleSchemaReady,
+  createAppleUser,
+  findUserByAppleId,
+  linkAppleId,
+  saveAppleCredential,
+} from "../db/apple.js";
 
 const router = Router();
 
@@ -341,5 +355,112 @@ router.post("/verify-email/resend", emailActionLimiter, async (req, res) => {
 
   res.status(204).send();
 });
+
+function appleFullName(value: unknown): string | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { givenName, familyName } = value as Record<string, unknown>;
+  const parts = [givenName, familyName].filter(
+    (part): part is string => typeof part === "string" && part.trim() !== "",
+  );
+  return parts.length > 0 ? parts.map((part) => part.trim()).join(" ") : null;
+}
+
+router.post(
+  "/apple",
+  async (_req, res, next) => {
+    if (!features.appleSignIn() || !(await appleSchemaReady())) {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
+    next();
+  },
+  loginLimiter,
+  async (req, res) => {
+    const { identityToken, authorizationCode, nonce, fullName } =
+      req.body ?? {};
+    if (
+      typeof identityToken !== "string" ||
+      identityToken.length === 0 ||
+      typeof authorizationCode !== "string" ||
+      authorizationCode.length === 0 ||
+      typeof nonce !== "string" ||
+      nonce.length === 0
+    ) {
+      res.status(400).json({
+        error: "identityToken, authorizationCode and nonce are required",
+      });
+      return;
+    }
+
+    let identity: AppleIdentity;
+    try {
+      identity = await verifyAppleIdentityToken(identityToken, nonce);
+    } catch (error) {
+      if (error instanceof AppleAuthError) {
+        res.status(401).json({ error: "Invalid Apple credential" });
+        return;
+      }
+      throw error;
+    }
+
+    let appleRefreshToken: string;
+    try {
+      appleRefreshToken = await exchangeAppleAuthorizationCode(
+        authorizationCode,
+        identity.clientId,
+      );
+    } catch {
+      res
+        .status(502)
+        .json({ error: "Couldn't reach Apple. Please try again." });
+      return;
+    }
+
+    let user = await findUserByAppleId(identity.appleId);
+    if (!user) {
+      if (!identity.email) {
+        res.status(401).json({ error: "Invalid Apple credential" });
+        return;
+      }
+      if (!identity.emailVerified) {
+        res.status(403).json({ error: "Your Apple email is not verified" });
+        return;
+      }
+      const normalizedEmail = identity.email.trim().toLowerCase();
+      const existing = await findUserByEmail(normalizedEmail);
+      if (existing && !existing.email_verified) {
+        res.status(409).json({
+          error:
+            "An account with this email already exists. Verify it or log in with your password first.",
+        });
+        return;
+      }
+      if (existing && existing.apple_id) {
+        res.status(409).json({
+          error: "This email is already linked to another Apple ID.",
+        });
+        return;
+      }
+      user = existing
+        ? await linkAppleId(existing.id, identity.appleId)
+        : await createAppleUser({
+            email: normalizedEmail,
+            appleId: identity.appleId,
+            name: appleFullName(fullName),
+          });
+    }
+
+    await saveAppleCredential(
+      user.id,
+      encryptAppleCredential({
+        clientId: identity.clientId,
+        refreshToken: appleRefreshToken,
+      }),
+    );
+
+    const tokens = await issueTokenPair(user);
+    res.json({ user: toPublicUser(user), ...tokens });
+  },
+);
 
 export default router;

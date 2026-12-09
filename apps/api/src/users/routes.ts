@@ -24,6 +24,11 @@ import { requireAdmin } from "../middleware/requireAdmin.js";
 import { validateUuidParams } from "../http/errors.js";
 import { features } from "../config/env.js";
 import { revokeAllRefreshTokensForUser } from "../auth/refreshTokens.js";
+import {
+  decryptAppleCredential,
+  revokeAppleRefreshToken,
+} from "../auth/apple.js";
+import { appleSchemaReady, findAppleCredential } from "../db/apple.js";
 
 const router = Router();
 
@@ -70,8 +75,25 @@ router.patch(
   },
 );
 
+async function revokeAppleSignIn(userId: string): Promise<void> {
+  try {
+    if (!(await appleSchemaReady())) return;
+    const ciphertext = await findAppleCredential(userId);
+    if (!ciphertext) return;
+    const { clientId, refreshToken } = decryptAppleCredential(ciphertext);
+    await revokeAppleRefreshToken(refreshToken, clientId);
+  } catch (error) {
+    console.error({
+      name: error instanceof Error ? error.name : "NonError",
+      message: "Apple token revoke failed during account deletion",
+      route: "/users/me",
+    });
+  }
+}
+
 router.delete("/me", requireAuth, async (req: AuthenticatedRequest, res) => {
   const userId = req.user!.id;
+  await revokeAppleSignIn(userId);
   const keys = await listUserFileKeys(userId);
 
   if (keys.length > 0) {
