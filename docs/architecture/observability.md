@@ -85,10 +85,10 @@ Durations come from Sentry spans. Counts come from analytics events (§8) and Se
 | Crash-free sessions below target | Sentry metric alert: crash-free session rate < 99.5 % over 24 h | e-mail | production only |
 | `ContractError` spike | > 10 events in 1 h | e-mail | API drift or a client bug; see [api-contract.md](api-contract.md) §4 |
 | Error-rate spike | errors > 3× the previous week's hourly baseline for 1 h | e-mail | |
-| Render deploy failed | Render notification e-mail | e-mail | the previous deploy keeps serving ([monorepo.md](monorepo.md) §10) |
+| Render deploy failed | Render notification e-mail | e-mail | the previous deploy keeps serving ([repository-and-deployments.md](../runbooks/repository-and-deployments.md#demo-api-render)) |
 | R2 storage near cap | `photo_upload` with `storage_full` > 0 | e-mail | 507 from the API |
 | Neon compute hours | usage near 100 CU-hours / month (Neon console) | manual weekly check | research §7 |
-| External `/health` uptime check (optional) | 5xx or timeout | e-mail | Each ping is inbound traffic, so it **keeps the free Render instance awake** and spends the 750 instance-hour pool shared with production (README §7 Q2). Use only during demo windows |
+| External `/health` uptime check (optional) | 5xx or timeout | e-mail | Each ping is inbound traffic, so it **keeps the free Render instance awake** and spends the workspace's 750 instance-hour pool, which the original MarketPlace-C2C production API also draws on if the demo shares its workspace (README §7 Q2). Use only during demo windows |
 
 ## 6. Release health
 

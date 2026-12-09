@@ -81,12 +81,14 @@ Test files live in `tests/`, one per resource (`auth.test.ts`, `listings.test.ts
 
 ## Deploying to Render
 
-1. Push this repo to GitHub (the whole monorepo).
-2. On render.com, **New > Web Service**, connect the repo.
+This is a copy of the original MarketPlace-C2C API. In this repository it deploys only to its own **new** Render service, Neon project and R2 bucket (the demo). Never connect it to the original's Render service, database or bucket. Production hosting for this project is TBD (owner decision). See [docs/runbooks/repository-and-deployments.md](../../docs/runbooks/repository-and-deployments.md).
+
+1. Push this repo (MarketPlace-C2C-iOS) to GitHub (the whole monorepo).
+2. On render.com, **New > Web Service**, connect this repo.
 3. **Root Directory**: `apps/api`
 4. **Build Command**: `corepack enable && pnpm install --frozen-lockfile && pnpm --filter @marketplace/api... build`
 5. **Start Command**: `node dist/index.js`
-   Also set **Build Filters** so changes outside `apps/api` that affect it still deploy: see [docs/runbooks/merge-day.md](../../docs/runbooks/merge-day.md).
+   Also set **Build Filters** so changes outside `apps/api` that affect it still deploy: see [docs/runbooks/repository-and-deployments.md](../../docs/runbooks/repository-and-deployments.md#demo-api-render).
 6. **Environment variables**: everything from the table above. Don't set `PORT` — Render provides it automatically and `index.ts` already reads `process.env.PORT`.
 7. Free tier spins the service down after ~15 minutes idle and takes a few seconds to wake on the next request — nothing is deleted, just a cold start, same trade-off as Neon's free tier.
 8. WebSockets work over the same HTTP service Render already gives you — no separate service or extra config needed.

@@ -119,7 +119,7 @@ flowchart TD
 **How the app knows the backend has Turnstile off** (decision 5: "automatically skipped"; **decided**, lead decision 7):
 - **v1:** `GET /config` → `turnstile.required` and `turnstile.siteKey` (BC-11 = plan B8).
 - **Fallback** when `/config` fails or the server is older: the build-time site key `EXPO_PUBLIC_TURNSTILE_SITE_KEY`, the same rule as the web's `VITE_TURNSTILE_SITE_KEY`. Unset means skipped.
-- **Native page:** production loads `turnstile.html` from the production web domain; the demo loads it from the Vercel preview (lead decision, ADR 0015).
+- **Native page:** production loads `turnstile.html` from this project's future production web domain (TBD, owner decision; ADR 0019); the demo loads it from the Vercel preview (lead decision, ADR 0015).
 - The `POST /turnstile/verify {}` probe is not used.
 
 ---

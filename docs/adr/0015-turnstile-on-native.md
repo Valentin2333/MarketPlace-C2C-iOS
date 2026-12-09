@@ -7,6 +7,7 @@
 | Deciders | Tech lead |
 | Related | [auth.md](../architecture/auth.md), [backend-changes.md](../architecture/backend-changes.md) BC-08, BC-11, [0013](0013-demo-hosting.md) |
 | Amended | 2026-12-09, before owner review: **production** hosts the page on the production web domain (lead decision, `MIGRATION_PLAN.md` §5). The Vercel preview hosts it for the demo only |
+| Amended | 2026-12-09, owner decision D15 ([0019](0019-separate-repository-and-projects.md)): "production" means **this project's future production web domain (TBD, owner decision)**, not the original's Netlify site. The original's Turnstile widget is never reused |
 
 ## Context
 
@@ -41,11 +42,11 @@
 
 | Item | Rule |
 |---|---|
-| Page | One static `turnstile.html`, hosted in two places. **Production:** `apps/web/public/turnstile.html` (an additive static file in the existing web app), served at `https://marketplacec2c.netlify.app/turnstile.html`. Netlify should serve the file before the SPA rewrite `/* /index.html 200` (verify after the first deploy). **Demo:** `apps/mobile/public/turnstile.html`, deployed with the web preview at `https://marketplace-mobile.vercel.app/turnstile.html`; Vercel Hobby is non-commercial, so it never serves production. The URL is `EXPO_PUBLIC_TURNSTILE_PAGE_URL`, set per EAS profile. The app passes the site key as a query parameter (`?sitekey=<key>`), so preview and production can use different widgets with one page. The page accepts only a key matching Cloudflare's key format |
+| Page | One static `turnstile.html`, hosted in two places. **Production:** `apps/web/public/turnstile.html` (an additive static file in this repo's web-app copy), served at `https://<production web domain>/turnstile.html`, where the domain is **TBD: this project's future production domain (owner decision)**. The host must serve the file before the SPA rewrite (`/* /index.html 200` in `_redirects`, or the equivalent rewrite on another host); verify after the first deploy. **Demo:** `apps/mobile/public/turnstile.html`, deployed with the web preview at `https://marketplace-mobile.vercel.app/turnstile.html`; Vercel Hobby is non-commercial, so it never serves production. The URL is `EXPO_PUBLIC_TURNSTILE_PAGE_URL`, set per EAS profile. The app passes the site key as a query parameter (`?sitekey=<key>`), so preview and production can use different widgets with one page. The page accepts only a key matching Cloudflare's key format |
 | Bridge | The page calls `window.ReactNativeWebView.postMessage(JSON.stringify({type, token}))` for `success`, `error` and `expired` |
 | WebView | `react-native-webview` 14.0.1, with JS and DOM storage on and the default User-Agent. Navigation is limited to the page origin and `challenges.cloudflare.com` (plus `about:blank`/`about:srcdoc`) |
 | Token use | One token per login/register attempt. A fresh widget run on every retry and after 300 s |
-| Hostname allowlist | **Exact FQDNs** only: `marketplacec2c.netlify.app` on the production widget and API, `marketplace-mobile.vercel.app` on the demo widget and API. **Never** `netlify.app` or `vercel.app`, which would authorize every site on those platforms. The API checks the siteverify `hostname` against `TURNSTILE_ALLOWED_HOSTNAMES` (BC-08) |
+| Hostname allowlist | **Exact FQDNs** only: this project's future production web domain (TBD) on its own new production widget and API, `marketplace-mobile.vercel.app` on the demo widget and API if the demo ever uses a real widget. **Never** `netlify.app` or `vercel.app`, which would authorize every site on those platforms. The API checks the siteverify `hostname` against `TURNSTILE_ALLOWED_HOSTNAMES` (BC-08) |
 | Keys | Site key from `GET /config` → `turnstile.siteKey` (BC-11, lead decision 7); fallback: the build-time `EXPO_PUBLIC_TURNSTILE_SITE_KEY` when `/config` fails or the server is older. Demo, per-PR previews and local dev: Cloudflare's always-pass **test keys** (site key `1x00000000000000000000AA` + the matching test secret on the demo API), so the widget and token flow are exercised but real bot protection exists only in production ([environments.md](../architecture/environments.md), lead decision 2026-12-09) |
 | Web preview | Renders the normal widget in the form. The WebView is native-only (`TurnstileField.native.tsx` / `.web.tsx`) |
 | Feature switch | Detection via `GET /config` → `turnstile.required` (BC-11, lead decision 7). Hidden when it is `false`. If `/config` fails, Turnstile is required iff the build-time site key is set (mirrors the web) |
@@ -74,7 +75,7 @@ sequenceDiagram
 
 **Positive**
 - The same bot protection as the web, with no server-side bypass.
-- No extra hosting: the page ships with the existing web app (production) and with the web preview (demo).
+- No extra hosting: the page ships with the web app (this project's production, once it exists) and with the web preview (demo).
 - Native login in production doesn't depend on the Vercel Hobby preview.
 
 **Negative**

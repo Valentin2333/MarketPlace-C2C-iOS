@@ -5,12 +5,13 @@
 | Status | **Accepted** (owner approved MIGRATION_PLAN D1–D14 on 2026-12-09) |
 | Date | 2026-12-09 |
 | Deciders | Tech lead + product owner |
-| Related | [environments.md](../architecture/environments.md), [c4.md](../architecture/c4.md), [backend-changes.md](../architecture/backend-changes.md) BC-01, BC-08, BC-16, BC-18 |
+| Related | [environments.md](../architecture/environments.md), [c4.md](../architecture/c4.md), [backend-changes.md](../architecture/backend-changes.md) BC-01, BC-08, BC-16, BC-18, [0019](0019-separate-repository-and-projects.md) |
+| Amended | 2026-12-09, owner decision D15 ([0019](0019-separate-repository-and-projects.md)): every demo piece is a **new** project of the separate MarketPlace-C2C-iOS repository, and the web-app copy gets a second Vercel project |
 
 ## Context
 
-- **Production today:** web on Netlify, API on **Render free**, Postgres on Neon, images on R2 ([data-and-tooling.md](../discovery/data-and-tooling.md) §10).
-- **The demo** needs its own data, so production users' PII is never shown in a demo. It also needs WebSockets and a shareable web preview of the iOS app.
+- **The original MarketPlace-C2C production:** web on Netlify, API on **Render free**, Postgres on Neon, images on R2 ([data-and-tooling.md](../discovery/data-and-tooling.md) §10). This project never uses or changes any of it ([0019](0019-separate-repository-and-projects.md)).
+- **The demo** needs its own data, so real users' PII is never shown in a demo. It also needs WebSockets, a shareable web preview of the iOS app, and the web app on the same demo API to show that both clients share data.
 - **Render free** ([stack-and-hosting.md](../research/stack-and-hosting.md) §7):
   - 750 instance-hours **per workspace** per month.
   - Spins down after 15 idle minutes, and spin-up takes "about one minute".
@@ -34,15 +35,17 @@
 | Cost | $0 | $0 Hobby (non-commercial), risk of pause | ~$2–4/mo (card required) | $5/mo |
 | WS limits | None documented | 300 s cap | None (use heartbeats) | None |
 
-Web preview: Vercel (chosen) or Netlify (would mix the preview with the production web site).
+Web preview and web-app copy: Vercel (chosen) or Netlify. The original's Netlify site is off limits ([0019](0019-separate-repository-and-projects.md)), and Vercel already hosts the preview.
 
 ## Decision (proposed)
 
 ```mermaid
 flowchart LR
     U["Reviewer<br>browser / iPhone"] --> V["Vercel<br>marketplace-mobile.vercel.app<br>expo export -p web (single)"]
+    U --> W["Vercel, second project<br>web-app copy (apps/web)<br>marketplace-web-demo.vercel.app"]
     U --> IOS["iOS build<br>(EAS, later)"]
     V -- "HTTPS + WSS" --> R["Render free (demo workspace)<br>marketplace-api-demo.onrender.com"]
+    W -- "HTTPS + WSS" --> R
     IOS -- "HTTPS + WSS" --> R
     R --> N[("Neon free<br>demo project")]
     R --> B[("R2<br>demo bucket")]
@@ -51,25 +54,29 @@ flowchart LR
 
 | Piece | Decision |
 |---|---|
-| Demo API | Render free web service from `apps/api`. Same code as production; demo-only env. **In a separate Render workspace**, so it doesn't draw on production's 750 h pool (that the new workspace gets its own pool is assumed, not confirmed) |
+| Demo API | A **new** Render free web service from this repo's `apps/api`; demo-only env. **In a separate Render workspace**: the original MarketPlace-C2C production API is also on Render free, and a shared workspace would share its 750 h pool (that the new workspace gets its own pool is assumed, not confirmed) |
 | Demo DB | Its **own Neon free project**. Seeded with `seedCategories.ts` + `seedDemo.ts`; the seed includes the App Review account `demo@example.com` and a demo admin; `resetDemo.ts` refuses unless `DEMO_MODE=true` **and** the DB host is in `DEMO_DATABASE_HOSTS` (BC-18) |
-| Demo images | A **separate R2 bucket** and public URL |
-| Demo email | A separate Gmail sender (recommended), so demo mail never comes from the production identity |
+| Demo images | A **new R2 bucket** and public URL, never the original's bucket |
+| Demo email | A separate Gmail sender (recommended), so demo mail never comes from the original's production identity |
 | Cold start | App shows a "waking the server" caption after 4 s and an ErrorState after 60 s; calls `GET /health?deep=1` (BC-16) on launch ([data-flow-and-caching.md](../architecture/data-flow-and-caching.md)) |
 | Web preview | Vercel project, Root Directory `apps/mobile`, `web.output: "single"`, Expo SPA rewrite, a preview per PR. Stable alias `marketplace-mobile.vercel.app`. Desktop shows a centred phone-width column (CSS, no iframe); phones get full screen |
+| Web-app copy | A **second** Vercel project, Root Directory `apps/web` (Vite), `VITE_API_URL` = the demo API. Placeholder URL `marketplace-web-demo.vercel.app`. Used for the "both clients share data" check (M3); the original's Netlify site is never touched ([repository-and-deployments.md](../runbooks/repository-and-deployments.md) §6) |
+| Google sign-in | A **new** Google Cloud OAuth web client with both Vercel production URLs as origins; the original's client is not reused |
 | Preview access | Shareable links for reviewers; `x-vercel-protection-bypass` for Playwright |
-| CORS / WS origin / Turnstile | Exact origins only (BC-01, BC-03); exact-FQDN Turnstile hostname (BC-08, [0015](0015-turnstile-on-native.md)); never a bare `vercel.app` |
+| CORS / WS origin / Turnstile | Exact origins only (BC-01, BC-03), including the web-app copy's URL; exact-FQDN Turnstile hostname (BC-08, [0015](0015-turnstile-on-native.md)); never a bare `vercel.app` |
 
 ## Consequences
 
 **Positive**
 - Zero cost and zero API code changes.
-- Demo data, images and email are isolated from production.
+- Demo data, images and email are isolated from the original's production, and from this project's future production.
 - Every PR gets a clickable preview.
+- The iOS app and the web-app copy share one demo API and database, so the demo shows the shared data end to end.
 
 **Negative**
 - **Cold starts:** the first request after idle takes about a minute (Render) plus Neon resume time (unconfirmed). The UI must handle it.
-- **Shared hour pool:** if the demo stays in the production workspace, an always-on demo can exhaust production's free hours. This is an **open owner decision**.
+- **Shared hour pool:** if the demo service is created in the original's Render workspace, an always-on demo can exhaust the original production's free hours. The recommendation stays a separate workspace; this is an **open owner decision**.
+- **Two Vercel projects** to configure (the preview and the web-app copy), each with its own env vars.
 - **Previews and Google sign-in:** per-PR preview origins change, so Google sign-in is offered only on the stable alias (unconfirmed, [environments.md](../architecture/environments.md)).
 
 ## Links

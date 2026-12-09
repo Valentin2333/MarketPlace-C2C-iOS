@@ -5,7 +5,7 @@
 | Status | Accepted |
 | Date | 2026-12-09 |
 | Deciders | Tech lead |
-| Related | [0008](0008-internal-package-build-strategy.md), [monorepo.md](../architecture/monorepo.md) |
+| Related | [0008](0008-internal-package-build-strategy.md), [0019](0019-separate-repository-and-projects.md), [monorepo.md](../architecture/monorepo.md) |
 
 ## Context
 
@@ -62,7 +62,7 @@ Use **pnpm 12.28.0 workspaces + Turborepo 2.11.14**, with the layout in [monorep
 
 **Negative**
 - **Fresh resolution:** `pnpm import` can't merge two npm lockfiles. Compare key versions with data-and-tooling.md §6 before merging.
-- **Settings change at merge:** Netlify and Render settings change on merge day (runbook in [monorepo.md](../architecture/monorepo.md)), and CI must move to `pnpm/action-setup` (§13 #1).
+- **CI moves:** CI must move to `pnpm/action-setup` (§13 #1). There is no merge-day settings change: the monorepo lives in the separate MarketPlace-C2C-iOS repository ([0019](0019-separate-repository-and-projects.md)), whose new demo services start with `apps/*` roots, and the original's Netlify and Render settings are never touched ([repository-and-deployments.md](../runbooks/repository-and-deployments.md)).
 - **Release delay:** new releases arrive about 24 h late because of `minimumReleaseAge`.
 - **EAS versions:** EAS images default to pnpm 11.28 / Node 22.23, so every build profile must pin `node` and `pnpm` (§0 I).
 

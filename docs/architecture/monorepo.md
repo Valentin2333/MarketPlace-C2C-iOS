@@ -1,7 +1,7 @@
-# Monorepo: layout, packages, tooling, CI and merge day
+# Monorepo: layout, packages, tooling, CI and deployments
 
 > How `frontend/` and `backend/` become `apps/web` and `apps/api` next to a new `apps/mobile` in one pnpm 12 + Turborepo workspace, with two shared packages, one Biome config and one CI workflow on Node 24.
-> Only the folder move, the Biome switch and one additive static file (`apps/web/public/turnstile.html`, [ADR 0015](../adr/0015-turnstile-on-native.md)) touch `apps/web` now; the web keeps its tests, build and Netlify deploy. The merge-day runbook (§10) switches Netlify and Render without downtime.
+> All of this happens in the separate MarketPlace-C2C-iOS repository, whose `main` is a copy of MarketPlace-C2C `main` at `81024de` ([ADR 0019](../adr/0019-separate-repository-and-projects.md)). Only the folder move, the Biome switch and one additive static file (`apps/web/public/turnstile.html`, [ADR 0015](../adr/0015-turnstile-on-native.md)) touch `apps/web` now; the web keeps its tests and build. Nothing deploys to the original's Netlify site or Render service, so there is no merge-day switch; §10 lists this repo's own deployments.
 > Decisions: [ADR 0007](../adr/0007-monorepo-pnpm-turborepo.md), [ADR 0008](../adr/0008-internal-package-build-strategy.md), [ADR 0009](../adr/0009-typescript-6-not-7.md), [ADR 0010](../adr/0010-biome-replaces-eslint.md), [ADR 0011](../adr/0011-testing-stack.md).
 
 ## 1. Layout
@@ -9,8 +9,8 @@
 ```text
 .                                   repo root (private, not published)
 ├─ apps/
-│  ├─ web/          @marketplace/web       was frontend/  · Vite 8 + React 19 · Netlify
-│  ├─ api/          @marketplace/api       was backend/   · Express 5 + ws + pg · Render
+│  ├─ web/          @marketplace/web       was frontend/  · Vite 8 + React 19 · Vercel (demo)
+│  ├─ api/          @marketplace/api       was backend/   · Express 5 + ws + pg · Render (demo)
 │  │  ├─ src/  migrations/  scripts/       migrations stay next to src/ (data-and-tooling.md §13 #7)
 │  │  └─ tests/  tests/contract/           new: *.contract.test.ts (strict zod parsing)
 │  └─ mobile/       @marketplace/mobile    Expo SDK 58 · iOS + web preview (Vercel)
@@ -396,7 +396,7 @@ The API job builds before testing (today it tests first) because API tests now r
 
 | PR | Content | Touches apps/web? | Done when |
 |---|---|---|---|
-| PR1 Move + workspace | `git mv frontend apps/web`, `git mv backend apps/api`; root `package.json`, `pnpm-workspace.yaml`, `.nvmrc`, `turbo.json`; delete both `package-lock.json`; root `.gitignore` (`node_modules/`, `*.tsbuildinfo`, `.env*` with `!*.example`, `.turbo/`, `.expo/`, `apps/mobile/ios/`, `apps/mobile/android/`, `*.p8`, `*.p12`, `*.mobileprovision`, `*.jks`); `git rm --cached apps/api/tsconfig.tsbuildinfo`; package names `@marketplace/web` / `@marketplace/api`; CI paths, pnpm and Node 24; README paths (§13 #15) | folder move + `name` field | web 29 tests + build and api 38 tests + build pass on CI; runbook §10 executed |
+| PR1 Move + workspace | `git mv frontend apps/web`, `git mv backend apps/api`; root `package.json`, `pnpm-workspace.yaml`, `.nvmrc`, `turbo.json`; delete both `package-lock.json`; root `.gitignore` (`node_modules/`, `*.tsbuildinfo`, `.env*` with `!*.example`, `.turbo/`, `.expo/`, `apps/mobile/ios/`, `apps/mobile/android/`, `*.p8`, `*.p12`, `*.mobileprovision`, `*.jks`); `git rm --cached apps/api/tsconfig.tsbuildinfo`; package names `@marketplace/web` / `@marketplace/api`; CI paths, pnpm and Node 24; README paths (§13 #15) | folder move + `name` field | web 29 tests + build and api 38 tests + build pass on CI |
 | PR2 Biome | §7, one formatting commit + `.git-blame-ignore-revs` | formatting only, ESLint removed | `biome ci .` green; web tests + build unchanged |
 | PR3 Packages | `tooling/tsconfig`, `packages/shared`, `packages/api-client`; api TS 5.9 → 6.0 and vitest 2 → 5; `tests/contract/*.contract.test.ts`; `tsconfig.test.json` | no | contract tests green against the real API |
 | PR4 Mobile scaffold | `apps/mobile` from the SDK 58 template, then: `web.output: "single"`, no ESLint, Metro condition, Jest config, Vercel project, `eas init` (no Apple credentials) | no | web export deploys to Vercel; iOS simulator build on EAS |
@@ -409,7 +409,7 @@ Move risks from `data-and-tooling.md` §13 and where they are handled:
 |---|---|---|
 | 1 | CI paths and npm | PR1 + §8 |
 | 2 | One lockfile, version drift | §4 lockfile review |
-| 3 / 4 | Netlify base dir / Render root dir | §10 runbook |
+| 3 / 4 | Netlify base dir / Render root dir | Gone: the original's Netlify and Render are never touched, and this repo's new services start with `apps/*` roots (§10) |
 | 5 | `.env` loaded from the current directory | All api commands run inside `apps/api` (`pnpm --filter`, Turbo, Render root dir); never start api code from the repo root |
 | 6 | Ignored files left behind on other clones | PR1 description tells collaborators to move `backend/.env*` and `frontend/.env` to `apps/*/` and delete the old folders |
 | 7 | `migrations/` found relative to `src/migrate.ts` | `migrations/` stays next to `src/` and `dist/` in `apps/api`; nothing bundles the api |
@@ -419,41 +419,18 @@ Move risks from `data-and-tooling.md` §13 and where they are handled:
 | 14 | React duplication | isolated linker; `pnpm why` check (§4) |
 | 16 / 17 | no root `.gitignore`; package names | PR1 |
 
-## 10. Merge-day runbook (PR1)
+## 10. Deployments (no merge day)
 
-Netlify and Render both deploy from `main` and are configured only in their dashboards (data-and-tooling.md §10), so their settings must change at the moment PR1 merges. Netlify deploy previews of PR1 will fail with the old base directory; that is expected and doesn't affect production.
+This repository is a separate project ([ADR 0019](../adr/0019-separate-repository-and-projects.md)). Its PRs merge into **its own** `main`, and nothing deploys to the original MarketPlace-C2C's Netlify site or Render service, so no dashboard setting changes when PR1 merges. The earlier merge-day plan for the original is kept in git history only (`git show 23c55ab:docs/runbooks/merge-day.md`).
 
-```mermaid
-flowchart LR
-    PREP["Before merge<br>lock Netlify publishing<br>Render auto-deploy off"]
-    SET["Change settings<br>Netlify package dir apps/web<br>Render root dir apps/api"]
-    MERGE["Merge PR1"]
-    BUILD["Netlify build runs<br>Render manual deploy"]
-    VERIFY["Verify<br>site loads, login, WS, health"]
-    OPEN["Unlock publishing<br>auto-deploy on"]
-    ROLL["Rollback<br>previous deploys stay live"]
-    PREP --> SET --> MERGE --> BUILD --> VERIFY --> OPEN
-    BUILD -. "build fails" .-> ROLL
-    VERIFY -. "smoke test fails" .-> ROLL
-```
+This repo's own services are created with the `apps/*` layout from the start:
 
-| Phase | Netlify (`apps/web`) | Render (`apps/api`) |
-|---|---|---|
-| Before merge | Deploys → **Lock to stop auto publishing** (builds still run, nothing goes live until unlocked). Add `apps/web/netlify.toml` in PR1 (below). | Settings → **Auto-Deploy: Off**. Note the current deploy ID for rollback. |
-| Settings | Base directory: **unset** (repo root). Package directory: `apps/web` (UI only). Build command: `pnpm --filter @marketplace/web build`. Publish directory: `apps/web/dist`. Env `NODE_VERSION=24.14.0` (the root `.nvmrc` should also be read). pnpm via `packageManager`/Corepack: **verify on the Netlify build image**. Existing `VITE_*` env vars unchanged. | Root Directory: `apps/api`. Build: `corepack enable && pnpm install --frozen-lockfile --filter @marketplace/api... && pnpm --filter @marketplace/api... run build`. Start: `node dist/index.js` (same as today's `npm start`). Env `NODE_VERSION=24.14.0`. Build Filters → included paths: `apps/api/**`, `packages/shared/**`, `packages/api-client/**` (if the api ever uses it), `pnpm-lock.yaml`, `pnpm-workspace.yaml`, because changes outside the root directory don't auto-deploy (https://render.com/docs/monorepo-support, checked 2026-12-09). |
-| Merge | Merge PR1 into `main`. | same |
-| After | Netlify builds the new commit; the result stays unpublished (locked). Open its deploy preview URL. | Manual Deploy → **Deploy latest commit**; watch the build log for pnpm/Node versions. |
-| Verify | Deploy preview: home loads, deep link `/listings/<id>` works (`_redirects` still in `dist`), login, chat WS connects. Then **Publish deploy** and **unlock** auto publishing. | `GET /health` 200 (and `?deep=1` once BC-16 ships); web login against it; a WS message round-trip. Then Auto-Deploy back **On**. |
-| If the build fails | The published deploy stays live. **High confidence, unconfirmed in the docs:** implied by atomic deploys and "Published deploy: the deploy that is currently available as the live version" (https://docs.netlify.com/deploy/deploy-overview, checked 2026-12-09) and stated by Netlify staff in the support forum; verify on the Deploys page during the run. | **Confirmed:** "Your service continues running its most recent successful deploy (if any), with zero downtime." (https://render.com/docs/deploys, checked 2026-12-09) |
-| Rollback | Publish the previous deploy from the Deploys list; restore the old base directory `frontend` only if PR1 is reverted. | Rollback to the noted deploy in the dashboard; restore root `backend` and the npm build only if PR1 is reverted. |
+| App | Demo target | Root directory | Build |
+|---|---|---|---|
+| `apps/api` | New Render web service ([ADR 0013](../adr/0013-demo-hosting.md)) | `apps/api` | `corepack enable && pnpm install --frozen-lockfile && pnpm --filter @marketplace/api... build`; start `node dist/index.js`; Build Filters for the paths outside `apps/api` that affect it |
+| `apps/web` | Second new Vercel project (the web-app copy) | `apps/web` | Vite preset, output `dist`; an SPA rewrite replaces `public/_redirects` |
+| `apps/mobile` | New Vercel project (the web preview) | `apps/mobile` | `expo export -p web` ([environments.md](environments.md) §9) |
 
-```toml
-# apps/web/netlify.toml (monorepo layout per https://docs.netlify.com/build/configure-builds/monorepos/, checked 2026-12-09)
-[build]
-  command = "pnpm --filter @marketplace/web build"
-  publish = "apps/web/dist"   # relative to the base directory (repo root); verify on the first build
-  # Exit code 0 skips the build: only build when the web app or the lockfile changed.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- apps/web pnpm-lock.yaml pnpm-workspace.yaml"
-```
+Production hosting for this project is TBD (owner decision). Full settings, the git remotes and how to pull fixes from the original: [repository-and-deployments.md](../runbooks/repository-and-deployments.md).
 
-Migrations stay manual and are not part of either deploy: run `pnpm --filter @marketplace/api run migrate` from a machine with the target `DATABASE_URL` in `apps/api/.env` (cwd matters, §9 #5).
+Migrations stay manual and are not part of any deploy: run `pnpm --filter @marketplace/api run migrate` from a machine with the target `DATABASE_URL` in `apps/api/.env` (cwd matters, §9 #5).

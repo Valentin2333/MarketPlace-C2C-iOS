@@ -3,7 +3,7 @@
 > **Status update (2026-12-09):** the owner approved every decision in `MIGRATION_PLAN.md` (D1–D14) as recommended. Items marked **Proposed** in this folder are now **approved scope**, unless they are also marked **Roadmap** or **Deferred**. Migrations still need the owner to review the SQL before they run on any shared or demo database.
 
 
-> Planning docs for an iOS-first React Native (Expo SDK 58) client of the existing MarketPlace C2C marketplace, built in a pnpm + Turborepo monorepo next to the existing web app and Express API. The mobile app talks to Postgres **only** through the existing API, the web app keeps working unchanged, and every API change is additive.
+> Planning docs for an iOS-first React Native (Expo SDK 58) client of MarketPlace C2C, built in the separate MarketPlace-C2C-iOS repository ([ADR 0019](../adr/0019-separate-repository-and-projects.md)): a pnpm + Turborepo monorepo next to copies of the original web app and Express API (copied at `81024de`). The mobile app talks to Postgres **only** through this repo's API, the web app keeps working unchanged, and every API change is additive. The original MarketPlace-C2C repository and its live deployments are not modified.
 > Date: 2026-12-09. Status words: **Accepted** (tech lead decided) and **Proposed — pending owner approval** (needs the product owner). Inputs: `docs/discovery/*`, `docs/research/*`, `docs/product/*`.
 
 ## 1. At a glance
@@ -13,7 +13,7 @@ flowchart LR
     subgraph Clients
         IOS["iOS app<br>Expo SDK 58 · RN 0.88<br>apps/mobile"]
         PREV["Web preview<br>same Expo app, expo export -p web<br>Vercel"]
-        WEB["Existing web app<br>Vite + React 19<br>apps/web · Netlify"]
+        WEB["Web app (copy)<br>Vite + React 19<br>apps/web · Vercel demo"]
     end
     subgraph Shared["Workspace packages"]
         SH["@marketplace/shared<br>zod schemas · types · constants"]
@@ -43,15 +43,16 @@ flowchart LR
 | Styling | **Proposed:** Uniwind 1.14.1 + Tailwind 4 (vs NativeWind 4.2.7 / 5 rc) | [ADR 0004](../adr/0004-styling-uniwind-vs-nativewind.md) |
 | Design tokens | One typed token module generates the Tailwind theme and JS constants | [ADR 0005](../adr/0005-design-tokens.md) |
 | Auth | Existing Bearer JWT (15 min) + rotating refresh (30 d); Keychain on iOS; **Proposed** web-preview fallback | [ADR 0006](../adr/0006-auth-token-storage-and-web-fallback.md), [auth.md](auth.md) |
+| Repository | Separate repo MarketPlace-C2C-iOS (copy of MarketPlace-C2C `main` at `81024de`) with its own API, web app and demo projects; the original stays untouched; production hosting TBD | [ADR 0019](../adr/0019-separate-repository-and-projects.md), [runbook](../runbooks/repository-and-deployments.md) |
 | Monorepo | pnpm 12.28.0 workspaces + Turborepo 2.11.14 | [ADR 0007](../adr/0007-monorepo-pnpm-turborepo.md), [monorepo.md](monorepo.md) |
 | Package consumption | Bundlers read TS source via an export condition; the API reads `tsc -b` output | [ADR 0008](../adr/0008-internal-package-build-strategy.md) |
 | TypeScript | ~6.0.3 everywhere (not 7.x) | [ADR 0009](../adr/0009-typescript-6-not-7.md) |
 | Lint/format | Biome 2.6.10, one root config; ESLint removed | [ADR 0010](../adr/0010-biome-replaces-eslint.md) |
 | Tests | vitest 5 (packages, api); jest-expo + Jest 30 + RNTL 14 (mobile); Playwright (web preview); Maestro later | [ADR 0011](../adr/0011-testing-stack.md) |
 | Monitoring | Sentry (`@sentry/react-native` ~8.28.1) + a thin analytics interface | [ADR 0012](../adr/0012-monitoring-and-analytics-abstraction.md), [observability.md](observability.md) |
-| Demo hosting | **Proposed:** API on Render free + own Neon project + own R2 bucket; web preview on Vercel | [ADR 0013](../adr/0013-demo-hosting.md), [environments.md](environments.md) |
+| Demo hosting | **Proposed:** API on Render free + own Neon project + own R2 bucket; web preview and web-app copy on two Vercel projects | [ADR 0013](../adr/0013-demo-hosting.md), [environments.md](environments.md) |
 | Realtime | Foreground-only WS, refresh token before every connect, backoff, events write to the query cache | [ADR 0014](../adr/0014-realtime-on-mobile.md), [realtime.md](realtime.md) |
-| Turnstile | WebView page `turnstile.html`: production on the production web domain (static file in `apps/web/public`), demo on the Vercel preview (native); normal widget (web); `/config` → `turnstile.required` + `siteKey`, build-time key as fallback | [ADR 0015](../adr/0015-turnstile-on-native.md) |
+| Turnstile | WebView page `turnstile.html`: production on this project's future production web domain, TBD (static file in `apps/web/public`), demo on the Vercel preview (native); normal widget (web); `/config` → `turnstile.required` + `siteKey`, build-time key as fallback | [ADR 0015](../adr/0015-turnstile-on-native.md) |
 | OTA updates | EAS Update with runtime version policy `fingerprint`; fixes only | [ADR 0016](../adr/0016-eas-update-runtime-version-policy.md) |
 | Sign in with Apple | **Proposed:** required by Guideline 4.8; build-time flag, on in every App Review build, hidden in the web preview until a paid account exists | [ADR 0017](../adr/0017-sign-in-with-apple.md) |
 | API evolution | Additive only, `GET /config` min version, contract tests | [ADR 0018](../adr/0018-api-evolution-and-versioning.md), [api-contract.md](api-contract.md) |
@@ -60,8 +61,9 @@ flowchart LR
 
 | Doc | What it answers |
 |---|---|
-| [c4.md](c4.md) | System context, containers (demo vs production), mobile components |
-| [monorepo.md](monorepo.md) | Layout, package graph, build/consumption, pnpm/Turbo/Biome/tsconfig, CI, merge-day runbook |
+| [c4.md](c4.md) | System context, containers (demo vs this project's TBD production, with the original's for reference), mobile components |
+| [monorepo.md](monorepo.md) | Layout, package graph, build/consumption, pnpm/Turbo/Biome/tsconfig, CI, deployments |
+| [../runbooks/repository-and-deployments.md](../runbooks/repository-and-deployments.md) | This repo vs the original, git remotes, pulling fixes from upstream, porting backend changes, deployment settings |
 | [mobile-layers.md](mobile-layers.md) | Layers inside `apps/mobile`, import rules and how they're enforced, platform files |
 | [data-flow-and-caching.md](data-flow-and-caching.md) | Query keys, freshness, invalidation, optimistic updates, offline, retries, cold start |
 | [auth.md](auth.md) | Every auth sequence, token storage per platform, threat table |
@@ -85,7 +87,7 @@ flowchart LR
 | Screen IDs | `BRW-01`, `SEL-02`, `INB-02`, … from `docs/product/screen-inventory.md` |
 | App identity | Name **MarketPlace**; bundle id `com.marketplacec2c.app` (placeholder until the owner confirms), variants `.preview` / `.dev`; URL scheme `marketplace` |
 | Mobile env | `EXPO_PUBLIC_APP_ENV`, `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_WS_URL`, `EXPO_PUBLIC_WEB_URL`, `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_TURNSTILE_SITE_KEY` (fallback), `EXPO_PUBLIC_TURNSTILE_PAGE_URL`, `EXPO_PUBLIC_APPLE_SIGN_IN`, `EXPO_PUBLIC_ANALYTICS` ([environments.md](environments.md) §3) |
-| Placeholder hosts | Demo API `https://marketplace-api-demo.onrender.com`; web preview `https://marketplace-mobile.vercel.app`; production web `https://marketplacec2c.netlify.app` (real) |
+| Placeholder hosts | Demo API `https://marketplace-api-demo.onrender.com`; web preview `https://marketplace-mobile.vercel.app`; web-app copy `https://marketplace-web-demo.vercel.app`; production web: TBD, this project's future production domain (owner decision). `https://marketplacec2c.netlify.app` is the original MarketPlace-C2C's site, not this project's |
 | Demo / App Review account | `demo@example.com` (pre-verified, seeded by BC-18 with listings and a conversation) |
 | Draft migrations | `0007` user blocks (BC-22), `0008` message reports (BC-23), `0009` Sign in with Apple (BC-25), `0010` pagination indexes (BC-09), `0011` refresh-token `revoked_reason` (BC-21) |
 
@@ -132,7 +134,7 @@ From `docs/product/README.md` "Lead decisions" and the lead's follow-up. All doc
 | Keychain | `AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`: tokens never migrate to a new device or backup | [ADR 0006](../adr/0006-auth-token-storage-and-web-fallback.md), [auth.md](auth.md) §12 |
 | Refresh rotation | BC-21 keeps the 10 s grace window so multi-tab web users aren't logged out | [backend-changes.md](backend-changes.md) BC-21 |
 | Ban enforcement | BC-19 revokes tokens once on ban and returns 403 `ACCOUNT_BANNED` on writes; login, refresh, `/auth/me` and account deletion stay open | [backend-changes.md](backend-changes.md) BC-19 |
-| Turnstile page | Production: static `apps/web/public/turnstile.html` on the production web domain. Demo only: the Vercel preview (Hobby is non-commercial) | [ADR 0015](../adr/0015-turnstile-on-native.md), [environments.md](environments.md) §3.4 |
+| Turnstile page | Production: static `apps/web/public/turnstile.html` on this project's future production web domain (TBD). Demo only: the Vercel preview (Hobby is non-commercial) | [ADR 0015](../adr/0015-turnstile-on-native.md), [environments.md](environments.md) §3.4 |
 | Google on web previews | Only on the stable preview alias; per-PR previews hide the button | [environments.md](environments.md) |
 | Account deletion | Type-to-confirm in v1; recent-login re-auth is roadmap | [auth.md](auth.md) §11, [security.md](security.md) AUTH-3 |
 | Forced update | SYS-05 Update required, driven by `/config.minSupportedAppVersion` | `screen-inventory.md` SYS-05, [ADR 0018](../adr/0018-api-evolution-and-versioning.md) |
@@ -140,9 +142,10 @@ From `docs/product/README.md` "Lead decisions" and the lead's follow-up. All doc
 ## 7. Open questions for the owner
 
 1. **Bundle id and Apple team:** confirm `com.marketplacec2c.app`, individual vs organisation enrolment (D-U-N-S lead time, research §4.1), and EU trader status.
-2. **Render free-hour pool:** the existing production API is also on Render free. Free services share **750 instance-hours per workspace per month** (research §7), so an always-busy demo can starve production. Put the demo API in a **separate Render workspace** (assumed to get its own 750 h; unconfirmed) or accept the risk.
+2. **Render free-hour pool:** the original MarketPlace-C2C production API is also on Render free. Free services share **750 instance-hours per workspace per month** (research §7), so a demo created in the original's workspace could starve it. Put the demo API in a **separate Render workspace** (assumed to get its own 750 h; unconfirmed).
 3. **Approval of BC-19 … BC-26**, especially ban enforcement semantics, the content filter's extra terms, retention of reported message text (BC-23), and accepting that there is **no image moderation**.
 4. ~~Keychain accessibility~~ **Decided (lead, 2026-12-09):** `AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY` (§6, [auth.md](auth.md) §12).
 5. ~~Google sign-in on per-PR web previews~~ **Decided (lead, 2026-12-09):** only the stable preview alias offers Google sign-in; per-PR previews hide the button (§6). The premise that Google OAuth origins must match exactly is still unconfirmed in the research docs ([environments.md](environments.md)).
 6. **Production categories list** for the seed script (BC-18), the Terms/Privacy placeholders (`[Company Name]`, `frontend.md` §10) and the age rating before submission.
 7. **Support mailbox:** confirm `support@marketplace.bg` is real and monitored, and the internal response target for reports (proposed 24 h).
+8. **Production hosting for this project** (where a store build would point, the production web domain, API host, database and bucket): TBD, owner decision ([ADR 0019](../adr/0019-separate-repository-and-projects.md)). Porting the backend changes to the original instead is also an owner decision.

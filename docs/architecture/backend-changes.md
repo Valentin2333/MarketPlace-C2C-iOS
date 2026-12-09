@@ -4,6 +4,7 @@
 
 
 > Every API change the mobile app needs, each with a stable ID (**BC-01…BC-27**), rationale, compatibility argument, test plan and approval flag. All changes are **additive or opt-in**: the web app (`apps/web`) keeps working unchanged, its tests keep passing, and raw `pg` SQL stays.
+> These changes land only in this repository's copy of the API (MarketPlace-C2C-iOS, [ADR 0019](../adr/0019-separate-repository-and-projects.md)). The original MarketPlace-C2C API is not changed. This list is also the scope if the owner ever chooses to port the changes upstream ([repository-and-deployments.md](../runbooks/repository-and-deployments.md) §5).
 > Sources: gaps #1–#25 in `docs/discovery/backend.md` §12, the tech lead's list, `MIGRATION_PLAN.md` §7 (B1–B18), the lead decisions in `docs/product/README.md`, and the proposed endpoints in `docs/product/flows.md` §25. Migrations below are **DRAFT, NOT APPLIED, requires owner review**.
 
 ## 0. Legend and rules
@@ -120,7 +121,7 @@ flowchart LR
 ### BC-02 `EMAIL_LINK_BASE_URL`
 - **Why:** `FRONTEND_ORIGIN` does three jobs (CORS, WS origin, email links; `backend.md` §4). The demo API must email links to the web preview domain.
 - **Change:** `/verify-email` and `/reset-password` links use `EMAIL_LINK_BASE_URL ?? FRONTEND_ORIGIN` (`auth/routes.ts:76,253`).
-- **Compatibility:** unset → today. Production keeps links on the Netlify web app (see [auth.md](auth.md) §3 for the app-vs-web link behaviour).
+- **Compatibility:** unset → today. Production keeps links on the web app, on this project's future production domain (TBD, owner decision); see [auth.md](auth.md) §3 for the app-vs-web link behaviour.
 - **Tests:** link host in the mocked email equals the env value; fallback.
 
 ### BC-03 WS origin allowlist
@@ -152,7 +153,7 @@ flowchart LR
 
 ### BC-08 Turnstile `hostname` check
 - **Change:** when `TURNSTILE_ALLOWED_HOSTNAMES` is set, the siteverify response's `hostname` must be in the list, else 400 `"Human verification failed. Please try again."`. Also add a 10 s timeout to the siteverify fetch (none today, `backend.md` §7).
-- **Why:** the native WebView page lives outside the app: on the production web domain in production and on the web preview for the demo ([ADR 0015](../adr/0015-turnstile-on-native.md)); this binds tokens to our own pages (research §9 recommends checking `hostname`).
+- **Why:** the native WebView page lives outside the app: on this project's future production web domain (TBD) in production and on the web preview for the demo ([ADR 0015](../adr/0015-turnstile-on-native.md)); this binds tokens to our own pages (research §9 recommends checking `hostname`).
 - **Compatibility:** unset → today.
 - **Tests:** mocked siteverify with a good/bad hostname; timeout → 502.
 
@@ -372,7 +373,7 @@ SELECT m.listing_id, m.sender_id
 | `EMAIL_LINK_BASE_URL` | 02 | `FRONTEND_ORIGIN` | no | |
 | `WS_HEARTBEAT_MS` | 04 | `30000` | no | `0` disables |
 | `GOOGLE_CLIENT_IDS` | 07 | `GOOGLE_CLIENT_ID` | no | Web + iOS client IDs |
-| `TURNSTILE_ALLOWED_HOSTNAMES` | 08 | unset (no check) | no | Production `marketplacec2c.netlify.app`; demo `marketplace-mobile.vercel.app` when it uses a real widget |
+| `TURNSTILE_ALLOWED_HOSTNAMES` | 08 | unset (no check) | no | Production: TBD, this project's future production web domain (owner decision); demo `marketplace-mobile.vercel.app` when it uses a real widget |
 | `MIN_SUPPORTED_APP_VERSION` | 11 | `0.0.0` | no | semver |
 | `LATEST_APP_VERSION` | 11 | = min | no | semver |
 | `TURNSTILE_SITE_KEY` | 11 | unset (`siteKey: null`) | no (public key) | Returned by `/config`; must belong to the same widget as `TURNSTILE_SECRET_KEY` |

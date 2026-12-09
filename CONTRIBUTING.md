@@ -1,11 +1,13 @@
 # Contributing
 
-This repository is a pnpm 12 + Turborepo monorepo:
+This repository, [MarketPlace-C2C-iOS](https://github.com/Valentin2333/MarketPlace-C2C-iOS), is a separate project derived from [MarketPlace-C2C](https://github.com/Valentin2333/MarketPlace-C2C) at `81024de` ([ADR 0019](docs/adr/0019-separate-repository-and-projects.md)). The original and its live deployments are never changed from here: see [docs/runbooks/repository-and-deployments.md](docs/runbooks/repository-and-deployments.md).
+
+It is a pnpm 12 + Turborepo monorepo:
 
 | Path | Package | What it is |
 | --- | --- | --- |
-| `apps/web` | `@marketplace/web` | React 19 + Vite web app (Netlify) |
-| `apps/api` | `@marketplace/api` | Express 5 + Postgres API and WebSocket server (Render) |
+| `apps/web` | `@marketplace/web` | React 19 + Vite web app, a copy of the original's (demo on Vercel) |
+| `apps/api` | `@marketplace/api` | Express 5 + Postgres API and WebSocket server, a copy of the original's (demo on Render) |
 | `tooling/tsconfig` | `@marketplace/tsconfig` | Shared TypeScript base configs |
 | `tooling/scripts` | `@marketplace/scripts` | Repository scripts (TypeScript, run with `tsx`) |
 
@@ -13,7 +15,9 @@ The architecture is described in [docs/architecture/monorepo.md](docs/architectu
 
 ## Workflow
 
-We use **trunk-based development**. `main` is always releasable, and Netlify and Render deploy from it.
+We use **trunk-based development**. `main` is always releasable, and this repository's demo projects (Render and two Vercel projects) deploy from it. Nothing deploys to the original MarketPlace-C2C's Netlify site or Render service.
+
+Remotes: `origin` is this repository. `upstream` is the original MarketPlace-C2C, fetch-only with push disabled. Pulling a fix from upstream is described in the [runbook](docs/runbooks/repository-and-deployments.md#4-pull-a-later-fix-from-upstream-optional).
 
 1. Branch from an up-to-date `main` with a short-lived branch:
    - `feat/<topic>` for features;
@@ -25,7 +29,7 @@ We use **trunk-based development**. `main` is always releasable, and Netlify and
    - Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `build`, `ci`, `chore`, `revert`.
    - Scopes: the app or package, e.g. `web`, `api`, `mobile` or `shared`.
    - The `commit-msg` hook runs commitlint (`@commitlint/config-conventional`). A mass formatting commit (`style: …`) gets its full SHA added to `.git-blame-ignore-revs`.
-3. Open a pull request into `main` using the PR template.
+3. Open a pull request into this repository's `main` using the PR template. Never open one on the original MarketPlace-C2C.
 
 ### Pull request rules
 

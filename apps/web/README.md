@@ -126,11 +126,11 @@ Cross-cutting concerns (favorites, unread messages, reports, theme, toasts,
 current-user identity, the WebSocket connection) each follow a
 Context + Provider + Hook pattern.
 
-## Deployment (Netlify)
+## Deployment
 
-- **Base directory**: not set (repo root); **Package directory**: `apps/web`
-- **Build command**: `pnpm --filter @marketplace/web build`
-- **Publish directory**: `apps/web/dist`
-- `apps/web/netlify.toml` holds the same build settings; see [docs/runbooks/merge-day.md](../../docs/runbooks/merge-day.md) for the switch from the old `frontend` layout.
-- **Environment variables**: `VITE_API_URL` set to your deployed backend's URL, and `VITE_GOOGLE_CLIENT_ID` for Google sign-in. Vite bakes these in at build time, so after changing them trigger a fresh deploy ("Clear cache and deploy site").
-- `public/_redirects` sends all paths to `/index.html` so client-side routes resolve on direct navigation and refresh - make sure it's present in the build output.
+This is a copy of the original MarketPlace-C2C web app. In this repository it deploys only to its own demo Vercel project, against this repository's demo API. The original's Netlify site (`marketplacec2c.netlify.app`) is never deployed from here. Production hosting for this project is TBD (owner decision). Details: [docs/runbooks/repository-and-deployments.md](../../docs/runbooks/repository-and-deployments.md).
+
+- **Vercel (demo)**: Root Directory `apps/web`, Vite preset, output `dist`.
+- **Environment variables**: `VITE_API_URL` set to the demo API's URL, `VITE_GOOGLE_CLIENT_ID` set to this project's own Google web client, and `VITE_TURNSTILE_SITE_KEY` set to Cloudflare's test site key. Vite bakes these in at build time, so after changing them trigger a fresh deploy.
+- `public/_redirects` sends all paths to `/index.html` on Netlify. Vercel doesn't read it, so the Vercel project needs an equivalent rewrite for direct navigation and refresh (to add in Phase 3).
+- `apps/web/netlify.toml` (build command `pnpm --filter @marketplace/web build`, publish directory `apps/web/dist`) is used only if this project's production ever runs on Netlify.

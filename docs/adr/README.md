@@ -1,6 +1,6 @@
 # Architecture Decision Records
 
-> MADR-style records of the decisions behind the MarketPlace iOS (Expo SDK 58) rebuild, in the pnpm + Turborepo monorepo next to the existing web app and API.
+> MADR-style records of the decisions behind the MarketPlace iOS (Expo SDK 58) rebuild, in the separate MarketPlace-C2C-iOS repository ([0019](0019-separate-repository-and-projects.md)): a pnpm + Turborepo monorepo next to copies of the original web app and API.
 > **Accepted** = decided by the tech lead. **Proposed — pending owner approval** = needs the product owner before work depends on it. All records are dated 2026-12-09.
 > Overview: [../architecture/README.md](../architecture/README.md).
 
@@ -20,12 +20,13 @@
 | 0010 | [Biome replaces ESLint](0010-biome-replaces-eslint.md) | Accepted | 2026-12-09 | One root `biome.json`; one formatting commit in `.git-blame-ignore-revs`; ESLint removed |
 | 0011 | [Testing stack](0011-testing-stack.md) | Accepted | 2026-12-09 | Vitest 5 (packages, API); jest-expo + RNTL 14 (mobile); Playwright (web preview); Maestro on EAS later |
 | 0012 | [Monitoring and analytics abstraction](0012-monitoring-and-analytics-abstraction.md) | Accepted | 2026-12-09 | Sentry only with a DSN and outside dev, no PII; analytics interface with no vendor |
-| 0013 | [Demo hosting](0013-demo-hosting.md) | Accepted | 2026-12-09 | API on Render free (own workspace) + own Neon + own R2; Expo web preview on Vercel |
+| 0013 | [Demo hosting](0013-demo-hosting.md) | Accepted | 2026-12-09 | API on Render free (own workspace) + own Neon + own R2; Expo web preview and the web-app copy on two Vercel projects |
 | 0014 | [Realtime on mobile](0014-realtime-on-mobile.md) | Accepted | 2026-12-09 | Foreground-only, signed-in WS; refresh before connect; backoff 1–30 s; events write to the query cache |
-| 0015 | [Turnstile on native](0015-turnstile-on-native.md) | Accepted | 2026-12-09 | Hosted `turnstile.html` in a WebView (production: the production web domain; demo: the Vercel preview); exact-FQDN hostnames; dummy keys on previews; robot gate dropped |
+| 0015 | [Turnstile on native](0015-turnstile-on-native.md) | Accepted | 2026-12-09 | Hosted `turnstile.html` in a WebView (production: this project's future production web domain, TBD; demo: the Vercel preview); exact-FQDN hostnames; test keys in the demo; robot gate dropped |
 | 0016 | [EAS Update runtime version policy](0016-eas-update-runtime-version-policy.md) | Accepted | 2026-12-09 | `fingerprint` policy set explicitly; OTA for fixes only |
 | 0017 | [Sign in with Apple](0017-sign-in-with-apple.md) | Accepted | 2026-12-09 | Add it (Guideline 4.8): build-time flag on in every review build, hidden in the web preview until a paid account exists; BC-25 backend; store launch blocker |
 | 0018 | [API evolution and versioning](0018-api-evolution-and-versioning.md) | Accepted | 2026-12-09 | Additive-only REST, `GET /config` minimum version, strip-parsing clients, strict contract tests |
+| 0019 | [Separate repository and projects](0019-separate-repository-and-projects.md) | Accepted | 2026-12-09 | Owner decision D15: own repo MarketPlace-C2C-iOS (copy of MarketPlace-C2C `main` at `81024de`) with copies of the API and web app and its own demo projects; the original stays untouched; production hosting TBD |
 
 ## How to add or change an ADR
 
