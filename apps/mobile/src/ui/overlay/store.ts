@@ -31,6 +31,7 @@ export type ToastOptions = {
   tone?: ToastTone;
   action?: { label: string; onPress: () => void };
   durationMs?: number;
+  dismissLabel?: string;
 };
 
 export type DialogRequest =

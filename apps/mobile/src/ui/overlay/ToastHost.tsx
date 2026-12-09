@@ -1,12 +1,12 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { Platform, View } from "react-native";
-import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { announce, useScreenReaderEnabled } from "@/platform/a11y";
 import { haptics } from "@/platform/haptics";
-import { type ColorToken, springs, WEB_TAB_BAR_HEIGHT } from "@/theme";
+import { type ColorToken, WEB_TAB_BAR_HEIGHT } from "@/theme";
 import { Button } from "../Button";
 import { Icon } from "../Icon";
+import { IconButton } from "../IconButton";
 import type { IconName } from "../icons";
 import { Text } from "../Text";
 import {
@@ -15,8 +15,11 @@ import {
   type ToastRequest,
   type ToastTone,
 } from "./store";
+import { ToastFrame } from "./ToastFrame";
+import { ToastLayer } from "./ToastLayer";
 
 const NATIVE_TAB_BAR_CLEARANCE = 64;
+const DEFAULT_DISMISS_LABEL = "Dismiss";
 
 const toneIcon: Record<
   ToastTone,
@@ -56,30 +59,32 @@ function ToastView({
   }, [toast, persistent]);
 
   return (
-    <Animated.View
-      entering={FadeInDown.springify()
-        .damping(springs.gentle.damping)
-        .stiffness(springs.gentle.stiffness)}
-      exiting={FadeOutDown}
-      accessibilityLiveRegion="polite"
-      className="w-full max-w-[440px] flex-row items-center gap-3 rounded-2xl border border-separator bg-elevated py-2 pr-2 pl-4 shadow-lg"
-    >
+    <ToastFrame className="w-full max-w-[440px] flex-row items-center gap-1 rounded-2xl border border-separator bg-elevated py-2 pr-1 pl-4 shadow-lg">
       {tone ? <Icon name={tone.icon} size={18} color={tone.color} /> : null}
-      <Text variant="subheadline" className="flex-1 py-1.5">
+      <Text variant="subheadline" className="flex-1 py-1.5 pl-2">
         {toast.message}
       </Text>
       {toast.action ? (
-        <Button
-          label={toast.action.label}
-          variant="plain"
-          size="small"
-          onPress={() => {
-            overlayStore.removeToast(toast.id);
-            toast.action?.onPress();
-          }}
-        />
+        <>
+          <Button
+            label={toast.action.label}
+            variant="plain"
+            size="small"
+            onPress={() => {
+              overlayStore.removeToast(toast.id);
+              toast.action?.onPress();
+            }}
+          />
+          <IconButton
+            icon="close"
+            accessibilityLabel={toast.dismissLabel ?? DEFAULT_DISMISS_LABEL}
+            size={44}
+            color="labelSecondary"
+            onPress={() => overlayStore.removeToast(toast.id)}
+          />
+        </>
       ) : null}
-    </Animated.View>
+    </ToastFrame>
   );
 }
 
@@ -95,14 +100,16 @@ export function ToastHost() {
   const clearance =
     Platform.OS === "web" ? WEB_TAB_BAR_HEIGHT + 16 : NATIVE_TAB_BAR_CLEARANCE;
   return (
-    <View
-      pointerEvents="box-none"
-      className="absolute inset-x-0 bottom-0 items-center gap-2 px-4"
-      style={{ paddingBottom: insets.bottom + clearance }}
-    >
-      {toasts.map((toast) => (
-        <ToastView key={toast.id} toast={toast} screenReader={screenReader} />
-      ))}
-    </View>
+    <ToastLayer>
+      <View
+        pointerEvents="box-none"
+        className="absolute inset-x-0 bottom-0 items-center gap-2 px-4"
+        style={{ paddingBottom: insets.bottom + clearance }}
+      >
+        {toasts.map((toast) => (
+          <ToastView key={toast.id} toast={toast} screenReader={screenReader} />
+        ))}
+      </View>
+    </ToastLayer>
   );
 }
