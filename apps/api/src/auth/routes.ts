@@ -435,7 +435,7 @@ router.post(
         });
         return;
       }
-      if (existing && existing.apple_id) {
+      if (existing?.apple_id) {
         res.status(409).json({
           error: "This email is already linked to another Apple ID.",
         });
