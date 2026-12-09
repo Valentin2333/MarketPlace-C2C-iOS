@@ -2,6 +2,8 @@ import { Router, type Request } from "express";
 import {
   listConversations,
   getThreadMessages,
+  getThreadPage,
+  THREAD_CURSOR_SORT,
   sendMessage,
   markThreadRead,
   softDeleteChat,
@@ -12,7 +14,15 @@ import {
   requireAuth,
   type AuthenticatedRequest,
 } from "../middleware/requireAuth.js";
-import { validateUuidParams } from "../http/errors.js";
+import {
+  HttpError,
+  parseQueryInt,
+  validateUuidParams,
+} from "../http/errors.js";
+import { decodeCursor } from "../http/cursor.js";
+
+const DEFAULT_THREAD_PAGE = 20;
+const MAX_THREAD_PAGE = 100;
 
 const router = Router();
 
@@ -46,8 +56,33 @@ router.get(
   async (req: AuthenticatedRequest, res) => {
     const listingId = paramValue(req, "listingId");
     const otherId = paramValue(req, "otherId");
-    const messages = await getThreadMessages(listingId, req.user!.id, otherId);
-    res.json({ messages });
+    const limit = parseQueryInt("limit", req.query.limit);
+    const before =
+      typeof req.query.before === "string" && req.query.before.length > 0
+        ? decodeCursor(req.query.before, THREAD_CURSOR_SORT, "timestamp")
+        : undefined;
+
+    if (limit === undefined && before === undefined) {
+      const messages = await getThreadMessages(
+        listingId,
+        req.user!.id,
+        otherId,
+      );
+      res.json({ messages });
+      return;
+    }
+
+    if (limit === 0) {
+      throw new HttpError(400, "Invalid query parameter: limit");
+    }
+    const page = await getThreadPage(
+      listingId,
+      req.user!.id,
+      otherId,
+      Math.min(limit ?? DEFAULT_THREAD_PAGE, MAX_THREAD_PAGE),
+      before,
+    );
+    res.json(page);
   },
 );
 

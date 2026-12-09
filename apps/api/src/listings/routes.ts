@@ -8,8 +8,10 @@ import {
   replaceListingImages,
   getListingOwnerId,
   listActiveCities,
+  cursorValueKind,
 } from "../db/listings.js";
 import { createListingReport } from "../db/reports.js";
+import { decodeCursor } from "../http/cursor.js";
 import { broadcastToAll, broadcastToAdmins } from "../ws/server.js";
 import {
   requireAuth,
@@ -72,20 +74,37 @@ function parseIds(value: unknown): string[] | undefined {
 router.get("/", async (req, res) => {
   const { q, category, city, min, max, sort, userId, ids, limit, offset } =
     req.query;
+  const sortValue = parseSort(sort);
+  const rawCursor =
+    typeof req.query.cursor === "string" && req.query.cursor.length > 0
+      ? req.query.cursor
+      : undefined;
+  const cursorMode =
+    req.query.pagination === "cursor" || rawCursor !== undefined;
+  const effectiveSort = sortValue ?? "newest";
+  const cursor = rawCursor
+    ? decodeCursor(rawCursor, effectiveSort, cursorValueKind(effectiveSort))
+    : undefined;
 
-  const { rows, total } = await listListings({
+  const { rows, total, nextCursor } = await listListings({
+    cursorMode,
+    cursor,
     q: typeof q === "string" ? q : undefined,
     categoryId: parseQueryInt("category", category),
     city: typeof city === "string" ? city : undefined,
     minPrice: parseNumber(min),
     maxPrice: parseNumber(max),
-    sort: parseSort(sort),
+    sort: sortValue,
     userId: parseUserId(userId),
     ids: parseIds(ids),
     limit: parseQueryInt("limit", limit),
     offset: parseQueryInt("offset", offset) ?? 0,
   });
 
+  if (cursorMode) {
+    res.json({ listings: rows, total, nextCursor: nextCursor ?? null });
+    return;
+  }
   res.json({ listings: rows, total });
 });
 
