@@ -14,10 +14,16 @@ import {
 } from "../db/userReports.js";
 import { requireAuth } from "../middleware/requireAuth.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
+import { parseQueryInt, validateUuidParams } from "../http/errors.js";
 
 const router = Router();
 
 router.use(requireAuth, requireAdmin);
+
+validateUuidParams(router, {
+  listingId: "Listing not found",
+  reportedId: "User not found",
+});
 
 function paramValue(req: Request, name: string): string {
   const value = req.params[name];
@@ -29,8 +35,8 @@ function parseFilter(value: unknown): "all" | "banned" {
 }
 
 router.get("/users", async (req, res) => {
-  const limit = Number(req.query.limit) || 10;
-  const offset = Number(req.query.offset) || 0;
+  const limit = parseQueryInt("limit", req.query.limit) || 10;
+  const offset = parseQueryInt("offset", req.query.offset) || 0;
   const filter = parseFilter(req.query.filter);
   const users = await listUsers(filter, limit, offset);
   res.json({ users });

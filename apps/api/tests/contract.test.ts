@@ -10,6 +10,7 @@ import {
   citiesResponseSchema,
   conversationsResponseSchema,
   createdIdSchema,
+  deepHealthResponseSchema,
   favoriteIdsSchema,
   healthResponseSchema,
   listingDetailResponseSchema,
@@ -139,6 +140,14 @@ describe("API contract (strict @marketplace/shared schemas)", () => {
       const response = await request(app).get("/health");
       expect(response.status).toBe(200);
       expectContract(healthResponseSchema, response);
+    });
+
+    it("GET /health?deep=1 and the JSON 404", async () => {
+      const deep = await request(app).get("/health?deep=1");
+      expect(deep.status).toBe(200);
+      expectContract(deepHealthResponseSchema, deep);
+
+      expectError(await request(app).get("/no-such-route"), 404);
     });
 
     it("POST /turnstile/verify without a secret", async () => {

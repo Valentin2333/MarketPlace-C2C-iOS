@@ -15,8 +15,11 @@ import {
   type AuthenticatedRequest,
 } from "../middleware/requireAuth.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
+import { validateUuidParams } from "../http/errors.js";
 
 const router = Router();
+
+validateUuidParams(router, { id: "User not found" });
 
 function paramId(req: Request): string {
   const { id } = req.params;

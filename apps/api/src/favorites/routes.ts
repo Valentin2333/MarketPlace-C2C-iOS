@@ -8,8 +8,11 @@ import {
   requireAuth,
   type AuthenticatedRequest,
 } from "../middleware/requireAuth.js";
+import { validateUuidParams } from "../http/errors.js";
 
 const router = Router();
+
+validateUuidParams(router, { listingId: "Listing not found" });
 
 function paramListingId(req: Request): string {
   const { listingId } = req.params;

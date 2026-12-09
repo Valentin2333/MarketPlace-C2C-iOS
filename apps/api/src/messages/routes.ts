@@ -12,8 +12,14 @@ import {
   requireAuth,
   type AuthenticatedRequest,
 } from "../middleware/requireAuth.js";
+import { validateUuidParams } from "../http/errors.js";
 
 const router = Router();
+
+validateUuidParams(router, {
+  listingId: "Listing not found",
+  otherId: "User not found",
+});
 
 function paramValue(req: Request, name: string): string {
   const value = req.params[name];

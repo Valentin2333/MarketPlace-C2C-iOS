@@ -15,8 +15,16 @@ import {
   requireAuth,
   type AuthenticatedRequest,
 } from "../middleware/requireAuth.js";
+import {
+  HttpError,
+  isUuid,
+  parseQueryInt,
+  validateUuidParams,
+} from "../http/errors.js";
 
 const router = Router();
+
+validateUuidParams(router, { id: "Listing not found" });
 
 function paramId(req: Request): string {
   const { id } = req.params;
@@ -44,24 +52,38 @@ router.get("/cities", async (_req, res) => {
   res.json({ cities });
 });
 
+function parseUserId(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  if (!isUuid(value)) {
+    throw new HttpError(400, "Invalid query parameter: userId");
+  }
+  return value;
+}
+
+function parseIds(value: unknown): string[] | undefined {
+  if (typeof value !== "string") return undefined;
+  const list = value.split(",").filter((id) => id.length > 0);
+  if (!list.every(isUuid)) {
+    throw new HttpError(400, "Invalid query parameter: ids");
+  }
+  return list;
+}
+
 router.get("/", async (req, res) => {
   const { q, category, city, min, max, sort, userId, ids, limit, offset } =
     req.query;
 
   const { rows, total } = await listListings({
     q: typeof q === "string" ? q : undefined,
-    categoryId: parseNumber(category),
+    categoryId: parseQueryInt("category", category),
     city: typeof city === "string" ? city : undefined,
     minPrice: parseNumber(min),
     maxPrice: parseNumber(max),
     sort: parseSort(sort),
-    userId: typeof userId === "string" ? userId : undefined,
-    ids:
-      typeof ids === "string"
-        ? ids.split(",").filter((id) => id.length > 0)
-        : undefined,
-    limit: parseNumber(limit),
-    offset: parseNumber(offset) ?? 0,
+    userId: parseUserId(userId),
+    ids: parseIds(ids),
+    limit: parseQueryInt("limit", limit),
+    offset: parseQueryInt("offset", offset) ?? 0,
   });
 
   res.json({ listings: rows, total });
