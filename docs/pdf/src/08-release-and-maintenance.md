@@ -69,25 +69,25 @@ flowchart TB
     EXP --> REL
 ```
 
-*Figure 8.2: Hotfix path. Expedited review is available for critical bug fixes [S27](99-sources.md#s27). Staged over-the-air rollouts use `eas update --rollout-percentage` [S75](99-sources.md#s75).*
+*Figure 8.2: Hotfix path. Expedited review is available for critical bug fixes [S27](99-sources.md#s27). Staged over-the-air rollouts use `eas update --rollout-percentage` [S74](99-sources.md#s74).*
 
 ## 8.2 Versioning
 
 | Number | Example | Who sets it | Rule |
 |---|---|---|---|
 | **App version** (`version`, shown in the store) | `1.4.0` | A person, in `app.config.ts` | **Semantic versioning (semver)**: MAJOR for breaking changes users notice, MINOR for new features, PATCH for fixes. One per store release. |
-| **Build number** (`ios.buildNumber`) | `57` | EAS, automatically | `appVersionSource: "remote"` and `autoIncrement: true` on the production profile; never edited by hand [S78](99-sources.md#s78) |
-| **Runtime version** | A hash | EAS, automatically | `fingerprint` policy: changes whenever anything that may affect the native runtime changes [S73](99-sources.md#s73) [S74](99-sources.md#s74) |
+| **Build number** (`ios.buildNumber`) | `57` | EAS, automatically | `appVersionSource: "remote"` and `autoIncrement: true` on the production profile; never edited by hand [S77](99-sources.md#s77) |
+| **Runtime version** | A hash | EAS, automatically | `fingerprint` policy: changes whenever anything that may affect the native runtime changes [S72](99-sources.md#s72) [S73](99-sources.md#s73) |
 | **Minimum supported version** | `1.2.0` | API environment variable | Below it, the app shows SYS-05 Update required (ADR 0018) |
 | **Crash-report release** | `com.marketplacec2c.app@1.4.0+57` | Derived | Ties crashes to the exact build |
 
-Expo recommends the remote version source; `autoIncrement` covers the build number, not the app version [S78](99-sources.md#s78).
+Expo recommends the remote version source; `autoIncrement` covers the build number, not the app version [S77](99-sources.md#s77).
 
-**Release notes and changelog.** Commit messages follow Conventional Commits (chapter 9), so a `CHANGELOG.md` is generated from them at each release. The App Store "What's New" text (up to 4,000 characters, required after the first version [S63](99-sources.md#s63)) is written by hand in plain language from that changelog.
+**Release notes and changelog.** Commit messages follow Conventional Commits (chapter 9), so a `CHANGELOG.md` is generated from them at each release. The App Store "What's New" text (up to 4,000 characters, required after the first version [S62](99-sources.md#s62)) is written by hand in plain language from that changelog.
 
 ## 8.3 Over-the-air updates vs store releases
 
-An **over-the-air (OTA) update** replaces the app's JavaScript and images without going through the App Store. Expo's EAS Update delivers them; updates cover non-native pieces only, and Expo says changes to native code, permissions or the SDK version are not suitable for OTA [S72](99-sources.md#s72).
+An **over-the-air (OTA) update** replaces the app's JavaScript and images without going through the App Store. Expo's EAS Update delivers them; updates cover non-native pieces only, and Expo says changes to native code, permissions or the SDK version are not suitable for OTA [S71](99-sources.md#s71).
 
 **Apple's rules.** The Developer Program License Agreement allows downloaded interpreted code only if it does not change the app's primary purpose [S5](99-sources.md#s5). Guideline 2.5.2 forbids downloaded code that "introduces or changes features or functionality", and 2.5.19 forbids hidden, dormant or undocumented features [S1](99-sources.md#s1) [S2](99-sources.md#s2).
 
@@ -98,31 +98,39 @@ flowchart TB
     CHG["A change is ready"]
     Q1{"Native code, a native dependency,<br>permissions, entitlements<br>or the Expo SDK?"}
     Q2{"A new feature or screen<br>App Review has not seen?"}
+    STORE["Store release<br>new build and App Review"]
+    NEXT["Continue with the next two questions"]
+    CHG --> Q1
+    Q1 -- "yes" --> STORE
+    Q1 -- "no" --> Q2
+    Q2 -- "yes" --> STORE
+    Q2 -- "no" --> NEXT
+```
+
+*Figure 8.3: "Do I need a store release?" When in doubt, choose the store release.*
+
+```mermaid
+flowchart TB
     Q3{"Turns on a hidden<br>or dormant feature?"}
     Q4{"Needs an API change that<br>older app versions cannot handle?"}
     STORE["Store release<br>new build and App Review"]
     APIP["Ship the API change additively first<br>raise the minimum version<br>only after a store release"]
     OTA["Over-the-air update<br>staged rollout"]
-    CHG --> Q1
-    Q1 -- "yes" --> STORE
-    Q1 -- "no" --> Q2
-    Q2 -- "yes" --> STORE
-    Q2 -- "no" --> Q3
     Q3 -- "yes" --> STORE
     Q3 -- "no" --> Q4
     Q4 -- "yes" --> APIP
     Q4 -- "no" --> OTA
 ```
 
-*Figure 8.3: "Do I need a store release?" When in doubt, choose the store release.*
+*Figure 8.4: "Do I need a store release?", continued. A change that answers no to all four questions ships over the air.*
 
 | Mechanism | Command or setting | Source |
 |---|---|---|
-| Runtime compatibility | `runtimeVersion: { policy: "fingerprint" }`, set explicitly | [S73](99-sources.md#s73) |
-| Channels | `development`, `preview`, `production`, one per build profile | [S72](99-sources.md#s72) |
+| Runtime compatibility | `runtimeVersion: { policy: "fingerprint" }`, set explicitly | [S72](99-sources.md#s72) |
+| Channels | `development`, `preview`, `production`, one per build profile | [S71](99-sources.md#s71) |
 | Promotion | Publish the **same commit** again for production; never copy a preview update (different bundle ID and settings) | ADR 0016 |
-| Staged rollout | `eas update --rollout-percentage=10`; change with `eas update:edit`; undo with `eas update:revert-update-rollout`; one rollout at a time per branch, platform and runtime | [S75](99-sources.md#s75) |
-| Rollback | `eas update:rollback`: republish a previous update, or tell clients to run the update embedded in the build | [S76](99-sources.md#s76) |
+| Staged rollout | `eas update --rollout-percentage=10`; change with `eas update:edit`; undo with `eas update:revert-update-rollout`; one rollout at a time per branch, platform and runtime | [S74](99-sources.md#s74) |
+| Rollback | `eas update:rollback`: republish a previous update, or tell clients to run the update embedded in the build | [S75](99-sources.md#s75) |
 | Client behaviour | Check on launch, apply on the next launch; no forced reloads mid-session except critical crash fixes | ADR 0016 |
 | Source maps | Uploaded to Sentry after every update | ADR 0012 |
 
@@ -133,7 +141,7 @@ flowchart TB
 | Defence | What it does | Limits |
 |---|---|---|
 | **Phased release** | Spreads an update over 7 days (1 % to 100 % of automatic-update users) and can be paused for up to 30 days in total [S28](99-sources.md#s28) | Anyone can still download manually; pausing does not remove the version |
-| **OTA rollback** | Sends affected builds back to the previous JavaScript or to the bundle embedded in the binary [S76](99-sources.md#s76) | Only fixes JavaScript problems on the same runtime |
+| **OTA rollback** | Sends affected builds back to the previous JavaScript or to the bundle embedded in the binary [S75](99-sources.md#s75) | Only fixes JavaScript problems on the same runtime |
 | **Server-side switches** | Turn off a reviewed feature that misbehaves (for example the content filter) | Never used to turn **on** unreviewed features (2.5.19) |
 | **Hotfix release** | A new version with the fix, with expedited review [S27](99-sources.md#s27) | Usually takes hours to a day or two |
 
@@ -166,7 +174,7 @@ flowchart TB
     COM --> PMR
 ```
 
-*Figure 8.4: Incident response. Developers can reply publicly to App Store reviews; one response per review is shown [S65](99-sources.md#s65).*
+*Figure 8.5: Incident response. Developers can reply publicly to App Store reviews; one response per review is shown [S64](99-sources.md#s64).*
 
 ## 8.5 Monitoring after launch
 
@@ -179,8 +187,8 @@ flowchart TB
 | API errors and latency | API logs and Render | 5xx below 1 %; p95 budgets in chapter 3 |
 | Hosting limits | Render, Neon and R2 dashboards | Alert before free-tier limits (chapter 10) |
 | Store crashes, downloads, ratings | App Store Connect | Weekly review |
-| Reviews | App Store Connect | Reply to actionable reviews [S65](99-sources.md#s65) |
-| Rating prompt | StoreKit | At most three prompts per 365 days, never from a button tap [S66](99-sources.md#s66) |
+| Reviews | App Store Connect | Reply to actionable reviews [S64](99-sources.md#s64) |
+| Rating prompt | StoreKit | At most three prompts per 365 days, never from a button tap [S65](99-sources.md#s65) |
 
 ## 8.6 Scheduled maintenance
 
@@ -188,11 +196,11 @@ flowchart TB
 |---|---|---|
 | **Dependency updates** | Weekly | Renovate opens grouped pull requests; Expo packages are updated together with `npx expo install --fix`; new releases wait 24 hours before adoption, like pnpm's default |
 | **Security patches** | As published | `pnpm audit` in CI blocks high-severity issues; security updates are merged ahead of the train |
-| **Expo SDK upgrade** | Three times a year | "New Expo SDK versions are released three times each year"; Expo Go supports only the latest SDK; EAS keeps supporting older SDKs for longer, "but not forever" [S83](99-sources.md#s83). Policy: upgrade within one or two trains of a new SDK, on a branch, with a full regression pass and new store builds (native change). |
-| **Apple's yearly cycle** | Yearly | WWDC in June (WWDC26 was 8–12 June 2026 [S67](99-sources.md#s67)), new iOS in September (iOS 27.0 on 14 Sep 2026 [S9](99-sources.md#s9)), a new minimum SDK each April (iOS 26 SDK since April 2026 [S6](99-sources.md#s6), iOS 27 SDK from April 2027 [S7](99-sources.md#s7)) |
+| **Expo SDK upgrade** | Three times a year | "New Expo SDK versions are released three times each year"; Expo Go supports only the latest SDK; EAS keeps supporting older SDKs for longer, "but not forever" [S82](99-sources.md#s82). Policy: upgrade within one or two trains of a new SDK, on a branch, with a full regression pass and new store builds (native change). |
+| **Apple's yearly cycle** | Yearly | WWDC in June (WWDC26 was 8–12 June 2026 [S66](99-sources.md#s66)), new iOS in September (iOS 27.0 on 14 Sep 2026 [S9](99-sources.md#s9)), a new minimum SDK each April (iOS 26 SDK since April 2026 [S6](99-sources.md#s6), iOS 27 SDK from April 2027 [S7](99-sources.md#s7)) |
 | **Guideline changes** | Several times a year | Apple revised its guidelines in Nov 2025, Feb 2026, Jun 2026 and Oct 2026 [S2](99-sources.md#s2) [S4](99-sources.md#s4); check the news page monthly |
-| **Certificates and profiles** | About yearly | Certificates "typically a year", profiles "typically not more than a year" [S52](99-sources.md#s52) [S53](99-sources.md#s53); EAS regenerates them on the next build [S79](99-sources.md#s79); live apps are not affected [S51](99-sources.md#s51) |
-| **Apple membership renewal** | Yearly | If it lapses, the app is removed from sale and no updates can be submitted, but installed copies keep working [S57](99-sources.md#s57) [S58](99-sources.md#s58) |
+| **Certificates and profiles** | About yearly | Certificates "typically a year", profiles "typically not more than a year" [S51](99-sources.md#s51) [S52](99-sources.md#s52); EAS regenerates them on the next build [S78](99-sources.md#s78); live apps are not affected [S50](99-sources.md#s50) |
+| **Apple membership renewal** | Yearly | If it lapses, the app is removed from sale and no updates can be submitted, but installed copies keep working [S56](99-sources.md#s56) [S57](99-sources.md#s57) |
 | **API compatibility** | Every API change | Additive changes only; `/config` returns `minSupportedAppVersion`; raising it shows SYS-05 Update required on older builds, and is only done after the new version has been in the store long enough (ADR 0018) |
 | **Privacy label review** | Every release with new data | App Privacy answers can be updated without an app update [S15](99-sources.md#s15) |
 | **Secret rotation** | Yearly or after any leak | Runbook in `environments.md` §4 |
@@ -205,15 +213,15 @@ flowchart TB
 | Every week | Renovate pull requests; Sentry triage | — |
 | Every month | Check Apple Upcoming Requirements and developer news; review hosting usage | [S6](99-sources.md#s6) |
 | By 12 Jan 2027 | Answer the new age-rating descriptors | [S21](99-sources.md#s21) |
-| Early 2027 | Expo SDK 59 expected (date **unconfirmed**); plan the upgrade | [S83](99-sources.md#s83) |
-| 15 Mar 2027 | R2 Standard storage price rises from $0.015 to $0.0185 per GB-month for subscriptions started before 1 Jan 2027 | [S139](99-sources.md#s139) |
-| 1 Apr 2027 | Gmail API "Scaled Tier" charges start (the default Standard Tier stays free) | [S147](99-sources.md#s147) |
+| Early 2027 | Expo SDK 59 expected (date **unconfirmed**); plan the upgrade | [S82](99-sources.md#s82) |
+| 15 Mar 2027 | R2 Standard storage price rises from $0.015 to $0.0185 per GB-month for subscriptions started before 1 Jan 2027 | [S135](99-sources.md#s135) |
+| 1 Apr 2027 | Gmail API "Scaled Tier" charges start (the default Standard Tier stays free) | [S143](99-sources.md#s143) |
 | April 2027 | iOS 27 SDK required for uploads; iPhone Duo screenshots required for iOS 27.1 SDK builds | [S7](99-sources.md#s7) [S11](99-sources.md#s11) |
 | June 2027 | WWDC (expected from the yearly pattern): review new HIG guidance and betas | — |
 | July–August 2027 | Test the app on the iOS 28 betas (expected) | — |
 | September 2027 | New iOS release (expected): compatibility release | — |
-| Yearly, enrollment anniversary | Renew the Apple membership; check certificate and profile expiry | [S57](99-sources.md#s57) [S52](99-sources.md#s52) |
-| Yearly | Accessibility audit; security review against MASVS; secret rotation | [S155](99-sources.md#s155) |
+| Yearly, enrollment anniversary | Renew the Apple membership; check certificate and profile expiry | [S56](99-sources.md#s56) [S51](99-sources.md#s51) |
+| Yearly | Accessibility audit; security review against MASVS; secret rotation | [S151](99-sources.md#s151) |
 
 ## 8.7 Who does what (RACI)
 

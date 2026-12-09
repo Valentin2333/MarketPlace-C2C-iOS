@@ -76,7 +76,7 @@ flowchart TB
 
 | Container | Technology | Hosting | Status |
 |---|---|---|---|
-| iPhone app | Expo SDK 58.1.2, React Native 0.88.2, React 19.3, Expo Router 58 | App Store (later) | Planned |
+| iPhone app | Expo SDK 58.1.2, React Native 0.88.2, React 19.3, Expo Router 58 [S67](99-sources.md#s67) | App Store (later) | Planned |
 | Web preview | Same code, `expo export -p web`, single-page output | Vercel | Planned |
 | Web app | Vite, React 19 (a copy of the original) | Vercel (demo); production to be decided | Copied, unchanged |
 | API and WebSocket | Express 5, `ws`, raw SQL through `pg` (a copy of the original) | Render (demo); production to be decided | Copied, extended additively |
@@ -95,18 +95,29 @@ flowchart TB
         SEL["Selling<br>photo pipeline"]
         MSG["Messages<br>inbox and thread"]
         MDR["Moderation<br>report, block, admin"]
-        DSY["Design system<br>ui and theme"]
-        DAT["Data layer<br>query cache, persister,<br>realtime lifecycle"]
-        PLT["Platform services<br>Keychain, haptics, images,<br>network, monitoring"]
     end
-    ACL["api-client package<br>fetch, refresh, WebSocket client"]
-    SHR["shared package<br>zod schemas and types"]
     RT --> SES
     RT --> AUF
     RT --> LST
     RT --> SEL
     RT --> MSG
     RT --> MDR
+```
+
+*Figure 3.3: Main components. Each feature module owns its screens' logic; the routes stay thin.*
+
+```mermaid
+flowchart TB
+    subgraph MOB["apps/mobile"]
+        LST["Listings and favorites"]
+        SEL["Selling<br>photo pipeline"]
+        MSG["Messages<br>inbox and thread"]
+        DSY["Design system<br>ui and theme"]
+        DAT["Data layer<br>query cache, persister,<br>realtime lifecycle"]
+        PLT["Platform services<br>Keychain, haptics, images,<br>network, monitoring"]
+    end
+    ACL["api-client package<br>fetch, refresh, WebSocket client"]
+    SHR["shared package<br>zod schemas and types"]
     LST --> DSY
     SEL --> DAT
     MSG --> DAT
@@ -115,11 +126,11 @@ flowchart TB
     ACL --> SHR
 ```
 
-*Figure 3.3: Main components. Each feature module owns its screens' logic; the routes stay thin.*
+*Figure 3.4: Below the features: the design system, the data layer, platform services and the shared packages.*
 
 ## 3.5 Monorepo layout and dependencies
 
-A **monorepo** keeps several apps and packages in one repository so they can share code and one CI pipeline. The tools are **pnpm 12** workspaces (package manager) and **Turborepo** (task runner with caching) [S160](99-sources.md#s160) [S161](99-sources.md#s161).
+A **monorepo** keeps several apps and packages in one repository so they can share code and one CI pipeline. The tools are **pnpm 12** workspaces (package manager) and **Turborepo** (task runner with caching) [S155](99-sources.md#s155) [S156](99-sources.md#s156).
 
 | Folder | Package | What it is |
 |---|---|---|
@@ -155,7 +166,7 @@ flowchart TB
     SHR --> TSC
 ```
 
-*Figure 3.4: Package dependencies. Packages never import from apps, so there are no cycles.*
+*Figure 3.5: Package dependencies. Packages never import from apps, so there are no cycles.*
 
 | Rule | Why |
 |---|---|
@@ -189,7 +200,7 @@ flowchart TB
     P --> SH
 ```
 
-*Figure 3.5: Imports only flow downwards. Biome's `noRestrictedImports` rule flags violations in the editor; a `tsx` script enforces them in CI.*
+*Figure 3.6: Imports only flow downwards. Biome's `noRestrictedImports` rule flags violations in the editor; a `tsx` script enforces them in CI.*
 
 | Layer | Must stay |
 |---|---|
@@ -229,7 +240,7 @@ flowchart TB
     FOC --> QC
 ```
 
-*Figure 3.6: Data flow. Screens never call `fetch` directly.*
+*Figure 3.7: Data flow. Screens never call `fetch` directly.*
 
 | Data | Fresh for | Refetched when | Kept across restarts |
 |---|---|---|---|
@@ -271,7 +282,7 @@ stateDiagram-v2
     Stopped --> [*]
 ```
 
-*Figure 3.7: Realtime connection states. In "Degraded" the app polls the open thread every 10 s and the unread count every 30 s.*
+*Figure 3.8: Realtime connection states. In "Degraded" the app polls the open thread every 10 s and the unread count every 30 s.*
 
 ## 3.8 Authentication
 
@@ -281,7 +292,7 @@ The existing API already suits a phone: a **JWT access token** valid for 15 minu
 |---|---|---|
 | Access token | Memory only, on every platform | Never written to disk |
 | Refresh token (iPhone) | Keychain, `AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY` | Encrypted by iOS; never copied to backups or a new phone |
-| Refresh token (web preview) | `sessionStorage`, with a strict Content Security Policy | `expo-secure-store` has no web version [S98](99-sources.md#s98); safer than the web app's `localStorage` (D5) [S156](99-sources.md#s156) |
+| Refresh token (web preview) | `sessionStorage`, with a strict Content Security Policy | `expo-secure-store` has no web version [S96](99-sources.md#s96); safer than the web app's `localStorage` (D5) [S152](99-sources.md#s152) |
 | Session snapshot (`id`, `role`, `name`, `avatarUrl`) | Keychain | Shows the right screen instantly on launch |
 
 ### Login (email and password with Turnstile)
@@ -292,14 +303,23 @@ sequenceDiagram
     participant App as iPhone app
     participant WV as Turnstile web view
     participant CF as Cloudflare
-    participant API as API
-    participant KC as Keychain
     U->>App: email and password
     App->>WV: open the hosted Turnstile page
     WV->>CF: run the challenge
     CF-->>WV: one-time token
     WV-->>App: token via postMessage
-    App->>API: POST /auth/login with email, password and token
+```
+
+*Figure 3.9: Login. Turnstile runs in a WebView that loads a small page from this project's web domain (the production domain is still to be decided), because Cloudflare's widget needs a real web origin [S137](99-sources.md#s137) [S138](99-sources.md#s138). The demo uses Cloudflare's always-pass test keys [S139](99-sources.md#s139).*
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant App as iPhone app
+    participant API as API
+    participant CF as Cloudflare
+    participant KC as Keychain
+    App->>API: POST /auth/login<br>with email, password and token
     API->>CF: verify token and hostname
     CF-->>API: success
     API-->>App: access token, refresh token, user
@@ -308,7 +328,7 @@ sequenceDiagram
     App-->>U: signed in, pending action replayed
 ```
 
-*Figure 3.8: Login. Turnstile runs in a WebView that loads a small page from this project's web domain (the production domain is still to be decided), because Cloudflare's widget needs a real web origin [S141](99-sources.md#s141) [S142](99-sources.md#s142). The demo uses Cloudflare's always-pass test keys [S143](99-sources.md#s143).*
+*Figure 3.10: Login, continued. The API checks the token with Cloudflare and returns the tokens; the app keeps the refresh token in the Keychain and the access token in memory.*
 
 ### Refresh (single-flight, atomic rotation)
 
@@ -337,7 +357,7 @@ sequenceDiagram
     end
 ```
 
-*Figure 3.9: Refresh. With decision D4 the server rotates the token atomically, with a 10-second grace window so two browser tabs do not log each other out.*
+*Figure 3.11: Refresh. With decision D4 the server rotates the token atomically, with a 10-second grace window so two browser tabs do not log each other out.*
 
 ### Logout
 
@@ -355,9 +375,9 @@ sequenceDiagram
     API-->>App: 204 or an error, ignored
 ```
 
-*Figure 3.10: Logout always succeeds on the device, even offline.*
+*Figure 3.12: Logout always succeeds on the device, even offline.*
 
-Other flows documented in `auth.md`: registration and email verification, Google sign-in (the server accepts several audiences, one per client), Sign in with Apple (behind a switch, D3), session restore on launch, ban detection, password reset and account deletion, plus a threat table (T1–T13).
+Other flows documented in `auth.md`: registration and email verification, Google sign-in (the server accepts several audiences, one per client) [S150](99-sources.md#s150), Sign in with Apple (behind a switch, D3), session restore on launch, ban detection, password reset and account deletion, plus a threat table (T1–T13).
 
 ## 3.9 Error handling
 
@@ -392,7 +412,7 @@ flowchart TB
     RTY --> ERS
 ```
 
-*Figure 3.11: Request pipeline.*
+*Figure 3.13: Request pipeline.*
 
 | Kind | Example | What the user sees | Sentry level |
 |---|---|---|---|
@@ -443,7 +463,7 @@ flowchart TB
     PAP --> PDB
 ```
 
-*Figure 3.12: Environments. Where this project's production runs is an open owner decision (D15); the original MarketPlace-C2C production is a separate system and is never used. A staging environment (a Neon branch of production on a paid Render instance) is planned for when production has real users.*
+*Figure 3.14: Environments. Where this project's production runs is an open owner decision (D15); the original MarketPlace-C2C production is a separate system and is never used. A staging environment (a Neon branch of production on a paid Render instance) is planned for when production has real users.*
 
 | | Local | Demo | Staging (future) | Production |
 |---|---|---|---|---|
@@ -484,7 +504,7 @@ Values are never written in documents. Variables starting with `EXPO_PUBLIC_` ar
 
 ## 3.11 Security: OWASP MASVS summary
 
-The **OWASP MASVS** (Mobile Application Security Verification Standard, v2.1.0) is the industry checklist for mobile app security [S155](99-sources.md#s155). Each control below is **planned**; the column "How we check" says how it will be verified.
+The **OWASP MASVS** (Mobile Application Security Verification Standard, v2.1.0) is the industry checklist for mobile app security [S151](99-sources.md#s151). Each control below is **planned**; the column "How we check" says how it will be verified.
 
 | Group | Controls | Our approach | How we check |
 |---|---|---|---|
@@ -515,7 +535,7 @@ The **OWASP MASVS** (Mobile Application Security Verification Standard, v2.1.0) 
 
 ## 3.13 Observability
 
-**Observability** means being able to tell, from the outside, whether the app is healthy. Sentry collects crashes and errors; it is only enabled when a DSN is set and never in development (ADR 0012) [S145](99-sources.md#s145).
+**Observability** means being able to tell, from the outside, whether the app is healthy. Sentry collects crashes and errors; it is only enabled when a DSN is set and never in development (ADR 0012) [S141](99-sources.md#s141) [S97](99-sources.md#s97).
 
 | Signal | Target | Alert when |
 |---|---|---|
@@ -536,15 +556,15 @@ An **ADR** is a short document that records one decision, the options considered
 | ADR | Decision | One-line summary |
 |---|---|---|
 | 0001 | Expo managed workflow with CNG | Native folders are generated, not committed; iOS builds run only on EAS |
-| 0002 | Expo Router | Five NativeTabs; URLs mirror the website; protected routes are UX only, the server enforces access |
+| 0002 | Expo Router | Five NativeTabs; URLs mirror the website; protected routes are UX only, the server enforces access [S70](99-sources.md#s70) |
 | 0003 | TanStack Query and client state | One server-state cache; a client store only if real cross-screen state appears |
 | 0004 | Styling: Uniwind | Uniwind 1.14.1 with Tailwind 4, after a Phase 1 spike; NativeWind 4 as fallback (D1) |
 | 0005 | Design tokens | `tokens.ts` is the single source; a script generates the theme CSS; CI fails if it is stale |
 | 0006 | Token storage | Keychain on iPhone; memory and `sessionStorage` on the web preview (D5) |
 | 0007 | Monorepo with pnpm and Turborepo | pnpm 12 workspaces, Turbo caching for lint, type-check, test, build and PDF |
 | 0008 | Internal package build | Bundlers read package source through an export condition; the API uses compiled output |
-| 0009 | TypeScript 6, not 7 | TypeScript 7.0 ships without the JavaScript compiler API that tools need [S157](99-sources.md#s157) (D10) |
-| 0010 | Biome replaces ESLint | One config, one formatting commit, ESLint removed [S159](99-sources.md#s159) (D8) |
+| 0009 | TypeScript 6, not 7 | TypeScript 7.0 ships without the JavaScript compiler API that tools need [S153](99-sources.md#s153) (D10) |
+| 0010 | Biome replaces ESLint | One config, one formatting commit, ESLint removed [S154](99-sources.md#s154) (D8) |
 | 0011 | Testing stack | Vitest for packages and API; jest-expo and RNTL for the app; Playwright for the web preview; Maestro later (D9) |
 | 0012 | Monitoring and analytics | Sentry only with a DSN and outside development, no personal data; analytics behind an interface, no vendor yet |
 | 0013 | Demo hosting | Render free in its own workspace, own Neon and R2; web preview and web-app copy on two Vercel projects (D2) |

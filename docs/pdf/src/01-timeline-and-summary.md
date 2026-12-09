@@ -8,7 +8,7 @@ summary: "The MarketPlace web app was built between May and September 2026. On 2
 
 ## 1.1 The timeline at a glance
 
-The first picture is the long view: where the product came from and the fixed outside dates that shape the next year. The second picture zooms into the delivery plan.
+The first two pictures are the long view: where the product came from and the fixed outside dates that shape the next year. The third picture zooms into the delivery plan.
 
 ```mermaid
 timeline
@@ -25,6 +25,13 @@ timeline
                  : M3 Demo live
         5 Jan 2027 : M4 Hardened
                    : M5 Delivered
+```
+
+*Figure 1.1: Long-view timeline, part 1: from the web app to the iPhone project. Dates after 2026-12-09 are indicative.*
+
+```mermaid
+timeline
+    title MarketPlace, from store launch to the 2027 dates
     section Store launch (indicative)
         12 Jan 2027 : Apple age-rating questions deadline
         Jan 2027 : Apple enrollment
@@ -38,14 +45,14 @@ timeline
         Sep 2027 : iOS 28, expected from the yearly pattern
 ```
 
-*Figure 1.1: Long-view timeline. Dates after 2026-12-09 are indicative.*
+*Figure 1.2: Long-view timeline, part 2: the store launch and the outside dates in 2027. Dates after 2026-12-09 are indicative.*
 
 How to read the outside dates:
 
 - **12 Jan 2027.** Every app must answer Apple's new age-rating questions by this date [S21](99-sources.md#s21), **as of 2026-12-09**.
 - **April 2027.** New uploads must be built with the iOS 27 SDK [S7](99-sources.md#s7) [S8](99-sources.md#s8). Apps built with the iOS 27.1 SDK or later must also include iPhone Duo screenshots [S11](99-sources.md#s11) [S12](99-sources.md#s12). Apple has not published the exact day (**unconfirmed**).
-- **June and September 2027.** WWDC (Apple's developer conference) and the next iOS release follow Apple's yearly pattern: WWDC26 ran 8–12 June 2026 [S67](99-sources.md#s67) and iOS 27.0 shipped on 14 Sep 2026 [S9](99-sources.md#s9). The 2027 dates are **not announced**.
-- **Expo SDK 59.** Expo releases a new SDK three times a year [S83](99-sources.md#s83). The SDK 59 date is **unconfirmed**, so it is not on the chart.
+- **June and September 2027.** WWDC (Apple's developer conference) and the next iOS release follow Apple's yearly pattern: WWDC26 ran 8–12 June 2026 [S66](99-sources.md#s66) and iOS 27.0 shipped on 14 Sep 2026 [S9](99-sources.md#s9). The 2027 dates are **not announced**.
+- **Expo SDK 59.** Expo releases a new SDK three times a year [S82](99-sources.md#s82). The SDK 59 date is **unconfirmed**, so it is not on the chart.
 
 ```mermaid
 gantt
@@ -75,7 +82,7 @@ gantt
     Release train cycle 2              :r2, after r1, 10d
 ```
 
-*Figure 1.2: Delivery plan. Durations are working days after approval, from the migration plan. Weekends are excluded; public holidays are not, so late-December dates will slip in practice.*
+*Figure 1.3: Delivery plan. Durations are working days after approval, from the migration plan. Weekends are excluded; public holidays are not, so late-December dates will slip in practice.*
 
 | Milestone | Indicative date | Exit criteria (what must be true) |
 |---|---|---|
@@ -129,7 +136,7 @@ flowchart TB
     OWEB -. "code copied once, 81024de" .-> WEB
 ```
 
-*Figure 1.3: The iPhone app, the web preview and the copied web app talk to this project's own API, so all three see the same listings, chats and accounts. The original MarketPlace-C2C keeps running on its own and is not changed (decision D15).*
+*Figure 1.4: The iPhone app, the web preview and the copied web app talk to this project's own API, so all three see the same listings, chats and accounts. The original MarketPlace-C2C keeps running on its own and is not changed (decision D15).*
 
 | Deliverable | Description | Where it runs |
 |---|---|---|

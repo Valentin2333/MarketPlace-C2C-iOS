@@ -114,7 +114,13 @@ Sources: the npm registry (`npm view <pkg> dist-tags/version/time`) and Expo SDK
 | test-renderer | **1.3.3** | RNTL 14's renderer peer, a devDependency of apps/mobile. Checked 2026-12-09. |
 | @types/jest | **30.0.0** | Jest globals for apps/mobile; listed in its `types` because TS 6 defaults `types` to `[]`. Checked 2026-12-09. |
 | @playwright/test | **1.65.2** | End-to-end tests against the web preview, plus PDF printing. |
-| @mermaid-js/mermaid-cli | **12.2.0** | PDF diagrams. |
+| @mermaid-js/mermaid-cli | **12.2.0** | PDF diagrams (bundles mermaid 12.4.1). Its peer puppeteer **25.19.0** is driven with Playwright's Chromium; puppeteer's own browser download is denied in `allowBuilds`. Checked 2026-12-10. |
+| playwright (tooling/docs-pdf) | **1.65.2** | Prints the PDF (Chrome for Testing 159). Same version as @playwright/test. Checked 2026-12-10. |
+| markdown-it | **15.0.3** | Parses `docs/pdf/src`; ships its own types. Checked 2026-12-10. |
+| yaml | **2.9.1** | Chapter front matter. Checked 2026-12-10. |
+| shiki | **4.6.1** | Build-time syntax highlighting of code blocks in the PDF. Checked 2026-12-10. |
+| pdfjs-dist | **6.5.438** | Reads the printed PDF back: TOC page numbers and `docs:pdf:verify`. Checked 2026-12-10. |
+| @fontsource/inter / @fontsource/jetbrains-mono | **5.3.1 / 5.3.1** | Fonts embedded in the PDF and used to lay out the diagrams. Checked 2026-12-10. |
 | eas-cli | **28.2.0** | EAS images default to Node 22.23 / pnpm 11.28, so both are pinned per profile. |
 | express (API, unchanged major) | 5.x (npm latest 5.3.0) | No API framework change. |
 
@@ -392,7 +398,7 @@ gantt
 | T4d | Feature agent: Inbox, chat thread, realtime cache integration, unread badge, polling fallback | Feature agent D | T1, T3, T2 (B2, B18) | worktree; owns `src/features/messages` and its `app/` routes (the WebSocket client itself lives in `packages/api-client`, owned by T1) | ⏳ |
 | T4e | Feature agent: Report (listing, user, message), block/unblock and Blocked users, admin moderation | Feature agent E | T1, T3, T2 (B14, B15) | worktree; owns `src/features/moderation` and its `app/` routes | ⏳ |
 | T5 | QA agent: test strategy; unit tests (shared, api-client), component tests, Playwright end-to-end tests per journey; Maestro flows (written, run later) | QA agent | T1 (strategy now); T4* (tests) | worktree; owns `e2e/`, `**/__tests__` | ⏳ |
-| T6 | Docs agent: PDF source (Markdown + Mermaid), TypeScript build pipeline (`pnpm docs:pdf`), store and maintenance chapters with cited sources | Docs agent | T1 | worktree; owns `docs/pdf/` | 🟡 chapter sources done (14 files, 50 diagrams, 165 sources); TypeScript build pipeline in progress |
+| T6 | Docs agent: PDF source (Markdown + Mermaid), TypeScript build pipeline (`pnpm docs:pdf`), store and maintenance chapters with cited sources | Docs agent | T1 | worktree; owns `docs/pdf/` | 🟡 chapter sources done (14 files, 58 diagrams, 160 sources); pipeline built (`pnpm docs:pdf`, `docs:pdf:check` in CI); PDF awaits T10 review |
 | T7 | Demo deployment: Render API, Neon database, R2 bucket, seed, Vercel preview with iPhone frame | Lead + you (accounts) | T2, T4*, §12 | branch | ⏳ |
 | T8 | Hardening: offline, performance budgets, security checklist, accessibility audit | Lead + reviewer agent | T7 | – | ⏳ |
 | T9 | Design review: screenshots of every screen in light and dark, critique against the HIG, fixes | Fresh reviewer agent → feature agents | T7 | – | ⏳ |

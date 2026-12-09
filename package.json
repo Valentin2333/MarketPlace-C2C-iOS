@@ -13,7 +13,9 @@
     "test": "turbo run test",
     "build": "turbo run build",
     "check": "pnpm run lint && turbo run typecheck test build",
-    "docs:pdf": "echo \"docs:pdf is not yet implemented\"",
+    "docs:pdf": "pnpm --filter @marketplace/docs-pdf run build:pdf",
+    "docs:pdf:check": "pnpm --filter @marketplace/docs-pdf run check:pdf",
+    "docs:pdf:verify": "pnpm --filter @marketplace/docs-pdf run verify:pdf",
     "prepare": "tsx tooling/scripts/install-git-hooks.ts"
   },
   "devDependencies": {
