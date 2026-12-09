@@ -100,6 +100,10 @@ Sources: the npm registry (`npm view <pkg> dist-tags/version/time`) and Expo SDK
 | vitest | **5.1.2** | API, shared, api-client. The web stays on its current 4.x until a separate upgrade. |
 | tsx | **^4.23.5** (catalog; lockfile 4.23.5) | Runs every repository script and the API in dev. It was already an API devDependency and is now also a root devDependency. npm latest is 4.23.15. Checked 2026-12-09. |
 | @types/node | **24.19.4** (catalog) | Matches Node 24. Under TS 6, `types` defaults to `[]`, so the Node configs list `"node"` explicitly. Checked 2026-12-09. |
+| @vitest/coverage-v8 | **5.1.2** (catalog) | Coverage for `@marketplace/shared` and `@marketplace/api-client` (`test:coverage`). Its peer is exactly vitest 5.1.2. Checked 2026-12-09. |
+| react / react-dom (catalog) | **19.3.0** | The SDK pin from the mobile table, put in the catalog. `@marketplace/api-client` uses them only as devDependencies: react for its optional peer, react-dom's `renderToString` for the hook smoke tests. npm latest is 19.3.1. Checked 2026-12-09. |
+| @types/react / @types/react-dom | **19.3.3 / 19.3.0** (catalog) | Types for the `/query` entry and its tests. Checked 2026-12-09. |
+| msw | Not added (npm latest 3.0.10) | The api-client tests use a small hand-rolled fetch fake instead, so no extra dependency. Checked 2026-12-09. |
 | lefthook | **2.3.2** | Git hooks: pre-commit and commit-msg. Its own postinstall is denied in `allowBuilds`; the root `prepare` script installs the hooks instead. Checked 2026-12-09. |
 | @commitlint/cli / @commitlint/config-conventional | **21.3.0 / 21.3.0** | The commit-msg hook. Checked 2026-12-09. |
 | embedded-postgres | **16.16.0-beta.19** | The API's `test:local`, on PostgreSQL 16 like CI. Its platform packages are allowed in `allowBuilds`. npm latest is 19.0.0-beta.20 (PostgreSQL 19). Checked 2026-12-09. |
