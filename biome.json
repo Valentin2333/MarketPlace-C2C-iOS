@@ -33,7 +33,7 @@
       "arrowParentheses": "always"
     }
   },
-  "css": { "parser": { "cssModules": true } },
+  "css": { "parser": { "cssModules": true, "tailwindDirectives": true } },
   "markdown": {
     "formatter": { "enabled": false },
     "linter": { "enabled": false }
@@ -61,6 +61,19 @@
   },
   "assist": { "actions": { "source": { "organizeImports": "on" } } },
   "overrides": [
+    {
+      "includes": ["apps/mobile/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noReactNativeRawText": {
+              "level": "error",
+              "options": { "skip": ["NativeTabs.Trigger.Label", "Link"] }
+            }
+          }
+        }
+      }
+    },
     {
       "includes": ["apps/web/**", "apps/api/**"],
       "assist": { "actions": { "source": { "organizeImports": "off" } } },
