@@ -73,7 +73,7 @@ Sources: the npm registry (`npm view <pkg> dist-tags/version/time`) and Expo SDK
 | react-native-gesture-handler | **~3.3.0** | |
 | react-native-screens / safe-area-context | **~4.31.0 / ~5.11.1** | |
 | @shopify/flash-list | **~2.3.2** | |
-| expo-image / expo-symbols / expo-haptics / expo-blur / expo-glass-effect | ~58.0.19 / ~58.0.5 / ~58.0.8 / ~58.0.6 / ~58.0.6 | `expo-glass-effect` needs iOS 26+ and falls back to a plain `View`. |
+| expo-image / expo-symbols / expo-haptics / expo-blur / expo-glass-effect | ~58.0.19 / ~58.0.5 / ~58.0.8 / ~58.0.6 / ~58.0.6 | `expo-glass-effect` needs iOS 26+ and falls back to a plain `View`. `expo-haptics` and `expo-blur` installed in `apps/mobile` with `npx expo install` on 2026-12-10 (design system, T3); no other new dependency. |
 | expo-secure-store | **~58.0.4** | |
 | expo-image-picker / expo-image-manipulator | ~58.0.10 / ~58.0.16 | |
 | react-native-webview | **14.0.1** | Used for Turnstile on native. |

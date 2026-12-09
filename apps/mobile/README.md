@@ -51,7 +51,8 @@ Full matrix: [docs/architecture/environments.md](../../docs/architecture/environ
 ## How the pieces fit
 
 - **Routes** live in `app/` and follow [navigation-map.md](../../docs/product/navigation-map.md). `app/(tabs)/_layout.tsx` uses NativeTabs; `_layout.web.tsx` replaces it on web.
-- **Styling:** `className` only. Colours and radii come from `src/theme/tokens.ts` ([ADR 0005](../../docs/adr/0005-design-tokens.md)); the generated CSS defines light and dark values and follows the system appearance.
+- **Styling and components:** `className` only, with tokens from `src/theme/tokens.ts` ([ADR 0005](../../docs/adr/0005-design-tokens.md)). Components, `QueryState` and usage rules are in [src/ui/README.md](src/ui/README.md); the gallery is at `/dev/gallery` outside production.
+- **Icons:** `expo-symbols` everywhere, with no extra icon package. iOS draws SF Symbols natively; on web, `SymbolView` falls back to the Material Symbols font that `expo-symbols` already ships (loaded in `src/ui/fonts.web.ts`, a cached font asset rather than JS, so it does not count toward the web JS budget). Filled glyphs the font lacks (the filled heart) are inline SVG paths in `Icon.web.tsx`. Alternatives such as `lucide-react-native` would add `react-native-svg` (a native module) and JS weight for no gain on iOS.
 - **Platform services** (`src/platform/*`): Sentry monitoring (no user identification), analytics (no-op unless configured) and the refresh-token store (Keychain on iOS, `sessionStorage` on web).
 - **Jest and Uniwind:** `jest/uniwind.global-setup.ts` compiles `src/global.css` once per run with Uniwind's Metro transformer, and `jest/resolver.ts` swaps `react-native` for `uniwind/components` the way Uniwind's Metro resolver does, so tests see real resolved styles.
 
