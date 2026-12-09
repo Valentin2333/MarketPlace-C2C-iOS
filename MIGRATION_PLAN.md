@@ -75,7 +75,7 @@ Sources: the npm registry (`npm view <pkg> dist-tags/version/time`) and Expo SDK
 | expo-secure-store | **~58.0.4** | |
 | expo-image-picker / expo-image-manipulator | ~58.0.10 / ~58.0.16 | |
 | react-native-webview | **14.0.1** | Used for Turnstile on native. |
-| expo-updates / expo-dev-client | ~58.0.23 / ~58.0.22 | |
+| expo-updates / expo-dev-client | ~58.0.23 / ~58.0.22 | Both installed in `apps/mobile`; `npx expo install` confirmed the `expo-updates` pin on 2026-12-09. |
 | expo-localization / expo-linking / expo-constants / expo-web-browser | ~58.0.5 / ~58.0.17 / ~58.0.16 / ~58.1.0 | |
 | expo-font / expo-splash-screen / expo-status-bar / expo-system-ui | ~58.0.12 / ~58.0.15 / ~58.0.6 / ~58.0.7 (SDK pins) | Kept from the SDK 58 template. `expo-font` keeps the splash up until fonts load; `expo-system-ui` sets the root background for dark mode. Checked 2026-12-09. |
 | @react-native-community/netinfo | **12.0.1** | |

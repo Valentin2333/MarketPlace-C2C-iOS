@@ -5,6 +5,22 @@ const variant = z
   .enum(["development", "preview", "production"])
   .parse(process.env.APP_VARIANT ?? "development");
 
+const EAS_PROJECT_ID = "00000000-0000-0000-0000-000000000000";
+
+const appEnv = process.env.EXPO_PUBLIC_APP_ENV?.trim() ?? "";
+
+if (variant !== "development" && (appEnv === "" || appEnv === "local")) {
+  throw new Error(
+    `APP_VARIANT=${variant} needs EXPO_PUBLIC_APP_ENV set to demo, staging or production, not "${appEnv || "unset"}"`,
+  );
+}
+
+if (variant !== "development" && /^0[0-]*$/.test(EAS_PROJECT_ID)) {
+  throw new Error(
+    `APP_VARIANT=${variant} needs EAS_PROJECT_ID in app.config.ts; run eas init and copy the project ID`,
+  );
+}
+
 const identity = {
   development: {
     name: "MarketPlace (Dev)",
@@ -27,22 +43,6 @@ const cameraPermission =
   "MarketPlace uses the camera so you can take photos of items you're selling and of yourself for your profile picture.";
 const photosPermission =
   "Choose photos for your listings and your profile picture. MarketPlace only receives the photos you select.";
-
-const sentryOrganization = process.env.SENTRY_ORG;
-const sentryProject = process.env.SENTRY_PROJECT;
-const sentryPlugin: NonNullable<ExpoConfig["plugins"]> =
-  sentryOrganization && sentryProject
-    ? [
-        [
-          "@sentry/react-native/expo",
-          {
-            url: "https://sentry.io/",
-            organization: sentryOrganization,
-            project: sentryProject,
-          },
-        ],
-      ]
-    : [];
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
@@ -89,8 +89,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         dark: { backgroundColor: "#080c12" },
       },
     ],
-    ...sentryPlugin,
+    ["@sentry/react-native/expo", { url: "https://sentry.io/" }],
   ],
   experiments: { typedRoutes: true, reactCompiler: true },
   runtimeVersion: { policy: "fingerprint" },
+  updates: { url: `https://u.expo.dev/${EAS_PROJECT_ID}` },
+  extra: { eas: { projectId: EAS_PROJECT_ID } },
 });
