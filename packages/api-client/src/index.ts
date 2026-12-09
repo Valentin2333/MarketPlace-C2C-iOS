@@ -26,6 +26,7 @@ export {
   buildQueryString,
   type FetchLike,
   type HttpMethod,
+  REDACTED_RAW,
   type RequestOptions,
 } from "./http.ts";
 export {

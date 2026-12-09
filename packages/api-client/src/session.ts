@@ -47,6 +47,7 @@ export function createSession(deps: SessionDeps): Session {
   let epoch = 0;
   let inflight: Promise<string | null> | null = null;
   let bannedNotified = false;
+  let expiredEpoch = -1;
 
   function notifyBanned(): void {
     if (bannedNotified) return;
@@ -63,7 +64,9 @@ export function createSession(deps: SessionDeps): Session {
   }
 
   async function expire(): Promise<void> {
+    if (expiredEpoch === epoch) return;
     epoch += 1;
+    expiredEpoch = epoch;
     access = null;
     bannedNotified = false;
     await deps.tokenStore.setRefreshToken(null);
@@ -121,10 +124,10 @@ export function createSession(deps: SessionDeps): Session {
     async getFreshAccessToken({
       minValiditySec = HTTP_MIN_TOKEN_VALIDITY_SEC,
     }: FreshTokenOptions = {}) {
-      if (inflight) return inflight;
       const current = access;
       const now = Date.now();
       if (
+        !inflight &&
         current &&
         (current.expiresAt === null ||
           current.expiresAt - now > minValiditySec * 1000)

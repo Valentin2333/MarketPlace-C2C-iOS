@@ -82,6 +82,12 @@ function parseJson(text: string): { ok: true; value: unknown } | { ok: false } {
   }
 }
 
+export const REDACTED_RAW = "[redacted]";
+
+export function safeRaw(route: string, value: unknown): unknown {
+  return route.includes(" /auth/") ? REDACTED_RAW : value;
+}
+
 function issuePaths(error: z.ZodError): string[] {
   return error.issues.map((issue) => issue.path.map(String).join("."));
 }
@@ -165,7 +171,7 @@ export function createRequester(deps: HttpDeps): Requester {
         kind: "contract",
         route: spec.route,
         status: raw.status,
-        raw: json.ok ? json.value : raw.text,
+        raw: safeRaw(spec.route, json.ok ? json.value : raw.text),
         issues,
       });
     }
@@ -180,7 +186,7 @@ export function createRequester(deps: HttpDeps): Requester {
       code: body?.code ?? null,
       field: body?.field ?? null,
       retryAfter: parseRetryAfter(raw.headers),
-      raw: json.ok ? json.value : raw.text,
+      raw: safeRaw(spec.route, json.ok ? json.value : raw.text),
     });
     log("warn", "api.error", {
       route: spec.route,
@@ -208,7 +214,9 @@ export function createRequester(deps: HttpDeps): Requester {
           : await session.refresh();
       if (retryToken !== null) {
         raw = await send(spec, retryToken, options);
-        if (raw.status === 401) await session.expire();
+        if (raw.status === 401 && session.getAccessToken() === retryToken) {
+          await session.expire();
+        }
       }
     }
     return toResult(spec, raw);
