@@ -1,4 +1,9 @@
-import { Router, type Request } from "express";
+import {
+  Router,
+  type NextFunction,
+  type Request,
+  type Response,
+} from "express";
 import {
   findPublicUserById,
   updateOwnProfile,
@@ -6,6 +11,7 @@ import {
   deleteUser,
 } from "../db/users.js";
 import { createUserReport } from "../db/userReports.js";
+import { blockUser, listBlockedUsers, unblockUser } from "../db/blocks.js";
 import { broadcastToAdmins } from "../ws/server.js";
 import { listUserFileKeys, removeUploadedFiles } from "../db/uploadedFiles.js";
 import { deleteObjects } from "../storage/deleteObjects.js";
@@ -77,6 +83,59 @@ router.delete("/me", requireAuth, async (req: AuthenticatedRequest, res) => {
 
   res.status(204).send();
 });
+
+function requireBlockingEnabled(
+  _req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+): void {
+  if (!features.userBlocking()) {
+    res.status(404).json({ error: "Not found" });
+    return;
+  }
+  next();
+}
+
+router.get(
+  "/me/blocks",
+  requireBlockingEnabled,
+  requireAuth,
+  async (req: AuthenticatedRequest, res) => {
+    const users = await listBlockedUsers(req.user!.id);
+    res.json({ users });
+  },
+);
+
+router.post(
+  "/:id/block",
+  requireBlockingEnabled,
+  requireAuth,
+  requireNotBanned,
+  async (req: AuthenticatedRequest, res) => {
+    const targetId = paramId(req);
+    if (targetId === req.user!.id) {
+      res.status(400).json({ error: "You can't block yourself" });
+      return;
+    }
+    if (!(await findPublicUserById(targetId))) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+    await blockUser(req.user!.id, targetId);
+    res.status(204).send();
+  },
+);
+
+router.delete(
+  "/:id/block",
+  requireBlockingEnabled,
+  requireAuth,
+  requireNotBanned,
+  async (req: AuthenticatedRequest, res) => {
+    await unblockUser(req.user!.id, paramId(req));
+    res.status(204).send();
+  },
+);
 
 router.patch(
   "/:id/role",

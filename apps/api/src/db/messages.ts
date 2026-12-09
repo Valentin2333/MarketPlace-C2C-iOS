@@ -1,4 +1,5 @@
 import { pool } from "./pool.js";
+import { blockedPairSql } from "./blocks.js";
 import { encodeCursor, type CursorKey } from "../http/cursor.js";
 
 export interface ConversationRow {
@@ -14,13 +15,18 @@ export interface ConversationRow {
 
 export async function listConversations(
   userId: string,
+  excludeBlocked = false,
 ): Promise<ConversationRow[]> {
+  const blockFilter = excludeBlocked
+    ? `AND NOT ${blockedPairSql("$1", "CASE WHEN m.sender_id = $1 THEN m.receiver_id ELSE m.sender_id END")}`
+    : "";
   const result = await pool.query<ConversationRow>(
     `WITH pair_messages AS (
        SELECT m.*,
          CASE WHEN m.sender_id = $1 THEN m.receiver_id ELSE m.sender_id END AS other_id
        FROM messages m
-       WHERE m.sender_id = $1 OR m.receiver_id = $1
+       WHERE (m.sender_id = $1 OR m.receiver_id = $1)
+       ${blockFilter}
      ),
      visible AS (
        SELECT pm.*
@@ -185,7 +191,13 @@ export interface UnreadRow {
   sender_id: string;
 }
 
-export async function listUnread(userId: string): Promise<UnreadRow[]> {
+export async function listUnread(
+  userId: string,
+  excludeBlocked = false,
+): Promise<UnreadRow[]> {
+  const blockFilter = excludeBlocked
+    ? `AND NOT ${blockedPairSql("$1", "m.sender_id")}`
+    : "";
   const result = await pool.query<UnreadRow>(
     `SELECT m.listing_id, m.sender_id
      FROM messages m
@@ -195,7 +207,8 @@ export async function listUnread(userId: string): Promise<UnreadRow[]> {
       AND d.other_id = m.sender_id
      WHERE m.receiver_id = $1
        AND m.read_at IS NULL
-       AND (d.deleted_at IS NULL OR m.created_at > d.deleted_at)`,
+       AND (d.deleted_at IS NULL OR m.created_at > d.deleted_at)
+       ${blockFilter}`,
     [userId],
   );
   return result.rows;

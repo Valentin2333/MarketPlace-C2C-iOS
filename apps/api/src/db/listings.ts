@@ -42,6 +42,7 @@ export interface ListingFilters {
   offset?: number;
   cursorMode?: boolean;
   cursor?: CursorKey;
+  excludeSellersBlockedBy?: string;
 }
 
 export type ListingSort = "newest" | "oldest" | "price_asc" | "price_desc";
@@ -130,6 +131,12 @@ export async function listListings(
   }
   if (filters.maxPrice !== undefined) {
     conditions.push(`l.price <= ${addParam(filters.maxPrice)}`);
+  }
+
+  if (filters.excludeSellersBlockedBy) {
+    conditions.push(
+      `NOT EXISTS (SELECT 1 FROM user_blocks ub WHERE ub.blocker_id = ${addParam(filters.excludeSellersBlockedBy)} AND ub.blocked_id = l.user_id)`,
+    );
   }
 
   const filterWhere = conditions.length

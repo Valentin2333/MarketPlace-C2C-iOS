@@ -21,6 +21,8 @@ import {
   validateUuidParams,
 } from "../http/errors.js";
 import { decodeCursor } from "../http/cursor.js";
+import { features } from "../config/env.js";
+import { isBlockedPair } from "../db/blocks.js";
 
 const DEFAULT_THREAD_PAGE = 20;
 const MAX_THREAD_PAGE = 100;
@@ -41,13 +43,16 @@ router.get(
   "/conversations",
   requireAuth,
   async (req: AuthenticatedRequest, res) => {
-    const conversations = await listConversations(req.user!.id);
+    const conversations = await listConversations(
+      req.user!.id,
+      features.userBlocking(),
+    );
     res.json({ conversations });
   },
 );
 
 router.get("/unread", requireAuth, async (req: AuthenticatedRequest, res) => {
-  const unread = await listUnread(req.user!.id);
+  const unread = await listUnread(req.user!.id, features.userBlocking());
   res.json({ unread });
 });
 
@@ -62,8 +67,17 @@ router.get(
       typeof req.query.before === "string" && req.query.before.length > 0
         ? decodeCursor(req.query.before, THREAD_CURSOR_SORT, "timestamp")
         : undefined;
+    const paged = limit !== undefined || before !== undefined;
 
-    if (limit === undefined && before === undefined) {
+    if (
+      features.userBlocking() &&
+      (await isBlockedPair(req.user!.id, otherId))
+    ) {
+      res.json(paged ? { messages: [], nextCursor: null } : { messages: [] });
+      return;
+    }
+
+    if (!paged) {
       const messages = await getThreadMessages(
         listingId,
         req.user!.id,
@@ -104,6 +118,15 @@ router.post(
     if (otherId === req.user!.id) {
       res.status(400).json({ error: "You can't message yourself" });
       return;
+    }
+
+    if (
+      features.userBlocking() &&
+      (await isBlockedPair(req.user!.id, otherId))
+    ) {
+      throw new HttpError(403, "You can't message this user.", {
+        code: "USER_BLOCKED",
+      });
     }
 
     const message = await sendMessage(
