@@ -10,9 +10,27 @@ describe("scrubText", () => {
       "GET /auth/verify-email?token=[Filtered]&next=/profile for [Filtered]",
     );
   });
+
+  it("filters every query parameter whose name ends in token", () => {
+    expect(
+      scrubText(
+        "/auth/reset?reset_token=r1&access_token=a1&refreshToken=f1&page=2",
+      ),
+    ).toBe(
+      "/auth/reset?reset_token=[Filtered]&access_token=[Filtered]&refreshToken=[Filtered]&page=2",
+    );
+  });
 });
 
 describe("scrub", () => {
+  it("turns errors into a scrubbed name and message", () => {
+    const error = new TypeError("lookup failed for ana@example.com");
+    Object.assign(error, { config: { headers: { Authorization: "x" } } });
+    expect(scrub({ error })).toEqual({
+      error: { name: "TypeError", message: "lookup failed for [Filtered]" },
+    });
+  });
+
   it("filters sensitive keys at any depth", () => {
     expect(
       scrub({
