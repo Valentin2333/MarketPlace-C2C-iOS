@@ -61,6 +61,28 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run test build --filter=@marketplace/web
 
+  packages:
+    name: Packages (test · build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run test build --filter=@marketplace/shared --filter=@marketplace/api-client
+
   backend:
     name: Backend (test · build)
     runs-on: ubuntu-latest
