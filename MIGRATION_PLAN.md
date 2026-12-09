@@ -187,7 +187,7 @@ flowchart LR
     PREV["Web preview (same Expo app on Vercel)"] --> AC
     AC --> SH["@marketplace/shared (zod, types, constants)"]
     API["Express API + ws (apps/api)"] --> SH
-    WEB["Existing web (apps/web)"] -. "adopts later" .-> AC
+    WEB["Web app copy (apps/web)"] -. "adopts later" .-> AC
     IOS -- "HTTPS + WSS" --> API
     PREV -- "HTTPS + WSS" --> API
     WEB -- "HTTPS + WSS" --> API
@@ -198,7 +198,7 @@ flowchart LR
 | Area | Decision | Doc |
 |---|---|---|
 | C4 | Context, containers (production vs demo), mobile components with screen IDs | [c4.md](docs/architecture/c4.md) |
-| Monorepo | `@marketplace/{web,api,mobile,shared,api-client}`, plus `tooling/tsconfig`. Bundlers (Metro, Vite) read TS source through an export condition; the API uses `tsc -b` output. Turbo tasks `lint · typecheck · test · build · docs:pdf`. **Merge-day runbook** for Netlify/Render. | [monorepo.md](docs/architecture/monorepo.md), [ADR-0007/0008](docs/adr/README.md) |
+| Monorepo | `@marketplace/{web,api,mobile,shared,api-client}`, plus `tooling/tsconfig`. Bundlers (Metro, Vite) read TS source through an export condition; the API uses `tsc -b` output. Turbo tasks `lint · typecheck · test · build · docs:pdf`. No production merge day (D15); deployments and remotes are in the [repository and deployments runbook](docs/runbooks/repository-and-deployments.md). | [monorepo.md](docs/architecture/monorepo.md), [ADR-0007/0008](docs/adr/README.md) |
 | Layers | `app/` routes → `src/features/*` → `src/ui` + `src/theme` → `@marketplace/api-client` → `src/platform/*`. Import rules are enforced by Biome `noRestrictedImports` and a TypeScript check script. Platform splits use `.native.ts` / `.web.ts`. | [mobile-layers.md](docs/architecture/mobile-layers.md) |
 | Data and caching | A query-key factory for every endpoint, staleTime per resource, an invalidation matrix, optimistic favorites/read/send. Offline: NetInfo → `onlineManager` and AppState → `focusManager`; a persisted cache busted by app version; writes fail fast offline (no hidden queue). Retries: reads 3×, writes 0×, 429 honours `Retry-After`. Request timeout 15 s; cold start handled. | [data-flow-and-caching.md](docs/architecture/data-flow-and-caching.md) |
 | Auth | 11 sequence and state diagrams (login + Turnstile, verify, Google, Apple, single-flight refresh, logout, expiry, ban, reset, delete) and a threat table. | [auth.md](docs/architecture/auth.md) |
@@ -426,4 +426,5 @@ The lead resolves conflicts in `packages/*`.
 | Research (stack and hosting; Apple policy and HIG) with sources | [docs/research/](docs/research/) |
 | Product: personas, journeys, screens, navigation, flows, permissions, wireframes, web→iOS mapping | [docs/product/](docs/product/README.md) |
 | Architecture: C4, monorepo, layers, data and caching, auth, realtime, errors, environments, security, performance, accessibility and i18n, observability, API contract, backend changes | [docs/architecture/](docs/architecture/README.md) |
-| Architecture Decision Records | [docs/adr/](docs/adr/README.md) |
+| Architecture Decision Records (0001–0019, incl. [ADR-0019 separate repository](docs/adr/0019-separate-repository-and-projects.md)) | [docs/adr/](docs/adr/README.md) |
+| Runbooks: repository, remotes and deployments | [docs/runbooks/repository-and-deployments.md](docs/runbooks/repository-and-deployments.md) |
