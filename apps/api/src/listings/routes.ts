@@ -12,7 +12,7 @@ import {
 } from "../db/listings.js";
 import { createListingReport } from "../db/reports.js";
 import { decodeCursor } from "../http/cursor.js";
-import { features } from "../config/env.js";
+import { userBlockingActive } from "../config/featureGates.js";
 import { assertListingAllowed } from "../moderation/filter.js";
 import { broadcastToAll, broadcastToAdmins } from "../ws/server.js";
 import {
@@ -90,7 +90,7 @@ router.get("/", async (req, res) => {
     ? decodeCursor(rawCursor, effectiveSort, cursorValueKind(effectiveSort))
     : undefined;
 
-  const viewerId = features.userBlocking() ? optionalUserId(req) : null;
+  const viewerId = (await userBlockingActive()) ? optionalUserId(req) : null;
 
   const { rows, total, nextCursor } = await listListings({
     cursorMode,

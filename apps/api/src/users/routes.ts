@@ -23,6 +23,7 @@ import { requireNotBanned } from "../middleware/requireNotBanned.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { validateUuidParams } from "../http/errors.js";
 import { features } from "../config/env.js";
+import { userBlockingActive } from "../config/featureGates.js";
 import { revokeAllRefreshTokensForUser } from "../auth/refreshTokens.js";
 import {
   decryptAppleCredential,
@@ -106,12 +107,12 @@ router.delete("/me", requireAuth, async (req: AuthenticatedRequest, res) => {
   res.status(204).send();
 });
 
-function requireBlockingEnabled(
+async function requireBlockingEnabled(
   _req: AuthenticatedRequest,
   res: Response,
   next: NextFunction,
-): void {
-  if (!features.userBlocking()) {
+): Promise<void> {
+  if (!(await userBlockingActive())) {
     res.status(404).json({ error: "Not found" });
     return;
   }

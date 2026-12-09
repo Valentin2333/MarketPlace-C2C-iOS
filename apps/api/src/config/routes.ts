@@ -1,12 +1,13 @@
 import { Router } from "express";
 import { envString, features } from "./env.js";
+import { messageReportsActive, userBlockingActive } from "./featureGates.js";
 
 export const MAX_LISTING_IMAGES = 5;
 export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 
 const router = Router();
 
-router.get("/", (_req, res) => {
+router.get("/", async (_req, res) => {
   const minSupportedAppVersion =
     envString("MIN_SUPPORTED_APP_VERSION") ?? "0.0.0";
 
@@ -22,8 +23,8 @@ router.get("/", (_req, res) => {
       appleSignIn: features.appleSignIn(),
       contentFilter: features.contentFilter(),
       googleSignIn: features.googleSignIn(),
-      userBlocking: features.userBlocking(),
-      messageReports: features.messageReports(),
+      userBlocking: await userBlockingActive(),
+      messageReports: await messageReportsActive(),
       banEnforcement: features.banEnforcement(),
       cursorPagination: true,
       wsStrictAuth: true,

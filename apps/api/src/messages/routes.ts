@@ -26,7 +26,10 @@ import {
   validateUuidParams,
 } from "../http/errors.js";
 import { decodeCursor } from "../http/cursor.js";
-import { features } from "../config/env.js";
+import {
+  messageReportsActive,
+  userBlockingActive,
+} from "../config/featureGates.js";
 import { assertMessageAllowed } from "../moderation/filter.js";
 import { isBlockedPair } from "../db/blocks.js";
 
@@ -52,14 +55,14 @@ router.get(
   async (req: AuthenticatedRequest, res) => {
     const conversations = await listConversations(
       req.user!.id,
-      features.userBlocking(),
+      await userBlockingActive(),
     );
     res.json({ conversations });
   },
 );
 
 router.get("/unread", requireAuth, async (req: AuthenticatedRequest, res) => {
-  const unread = await listUnread(req.user!.id, features.userBlocking());
+  const unread = await listUnread(req.user!.id, await userBlockingActive());
   res.json({ unread });
 });
 
@@ -77,7 +80,7 @@ router.get(
     const paged = limit !== undefined || before !== undefined;
 
     if (
-      features.userBlocking() &&
+      (await userBlockingActive()) &&
       (await isBlockedPair(req.user!.id, otherId))
     ) {
       res.json(paged ? { messages: [], nextCursor: null } : { messages: [] });
@@ -110,8 +113,8 @@ router.get(
 
 router.post(
   "/:messageId/reports",
-  (_req, res, next) => {
-    if (!features.messageReports()) {
+  async (_req, res, next) => {
+    if (!(await messageReportsActive())) {
       res.status(404).json({ error: "Not found" });
       return;
     }
@@ -173,7 +176,7 @@ router.post(
     }
 
     if (
-      features.userBlocking() &&
+      (await userBlockingActive()) &&
       (await isBlockedPair(req.user!.id, otherId))
     ) {
       throw new HttpError(403, "You can't message this user.", {

@@ -4,7 +4,7 @@ import {
   type Request,
   type Response,
 } from "express";
-import { features } from "../config/env.js";
+import { messageReportsActive } from "../config/featureGates.js";
 import {
   dismissMessageReports,
   getMessageReportDetail,
@@ -38,12 +38,12 @@ validateUuidParams(router, {
   reportId: "Report not found",
 });
 
-function requireMessageReports(
+async function requireMessageReports(
   _req: Request,
   res: Response,
   next: NextFunction,
-): void {
-  if (!features.messageReports()) {
+): Promise<void> {
+  if (!(await messageReportsActive())) {
     res.status(404).json({ error: "Not found" });
     return;
   }
