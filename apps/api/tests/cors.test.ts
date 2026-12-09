@@ -86,6 +86,26 @@ describe("CORS allowlist (B1)", () => {
     }
   });
 
+  it("anchors the whole alternation, not just its first and last branch", async () => {
+    restore = setEnv({
+      FRONTEND_ORIGIN: FRONTEND,
+      CORS_ORIGINS: undefined,
+      CORS_ORIGIN_REGEX: "^https://a\\.x\\.com|https://b\\.x\\.com$",
+    });
+
+    for (const origin of ["https://a.x.com", "https://b.x.com"]) {
+      const response = await preflight(origin);
+      expect(response.headers["access-control-allow-origin"]).toBe(origin);
+    }
+    for (const origin of [
+      "https://a.x.com.evil.com",
+      "https://evil.com/https://b.x.com",
+    ]) {
+      const response = await preflight(origin);
+      expect(response.headers["access-control-allow-origin"]).toBeUndefined();
+    }
+  });
+
   it("ignores a regex that is not anchored", async () => {
     restore = setEnv({
       FRONTEND_ORIGIN: FRONTEND,

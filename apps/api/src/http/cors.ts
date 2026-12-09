@@ -8,6 +8,11 @@ const EXPOSED_HEADERS = [
   "RateLimit-Remaining",
 ];
 
+export function compileAnchoredRegex(source: string): RegExp {
+  const inner = source.replace(/^\^/, "").replace(/\$$/, "");
+  return new RegExp(`^(?:${inner})$`);
+}
+
 let cachedRegexSource: string | undefined;
 let cachedRegex: RegExp | null = null;
 
@@ -24,7 +29,7 @@ function originRegex(): RegExp | null {
     return null;
   }
   try {
-    cachedRegex = new RegExp(source);
+    cachedRegex = compileAnchoredRegex(source);
   } catch {
     console.warn(
       "CORS_ORIGIN_REGEX ignored: it is not a valid regular expression",
