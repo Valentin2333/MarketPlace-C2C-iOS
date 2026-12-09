@@ -98,23 +98,31 @@ flowchart TB
     CHG["A change is ready"]
     Q1{"Native code, a native dependency,<br>permissions, entitlements<br>or the Expo SDK?"}
     Q2{"A new feature or screen<br>App Review has not seen?"}
+    STORE["Store release<br>new build and App Review"]
+    NEXT["Continue with the next two questions"]
+    CHG --> Q1
+    Q1 -- "yes" --> STORE
+    Q1 -- "no" --> Q2
+    Q2 -- "yes" --> STORE
+    Q2 -- "no" --> NEXT
+```
+
+*Figure 8.3: "Do I need a store release?" When in doubt, choose the store release.*
+
+```mermaid
+flowchart TB
     Q3{"Turns on a hidden<br>or dormant feature?"}
     Q4{"Needs an API change that<br>older app versions cannot handle?"}
     STORE["Store release<br>new build and App Review"]
     APIP["Ship the API change additively first<br>raise the minimum version<br>only after a store release"]
     OTA["Over-the-air update<br>staged rollout"]
-    CHG --> Q1
-    Q1 -- "yes" --> STORE
-    Q1 -- "no" --> Q2
-    Q2 -- "yes" --> STORE
-    Q2 -- "no" --> Q3
     Q3 -- "yes" --> STORE
     Q3 -- "no" --> Q4
     Q4 -- "yes" --> APIP
     Q4 -- "no" --> OTA
 ```
 
-*Figure 8.3: "Do I need a store release?" When in doubt, choose the store release.*
+*Figure 8.4: "Do I need a store release?", continued. A change that answers no to all four questions ships over the air.*
 
 | Mechanism | Command or setting | Source |
 |---|---|---|
@@ -166,7 +174,7 @@ flowchart TB
     COM --> PMR
 ```
 
-*Figure 8.4: Incident response. Developers can reply publicly to App Store reviews; one response per review is shown [S64](99-sources.md#s64).*
+*Figure 8.5: Incident response. Developers can reply publicly to App Store reviews; one response per review is shown [S64](99-sources.md#s64).*
 
 ## 8.5 Monitoring after launch
 

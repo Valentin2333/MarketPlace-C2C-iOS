@@ -225,28 +225,44 @@ flowchart TB
     FL["Filters sheet<br>category, city, price, sort"]
     D["Listing detail"]
     M["Message seller"]
+    B --> FL
+    FL --> B
+    B --> D
+    D --> M
+```
+
+*Figure 2.6: Browsing. The filters sheet returns to the grid; a listing's detail page leads to Message seller.*
+
+```mermaid
+flowchart TB
+    M["Message seller"]
     G{"Signed in?"}
     AU["Sign-in sheet"]
     OWN{"Is it my<br>own listing?"}
     T1["Toast: this is your listing"]
     BL{"Seller blocked?"}
-    UB["Offer Unblock"]
-    CH["Chat thread opens"]
-    GONE["Listing removed<br>banner, composer off"]
-    B --> FL
-    FL --> B
-    B --> D
-    D --> M
     M --> G
     G -- "no" --> AU
     AU --> OWN
     G -- "yes" --> OWN
     OWN -- "yes" --> T1
     OWN -- "no" --> BL
+```
+
+*Figure 2.7: Message seller. The app checks sign-in and whether the listing is the user's own, then whether the seller is blocked.*
+
+```mermaid
+flowchart TB
+    BL{"Seller blocked?"}
+    UB["Offer Unblock"]
+    CH["Chat thread opens"]
+    GONE["Listing removed<br>banner, composer off"]
     BL -- "yes" --> UB
     BL -- "no" --> CH
     CH -. "listing deleted meanwhile" .-> GONE
 ```
+
+*Figure 2.8: Message seller, continued. A blocked seller must be unblocked first; otherwise the chat thread opens.*
 
 ### 2.4.5 Selling an item (J2)
 
@@ -260,6 +276,18 @@ flowchart TB
     ON{"Online?"}
     OFF["Publish disabled<br>form kept"]
     C["Compress each photo<br>1280 px, JPEG"]
+    P --> V
+    V -- "no" --> VE
+    V -- "yes" --> ON
+    ON -- "no" --> OFF
+    ON -- "yes" --> C
+```
+
+*Figure 2.9: Before anything is uploaded, the form must be valid and the phone online.*
+
+```mermaid
+flowchart TB
+    C["Compress each photo<br>1280 px, JPEG"]
     U["Upload photos one by one"]
     UF["Photo failed<br>Retry that photo"]
     CR["Create the listing<br>with all photo links"]
@@ -267,11 +295,6 @@ flowchart TB
     OK["Listing shown<br>success haptic, Share"]
     REJ["Text rejected by the filter<br>photos kept"]
     AMB["Unclear network error<br>check for a duplicate first"]
-    P --> V
-    V -- "no" --> VE
-    V -- "yes" --> ON
-    ON -- "no" --> OFF
-    ON -- "yes" --> C
     C --> U
     U -- "error" --> UF
     UF --> U
@@ -283,7 +306,7 @@ flowchart TB
     AMB --> OK
 ```
 
-*Figure 2.6: If the user cancels, uploaded photos are deleted; anything left over is cleaned up on the next launch.*
+*Figure 2.10: If the user cancels, uploaded photos are deleted; anything left over is cleaned up on the next launch.*
 
 ### 2.4.6 Chat: the life of one message (J5)
 
@@ -302,7 +325,7 @@ stateDiagram-v2
     Seen --> [*]
 ```
 
-*Figure 2.7: Messages appear instantly (optimistic sending). New messages arrive over a live connection (WebSocket) while the app is open. If that connection fails three times, the app polls instead.*
+*Figure 2.11: Messages appear instantly (optimistic sending). New messages arrive over a live connection (WebSocket) while the app is open. If that connection fails three times, the app polls instead.*
 
 ### 2.4.7 Favourites (J4)
 
@@ -328,6 +351,8 @@ flowchart TB
     R -- "ok" --> OK
     R -- "error or listing gone" --> RB
 ```
+
+*Figure 2.12: Favourites. The heart fills at once and is undone if the server cannot save it.*
 
 ### 2.4.8 Report and block (J8)
 
@@ -358,6 +383,8 @@ flowchart TB
     BD -.-> UNB
 ```
 
+*Figure 2.13: Report and block. After a report the app offers to block the person; blocking can be undone in Settings.*
+
 ### 2.4.9 Delete account (J6f)
 
 Apple requires apps that let people create an account to let them delete it inside the app [S1](99-sources.md#s1) [S31](99-sources.md#s31).
@@ -385,7 +412,7 @@ flowchart TB
     R -- "error" --> ERR
 ```
 
-*Figure 2.8: If the account uses Sign in with Apple, the server also revokes the Apple token, as Apple asks [S31](99-sources.md#s31) [S33](99-sources.md#s33).*
+*Figure 2.14: If the account uses Sign in with Apple, the server also revokes the Apple token, as Apple asks [S31](99-sources.md#s31) [S33](99-sources.md#s33).*
 
 ### 2.4.10 Moderation (J7)
 
@@ -416,7 +443,7 @@ flowchart TB
     BAN -.-> EFF
 ```
 
-*Figure 2.9: A ban takes effect on the user's next check, within about 15 minutes. With the D4 fix, the server also refuses a banned user's writes immediately.*
+*Figure 2.15: A ban takes effect on the user's next check, within about 15 minutes. With the D4 fix, the server also refuses a banned user's writes immediately.*
 
 ## 2.5 Screen inventory (42 screens and sheets)
 
@@ -475,71 +502,71 @@ Visuals in this section are placeholders, to be updated with final screenshots a
 
 ![Browse — light](../../assets/screens/browse-light.png)
 
-*Figure 2.10: Browse (BRW-01). Two-column grid, search at the top, the floating tab bar at the bottom.*
+*Figure 2.16: Browse (BRW-01). Two-column grid, search at the top, the floating tab bar at the bottom.*
 
 ![Filters — light](../../assets/screens/filters-light.png)
 
-*Figure 2.11: Filters (BRW-02), a medium-height sheet.*
+*Figure 2.17: Filters (BRW-02), a medium-height sheet.*
 
 ![Listing detail — light](../../assets/screens/listing-detail-light.png)
 
-*Figure 2.12: Listing detail (BRW-03) with the Message seller button.*
+*Figure 2.18: Listing detail (BRW-03) with the Message seller button.*
 
 ![Favorites — light](../../assets/screens/favorites-light.png)
 
-*Figure 2.13: Favorites (FAV-01).*
+*Figure 2.19: Favorites (FAV-01).*
 
 ![Sell — light](../../assets/screens/sell-light.png)
 
-*Figure 2.14: Selling (SEL-01).*
+*Figure 2.20: Selling (SEL-01).*
 
 ![New listing — light](../../assets/screens/new-listing-light.png)
 
-*Figure 2.15: New listing (SEL-02).*
+*Figure 2.21: New listing (SEL-02).*
 
 ![Inbox — light](../../assets/screens/inbox-light.png)
 
-*Figure 2.16: Inbox (INB-01).*
+*Figure 2.22: Inbox (INB-01).*
 
 ![Chat — light](../../assets/screens/chat-light.png)
 
-*Figure 2.17: Chat thread (INB-02).*
+*Figure 2.23: Chat thread (INB-02).*
 
 ![Profile — light](../../assets/screens/profile-light.png)
 
-*Figure 2.18: Profile (PRO-01).*
+*Figure 2.24: Profile (PRO-01).*
 
 ![Settings — light](../../assets/screens/settings-light.png)
 
-*Figure 2.19: Settings (PRO-03).*
+*Figure 2.25: Settings (PRO-03).*
 
 ![Delete account — light](../../assets/screens/delete-account-light.png)
 
-*Figure 2.20: Delete account (PRO-06).*
+*Figure 2.26: Delete account (PRO-06).*
 
 ![Log in — light](../../assets/screens/login-light.png)
 
-*Figure 2.21: Log in (AUT-01).*
+*Figure 2.27: Log in (AUT-01).*
 
 ![Report — light](../../assets/screens/report-light.png)
 
-*Figure 2.22: Report listing (RPT-01).*
+*Figure 2.28: Report listing (RPT-01).*
 
 ![Camera explainer — light](../../assets/screens/camera-explainer-light.png)
 
-*Figure 2.23: Camera explainer (PRM-01).*
+*Figure 2.29: Camera explainer (PRM-01).*
 
 ![Moderation — light](../../assets/screens/moderation-light.png)
 
-*Figure 2.24: Moderation (ADM-01).*
+*Figure 2.30: Moderation (ADM-01).*
 
 ![Account suspended — light](../../assets/screens/suspended-light.png)
 
-*Figure 2.25: Account suspended (SYS-02).*
+*Figure 2.31: Account suspended (SYS-02).*
 
 ![Update required — light](../../assets/screens/update-required-light.png)
 
-*Figure 2.26: Update required (SYS-05).*
+*Figure 2.32: Update required (SYS-05).*
 
 ## 2.7 Permission strategy
 
@@ -579,7 +606,7 @@ flowchart TB
     DEN --> LIB
 ```
 
-*Figure 2.27: Camera permission, asked just in time.*
+*Figure 2.33: Camera permission, asked just in time.*
 
 | Info.plist key | Text shown to the user | Status |
 |---|---|---|

@@ -16,10 +16,6 @@ flowchart TB
         D1["Set version, merge<br>the release commit"]
         D2["Start a production build<br>eas build"]
         D3["Submit the build<br>eas submit or auto-submit"]
-        D4["Test in TestFlight"]
-        D5["Metadata, privacy answers,<br>review notes, demo account"]
-        D6["Submit for review"]
-        D7["Release: manual,<br>automatic or phased"]
     end
     subgraph EASL["Expo EAS"]
         E1["Create or reuse certificate<br>and provisioning profile"]
@@ -30,10 +26,6 @@ flowchart TB
     subgraph APPL["Apple"]
         A1["Process the build<br>usually 10 to 15 min"]
         A2["TestFlight"]
-        A3["App Review"]
-        A4{"Approved?"}
-        A5["Rejection with<br>guideline numbers"]
-        A6["Live on the App Store"]
     end
     D1 --> D2
     D2 --> E1
@@ -43,6 +35,26 @@ flowchart TB
     D3 --> E4
     E4 --> A1
     A1 --> A2
+```
+
+*Figure 7.1: Release swimlanes. Build processing time is from Expo's documentation [S80](99-sources.md#s80).*
+
+```mermaid
+flowchart TB
+    subgraph DEV["Developer"]
+        D1["Set version, merge<br>the release commit"]
+        D4["Test in TestFlight"]
+        D5["Metadata, privacy answers,<br>review notes, demo account"]
+        D6["Submit for review"]
+        D7["Release: manual,<br>automatic or phased"]
+    end
+    subgraph APPL["Apple"]
+        A2["TestFlight"]
+        A3["App Review"]
+        A4{"Approved?"}
+        A5["Rejection with<br>guideline numbers"]
+        A6["Live on the App Store"]
+    end
     A2 --> D4
     D4 --> D5
     D5 --> D6
@@ -54,7 +66,7 @@ flowchart TB
     A5 --> D1
 ```
 
-*Figure 7.1: Release swimlanes. Build processing time is from Expo's documentation [S80](99-sources.md#s80).*
+*Figure 7.2: Release swimlanes, continued: from TestFlight through App Review to release. A rejection sends the release back to the first step.*
 
 ## 7.2 Stage 1: Accounts
 
@@ -108,7 +120,7 @@ flowchart TB
     IPA --> STORE
 ```
 
-*Figure 7.2: Signing credentials and how they relate.*
+*Figure 7.3: Signing credentials and how they relate.*
 
 | Credential | What it is | Lifetime and limits | Source |
 |---|---|---|---|

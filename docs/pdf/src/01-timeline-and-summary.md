@@ -8,7 +8,7 @@ summary: "The MarketPlace web app was built between May and September 2026. On 2
 
 ## 1.1 The timeline at a glance
 
-The first picture is the long view: where the product came from and the fixed outside dates that shape the next year. The second picture zooms into the delivery plan.
+The first two pictures are the long view: where the product came from and the fixed outside dates that shape the next year. The third picture zooms into the delivery plan.
 
 ```mermaid
 timeline
@@ -25,6 +25,13 @@ timeline
                  : M3 Demo live
         5 Jan 2027 : M4 Hardened
                    : M5 Delivered
+```
+
+*Figure 1.1: Long-view timeline, part 1: from the web app to the iPhone project. Dates after 2026-12-09 are indicative.*
+
+```mermaid
+timeline
+    title MarketPlace, from store launch to the 2027 dates
     section Store launch (indicative)
         12 Jan 2027 : Apple age-rating questions deadline
         Jan 2027 : Apple enrollment
@@ -38,7 +45,7 @@ timeline
         Sep 2027 : iOS 28, expected from the yearly pattern
 ```
 
-*Figure 1.1: Long-view timeline. Dates after 2026-12-09 are indicative.*
+*Figure 1.2: Long-view timeline, part 2: the store launch and the outside dates in 2027. Dates after 2026-12-09 are indicative.*
 
 How to read the outside dates:
 
@@ -75,7 +82,7 @@ gantt
     Release train cycle 2              :r2, after r1, 10d
 ```
 
-*Figure 1.2: Delivery plan. Durations are working days after approval, from the migration plan. Weekends are excluded; public holidays are not, so late-December dates will slip in practice.*
+*Figure 1.3: Delivery plan. Durations are working days after approval, from the migration plan. Weekends are excluded; public holidays are not, so late-December dates will slip in practice.*
 
 | Milestone | Indicative date | Exit criteria (what must be true) |
 |---|---|---|
@@ -129,7 +136,7 @@ flowchart TB
     OWEB -. "code copied once, 81024de" .-> WEB
 ```
 
-*Figure 1.3: The iPhone app, the web preview and the copied web app talk to this project's own API, so all three see the same listings, chats and accounts. The original MarketPlace-C2C keeps running on its own and is not changed (decision D15).*
+*Figure 1.4: The iPhone app, the web preview and the copied web app talk to this project's own API, so all three see the same listings, chats and accounts. The original MarketPlace-C2C keeps running on its own and is not changed (decision D15).*
 
 | Deliverable | Description | Where it runs |
 |---|---|---|

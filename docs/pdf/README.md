@@ -14,19 +14,19 @@ The build fails with the file and line for any broken link, unknown citation or 
 
 ## 1. Chapters
 
-The chapters are in `src/`. The build joins them in file-name order. There are 50 diagrams in total.
+The chapters are in `src/`. The build joins them in file-name order. There are 58 diagrams in total.
 
 | File | Chapter | Diagrams |
 |---|---|---|
 | `00-cover.md` | Cover, how to read this document, chapter map | 1 |
-| `01-timeline-and-summary.md` | 1. Timeline and executive summary (the document opens with the timeline) | 3 |
-| `02-user-flows-and-screens.md` | 2. User flows and screens | 13 |
-| `03-architecture.md` | 3. Architecture | 12 |
+| `01-timeline-and-summary.md` | 1. Timeline and executive summary (the document opens with the timeline) | 4 |
+| `02-user-flows-and-screens.md` | 2. User flows and screens | 16 |
+| `03-architecture.md` | 3. Architecture | 14 |
 | `04-design-system.md` | 4. Design system | 3 |
 | `05-ios-vs-android.md` | 5. iOS vs Android | 2 |
 | `06-testing-strategy.md` | 6. Testing strategy | 2 |
-| `07-deployment-procedure.md` | 7. Deployment procedure (App Store) | 2 |
-| `08-release-and-maintenance.md` | 8. Release and maintenance | 4 |
+| `07-deployment-procedure.md` | 7. Deployment procedure (App Store) | 3 |
+| `08-release-and-maintenance.md` | 8. Release and maintenance | 5 |
 | `09-engineering-standards.md` | 9. Senior developer responsibilities and engineering standards | 2 |
 | `10-costs-and-accounts.md` | 10. Costs and accounts | 2 |
 | `11-risks-and-open-questions.md` | 11. Risks and open questions | 2 |
@@ -90,7 +90,7 @@ Screenshots are **placeholders**: the app screens are not built yet. Each one is
 ```markdown
 ![Browse — light](../../assets/screens/browse-light.png)
 
-*Figure 2.10: Browse (BRW-01). Two-column grid, search at the top, the floating tab bar at the bottom.*
+*Figure 2.16: Browse (BRW-01). Two-column grid, search at the top, the floating tab bar at the bottom.*
 ```
 
 The paths are relative to `docs/pdf/src/`, so the files belong in `docs/assets/screens/`. That folder does not exist yet. Capture iPhone screenshots in portrait, with the status bar shown, using demo data only (no real users).
@@ -99,27 +99,27 @@ There are 21 files.
 
 | File | Screen ID | Used in |
 |---|---|---|
-| `browse-light.png` | BRW-01 | Figure 2.10, Figure 4.3 |
+| `browse-light.png` | BRW-01 | Figure 2.16, Figure 4.3 |
 | `browse-dark.png` | BRW-01 | Figure 4.4 |
-| `filters-light.png` | BRW-02 | Figure 2.11 |
-| `listing-detail-light.png` | BRW-03 | Figure 2.12, Figure 4.5 |
+| `filters-light.png` | BRW-02 | Figure 2.17 |
+| `listing-detail-light.png` | BRW-03 | Figure 2.18, Figure 4.5 |
 | `listing-detail-dark.png` | BRW-03 | Figure 4.6 |
-| `favorites-light.png` | FAV-01 | Figure 2.13 |
-| `sell-light.png` | SEL-01 | Figure 2.14 |
-| `new-listing-light.png` | SEL-02 | Figure 2.15 |
-| `inbox-light.png` | INB-01 | Figure 2.16 |
-| `chat-light.png` | INB-02 | Figure 2.17, Figure 4.7 |
+| `favorites-light.png` | FAV-01 | Figure 2.19 |
+| `sell-light.png` | SEL-01 | Figure 2.20 |
+| `new-listing-light.png` | SEL-02 | Figure 2.21 |
+| `inbox-light.png` | INB-01 | Figure 2.22 |
+| `chat-light.png` | INB-02 | Figure 2.23, Figure 4.7 |
 | `chat-dark.png` | INB-02 | Figure 4.8 |
-| `profile-light.png` | PRO-01 | Figure 2.18 |
-| `settings-light.png` | PRO-03 | Figure 2.19 |
-| `delete-account-light.png` | PRO-06 | Figure 2.20 |
-| `login-light.png` | AUT-01 | Figure 2.21, Figure 4.9 |
+| `profile-light.png` | PRO-01 | Figure 2.24 |
+| `settings-light.png` | PRO-03 | Figure 2.25 |
+| `delete-account-light.png` | PRO-06 | Figure 2.26 |
+| `login-light.png` | AUT-01 | Figure 2.27, Figure 4.9 |
 | `login-dark.png` | AUT-01 | Figure 4.10 |
-| `report-light.png` | RPT-01 | Figure 2.22 |
-| `camera-explainer-light.png` | PRM-01 | Figure 2.23 |
-| `moderation-light.png` | ADM-01 | Figure 2.24 |
-| `suspended-light.png` | SYS-02 | Figure 2.25 |
-| `update-required-light.png` | SYS-05 | Figure 2.26 |
+| `report-light.png` | RPT-01 | Figure 2.28 |
+| `camera-explainer-light.png` | PRM-01 | Figure 2.29 |
+| `moderation-light.png` | ADM-01 | Figure 2.30 |
+| `suspended-light.png` | SYS-02 | Figure 2.31 |
+| `update-required-light.png` | SYS-05 | Figure 2.32 |
 
 Until the screenshots exist, the build should show a grey box with the caption instead of failing.
 
