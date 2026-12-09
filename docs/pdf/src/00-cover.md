@@ -11,14 +11,15 @@ summary: "This document explains the plan to bring the MarketPlace C2C second-ha
 | | |
 |---|---|
 | **Product** | MarketPlace: a second-hand marketplace where people sell to each other (C2C, consumer to consumer) |
-| **This project** | A native iPhone app plus a web preview of the same app. Both share the existing backend with the current web app. |
+| **This project** | A native iPhone app plus a web preview of the same app, in its own repository, MarketPlace-C2C-iOS. The repository also holds copies of the original web app and backend. The iPhone app and the copied web app share that backend. |
+| **The original** | MarketPlace-C2C, the web app this project was copied from (commit `81024de`). It and its live site are not changed by this project. |
 | **Document date** | 2026-12-09 |
 | **Project status** | Plan approved on 2026-12-09. Phase 1 (Foundation) is in progress. **No part of the iPhone app is released yet.** |
 | **Technology** | Expo SDK 58, React Native 0.88, TypeScript 6, one shared Express API and Postgres database |
 | **Audience** | Clients, investors and stakeholders; developers joining the project |
 | **Status of visuals** | Screenshots are placeholders, to be updated with final screenshots after the design review (milestone M4) |
 
-> **A note on tense.** This document describes a plan and a system that is being built. When it says "the app does X", read "the app is planned to do X". Anything already shipped is called out as **live** (only the existing web app and its API are live today).
+> **A note on tense.** This document describes a plan and a system that is being built. When it says "the app does X", read "the app is planned to do X". Anything already shipped is called out as **live** (only the original MarketPlace-C2C web app and its API are live today; they belong to the original project, which this project leaves untouched).
 
 ## How to read this document
 
@@ -86,4 +87,4 @@ flowchart TB
 | **unconfirmed** | No official source settled the point. It is listed as an open item. |
 | **planned** / **will** | Not built yet. |
 | **Indicative** | A duration or date estimated by the team, not a commitment. |
-| D1–D14, R1–R14, ADR 0001–0018 | IDs for the approved decisions, the risks and the architecture decision records. They match the project's planning documents. |
+| D1–D15, R1–R14, ADR 0001–0019 | IDs for the approved decisions, the risks and the architecture decision records. They match the project's planning documents. |

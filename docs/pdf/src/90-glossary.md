@@ -138,7 +138,7 @@ flowchart TB
 | **NativeTabs** | Expo Router's way of using Apple's own tab bar, so it gets Liquid Glass automatically. |
 | **NativeWind** | A styling library that brings Tailwind classes to React Native; the fallback option here. |
 | **Neon** | A hosted Postgres database service. |
-| **Netlify** | The host of the existing production web app. |
+| **Netlify** | The host of the original MarketPlace-C2C web app. This project doesn't deploy to it. |
 | **OAuth** | The standard protocol behind "Sign in with Google" and access to Google APIs. |
 | **Observability** | Being able to tell from the outside whether the system is healthy: crashes, errors, speed. |
 | **Optimistic update** | Showing the result of an action immediately and undoing it only if the server says no. |
@@ -194,7 +194,8 @@ flowchart TB
 | **UGC (user-generated content)** | Content created by users, such as listings, photos and messages. |
 | **Uniwind** | The chosen styling library that brings Tailwind 4 classes to React Native. |
 | **Universal Links** | Web links that open the iPhone app directly if it is installed. |
-| **Vercel** | The cloud host for the web preview. |
+| **Upstream** | The original MarketPlace-C2C repository, which this project was copied from at commit `81024de`. This project only reads from it. |
+| **Vercel** | The cloud host for the web preview and the demo copy of the web app. |
 | **Vitest** | A fast JavaScript test runner; the organisation default. |
 | **Vite** | The build tool used by the existing web app. |
 | **VoiceOver** | The iPhone screen reader for blind and low-vision users. |

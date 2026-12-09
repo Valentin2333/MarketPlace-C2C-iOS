@@ -213,7 +213,7 @@ If an app requires a login, App Review needs a working demo account, entered in 
 
 - **Account:** `demo@example.com` (pre-verified, seeded with listings, favourites and a chat), plus a second account the reviewer can chat with.
 - **Notes:** how to report and block, where Moderation is (admin only, explained), that Sign in with Apple is enabled, and that no feature is hidden behind a remote switch (Guideline 2.5.19).
-- **Backend during review:** the free demo server sleeps after 15 minutes idle (chapter 10). For review, point the build at a backend that does not sleep, or upgrade the demo instance for the review window.
+- **Backend during review:** the free demo server sleeps after 15 minutes idle (chapter 10). For review, point the build at a backend that does not sleep, or upgrade the demo instance for the review window. The backend is always this project's own (D15): where its production runs is still an owner decision, and a store build never points at the original MarketPlace-C2C.
 
 ## 7.5 Stage 4: Build requirements
 
@@ -319,3 +319,4 @@ Apple lists the issues it sees most; over 40 % of unresolved issues relate to Gu
 | 18 | Sign in with Apple, blocking, message reports and filter enabled in the review build | Developer | Open |
 | 19 | Release checklist (chapter 6) passed; TestFlight beta done | QA | Open |
 | 20 | Release option chosen (manual for v1.0, phased for updates) | Owner | Open |
+| 21 | Production hosting for this project decided and live: web domain (also hosts the privacy page and the Turnstile page), API, database and storage (D15) | Owner | Open |

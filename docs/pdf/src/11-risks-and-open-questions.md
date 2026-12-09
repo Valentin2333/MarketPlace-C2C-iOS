@@ -1,7 +1,7 @@
 ---
 title: "Risks and open questions"
 chapter: 11
-summary: "Fourteen risks were identified in the migration plan. The most serious are legal pages that still contain placeholders (certain, and blocking for the store), an App Review rejection, and developing without a Mac or an Apple account. Each has a mitigation. Several decisions still need the owner before the store launch, chiefly the Apple account type, the legal pages, the minimum age and the EU trader status."
+summary: "Fourteen risks were identified in the migration plan. The most serious are legal pages that still contain placeholders (certain, and blocking for the store), an App Review rejection, and developing without a Mac or an Apple account. Each has a mitigation. Several decisions still need the owner before the store launch, chiefly the Apple account type, the legal pages, the minimum age, the EU trader status and where this project's production runs."
 ---
 
 # 11 Risks and open questions
@@ -23,7 +23,7 @@ quadrantChart
     R2: [0.56, 0.86]
     R3: [0.47, 0.53]
     R4: [0.80, 0.20]
-    R5: [0.96, 0.12]
+    R5: [0.97, 0.47]
     R6: [0.40, 0.44]
     R7: [0.58, 0.42]
     R8: [0.20, 0.47]
@@ -45,7 +45,7 @@ quadrantChart
 | **R2** | App Review rejection under 1.2 (user content), 4.8 (login), 4.2 (minimum functionality) or 2.5.19 (hidden features) | Medium / High | D3 compliance features; native UI; all switches on for review; demo account with seeded data (chapter 7) | Senior developer |
 | **R3** | Styling library maturity: Uniwind is young; NativeWind 4 leaks memory on SDK 58 | Medium / Medium | Phase 1 spike with an exit test; NativeWind 4.2.7 fallback; components wrap the library (chapter 4) | Senior developer |
 | **R4** | Render free cold start (about one minute after 15 minutes idle [S136](99-sources.md#s136)) makes the demo feel broken | High / Low | `/health` warm-up and a friendly "waking" state; or a $7/month instance [S135](99-sources.md#s135) | Owner |
-| **R5** | The monorepo move stops production auto-deploys until Netlify and Render settings change | Certain / Low | Merge-day runbook; failed builds keep the previous deploy live; the owner flips two settings | Owner, senior developer |
+| **R5** | The copied API and web app drift from MarketPlace-C2C (fixes on either side don't flow across) | Certain / Medium | The copy point is fixed at `81024de`. Backend changes are listed in `backend-changes.md`, so they can be ported upstream if the owner ever chooses to. ADR 0019 covers the porting path. | Owner, senior developer |
 | **R6** | Google Sign-In on iOS: token audience behaviour unconfirmed; needs a development build | Medium / Medium | Server accepts several audiences; verified on the web preview now, on a device later | Senior developer |
 | **R7** | Turnstile through a WebView on native: user experience and hostname allowlist | Medium / Medium | Small hosted page; exact hostnames [S142](99-sources.md#s142); test keys in the demo [S143](99-sources.md#s143) | Senior developer |
 | **R8** | Web-preview token storage is weaker than the Keychain | Low / Medium | Memory plus `sessionStorage` and a strict Content Security Policy (D5); cookie-proxy upgrade path documented | Senior developer |
@@ -80,6 +80,7 @@ flowchart TB
     S1["Support mailbox monitored<br>report response target"]
     F1["Compliance features built<br>block, message reports,<br>filter, Sign in with Apple"]
     B1["Review backend that<br>does not sleep"]
+    P1["Production hosting for<br>this project decided (D15)"]
     T1 --> T2
     T2 --> T3
     T1 --> T3
@@ -90,6 +91,7 @@ flowchart TB
     S1 --> LCH
     F1 --> LCH
     B1 --> LCH
+    P1 --> LCH
 ```
 
 *Figure 11.2: Store-launch dependencies. Everything on the left except the compliance features is an owner decision.*
@@ -105,15 +107,16 @@ flowchart TB
 | Q5 | Is the EU **trader** status yes or no? | Traders' contact details are published in the EU [S17](99-sources.md#s17) | Before submission |
 | Q6 | Is `support@marketplace.bg` real and monitored? Agree a 24-hour target for reports | Guideline 1.2 needs published contact information and timely responses [S1](99-sources.md#s1) | Before submission |
 | Q7 | Accept **no image moderation** in v1 (text filter, reports and admin review only)? | Apple requires "a method for filtering objectionable material"; the method is our choice [S1](99-sources.md#s1) | Before submission |
-| Q8 | Put the demo API in a **separate Render workspace**? | Free hours are shared per workspace [S136](99-sources.md#s136) | Before Phase 3 |
+| Q8 | Put the demo API in a **separate Render workspace**? | Free hours are shared per workspace [S136](99-sources.md#s136), and the original MarketPlace-C2C production API is on Render free too | Before Phase 3 |
 | Q9 | Which **Vercel** account or team hosts the preview? Hobby or Pro? | Hobby is non-commercial [S133](99-sources.md#s133) | Before Phase 3 |
-| Q10 | Add the preview origin to the Google OAuth web client; create an iOS client later; publish the OAuth app | Google sign-in on the preview; weekly token expiry otherwise (N1) | Before Phase 3 |
+| Q10 | Create **new** Google OAuth clients for this project: a web client with the preview and web-app copy origins now, an iOS client later; publish the OAuth app. The original's client stays unchanged | Google sign-in on the preview; weekly token expiry otherwise (N1) | Before Phase 3 |
 | Q11 | Provide Gmail credentials for the demo API (D13) | Verify and reset emails in the demo | Before Phase 3 |
 | Q12 | Confirm details of the approved backend changes: content-filter extra terms, retention of reported message text | Privacy policy and moderation | Phase 2 |
 | Q13 | Production category list for the seed script | Realistic categories in the demo and production | Phase 3 |
 | Q14 | Answer "No" to the age-rating **social media** question? | "Yes" means at least 13+ and a different category [S20](99-sources.md#s20) [S22](99-sources.md#s22) | Before submission |
 | Q15 | Declare the typed city as "coarse location" in App Privacy? | A judgement call; answers can change without an update [S15](99-sources.md#s15) | Before submission |
 | Q16 | Does the year-end encryption self-classification report apply? | Apple says some apps with exempt encryption "might" need it [S59](99-sources.md#s59) | Legal check, before the first year-end |
+| Q17 | Where does this project's **production** run (web domain, API, database, storage)? Or should the backend changes be ported to the original MarketPlace-C2C instead? | A store build needs a production backend; until this is decided only the demo exists (D15, ADR 0019) | Before the first store build |
 
 ## 11.5 Facts we could not confirm
 

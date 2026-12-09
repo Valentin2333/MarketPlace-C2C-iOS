@@ -1,7 +1,7 @@
 ---
 title: "Timeline and executive summary"
 chapter: 1
-summary: "The MarketPlace web app was built between May and September 2026. On 2026-12-09 a plan to rebuild it as a native iPhone app was written and approved. If the Apple account is ready in time, the app could reach the App Store in late January 2027 (indicative). After launch it moves to a release every two weeks. This chapter covers the dates, what is being built, the decisions behind it and what 'done' means."
+summary: "The MarketPlace web app was built between May and September 2026. On 2026-12-09 a plan to rebuild it as a native iPhone app was written and approved, as a separate project in its own repository. If the Apple account is ready in time, the app could reach the App Store in late January 2027 (indicative). After launch it moves to a release every two weeks. This chapter covers the dates, what is being built, the decisions behind it and what 'done' means."
 ---
 
 # 1 Timeline and executive summary
@@ -18,6 +18,7 @@ timeline
         10 Sep 2026 : Web app complete, 67 commits
     section iPhone project
         9 Dec 2026 : iOS plan written and approved
+                   : Separate repository decided (D15)
                    : Phase 1 Foundation starts
         Dec 2026 : M1 Foundation
                  : M2 Features
@@ -54,6 +55,7 @@ gantt
     excludes weekends
     section Plan
     Plan approved (M0)                 :milestone, m0, 2026-12-09, 0d
+    Separate repository (D15)          :milestone, d15, 2026-12-09, 0d
     section Build
     Phase 1 Foundation                 :p1, 2026-12-10, 3d
     M1 Foundation                      :milestone, m1, after p1, 0d
@@ -77,12 +79,12 @@ gantt
 
 | Milestone | Indicative date | Exit criteria (what must be true) |
 |---|---|---|
-| **M0 Plan approved** | 2026-12-09 (done) | The owner accepted decisions D1–D14 |
-| **M1 Foundation** | ≈ 14 Dec 2026 | One repository (monorepo) with the web app and API moved in and still green. An empty iPhone app runs and type-checks. CI is green. Team standards are in place. |
+| **M0 Plan approved** | 2026-12-09 (done) | The owner accepted decisions D1–D14, and decided the same day to move the work to a separate repository (D15) |
+| **M1 Foundation** | ≈ 14 Dec 2026 | One repository (monorepo) in the new MarketPlace-C2C-iOS project, with copies of the web app and API moved in and still green. An empty iPhone app runs and type-checks. CI is green. Team standards are in place. |
 | **M2 Features** | ≈ 28 Dec 2026 | Every screen built with its loading, empty, error, offline and success states. Backend changes merged with tests. Design system done. All test layers pass. |
-| **M3 Demo live** | ≈ 30 Dec 2026 | Web preview, demo API and demo database online and seeded. Data created in the preview appears in the web app, and the other way round. |
+| **M3 Demo live** | ≈ 30 Dec 2026 | Web preview, web-app copy, demo API and demo database online and seeded. Data created in the preview appears in the web-app copy, and the other way round. |
 | **M4 Hardened** | ≈ 5 Jan 2027 | Offline, performance, security and accessibility checks done. Design review issues fixed. Screenshots captured. |
-| **M5 Delivered** | ≈ 5 Jan 2027 | Pull request open with green CI and the preview link. This PDF built and reviewed. Final report written. |
+| **M5 Delivered** | ≈ 5 Jan 2027 | Pull request into this project's own repository open with green CI and the preview link. This PDF built and reviewed. Final report written. |
 | **Store launch** | ≈ late Jan 2027 | Apple account active, build approved by App Review and released (chapter 7) |
 
 The store-launch dates depend on the Apple Developer account. An organization account needs a D-U-N-S number first, which can take up to 5 business days from D&B plus up to 2 business days to reach Apple [S24](99-sources.md#s24), **as of 2026-12-09**. Apple does not publish how long its own enrollment review takes (**unconfirmed**).
@@ -109,11 +111,14 @@ flowchart TB
         PREV["Web preview<br>the same app in a browser, on Vercel"]
         PKG["Shared code packages<br>data schemas and API client"]
     end
-    subgraph LIVE["Live today"]
-        WEB["Existing web app<br>React, on Netlify"]
-        API["Express API and realtime chat<br>on Render"]
-        DB[("Postgres database<br>on Neon")]
-        IMG[("Photo storage<br>Cloudflare R2")]
+    subgraph COPY["Copied from the original, run by this project"]
+        WEB["Web app copy<br>React, demo on Vercel"]
+        API["Express API and realtime chat<br>demo on Render"]
+        DB[("Postgres database<br>new Neon project")]
+        IMG[("Photo storage<br>new Cloudflare R2 bucket")]
+    end
+    subgraph ORIG["Original MarketPlace-C2C, live and untouched"]
+        OWEB["Web app on Netlify<br>with its own API and data"]
     end
     IOS --> PKG
     PREV --> PKG
@@ -121,16 +126,19 @@ flowchart TB
     WEB -- "HTTPS and WebSocket" --> API
     API --> DB
     API --> IMG
+    OWEB -. "code copied once, 81024de" .-> WEB
 ```
 
-*Figure 1.3: The iPhone app and the web preview talk to the same API as the live web app, so all three see the same listings, chats and accounts.*
+*Figure 1.3: The iPhone app, the web preview and the copied web app talk to this project's own API, so all three see the same listings, chats and accounts. The original MarketPlace-C2C keeps running on its own and is not changed (decision D15).*
 
 | Deliverable | Description | Where it runs |
 |---|---|---|
 | **iPhone app** | A native app with Apple's current look (Liquid Glass tab bar, large titles, sheets, haptics). Every web feature has an iPhone equivalent, plus the safety features Apple requires (block, report a message, content filter, Sign in with Apple). | App Store (after chapter 7) |
 | **Web preview** | The same code compiled for the browser, shown in an iPhone frame on desktop. It lets anyone try the app before it is in the store. | Vercel |
-| **Demo backend** | A separate copy of the API with its own database and photo bucket, filled with sample data. Production data is never used. | Render, Neon, R2 |
-| **Backend changes** | Additive changes to the existing API so a phone can use it safely (for example a list of allowed origins, ban enforcement, user blocking). The web app keeps working unchanged. | Existing API |
+| **Separate repository** | MarketPlace-C2C-iOS, a copy of the original MarketPlace-C2C at commit `81024de`, with its own web app, API and demo services (D15). The original is never changed. | GitHub |
+| **Demo backend** | This project's copy of the API with its own new database and photo bucket, filled with sample data. Real users' data is never used. | Render, Neon, R2 |
+| **Web-app copy** | The original web app, deployed from this repository against the demo backend, to show that the website and the iPhone app share data | Vercel |
+| **Backend changes** | Additive changes to this project's copy of the API so a phone can use it safely (for example a list of allowed origins, ban enforcement, user blocking). The web app keeps working unchanged. The original's API is not changed. | This project's API |
 | **Documentation** | Product, architecture and decision records in the repository, and this PDF | Repository |
 
 **Explicitly not in v1** (on the roadmap): push notifications (D14), an Android app (chapter 5), in-app payments (not needed, chapter 7), image moderation (an open question, chapter 11).
@@ -141,17 +149,18 @@ flowchart TB
 |---|---|---|
 | **Phase 0: Discovery and plan** | Done (2026-12-09) | A map of the existing web app and API; research on the tech stack and Apple's rules; personas, journeys, 42 screens, 29 flow diagrams; 15 architecture documents and 18 decision records; the migration plan |
 | **Approval** | Done (2026-12-09) | All 14 decisions (D1–D14) approved as recommended |
+| **Separate repository (D15)** | Done (2026-12-09) | The work moved to the new MarketPlace-C2C-iOS repository; the original stays untouched |
 | **Phase 1: Foundation** | **In progress** | Monorepo, shared packages, CI, team standards, an empty Expo app |
 | **Phase 2: Parallel build** | Planned | All screens, backend changes, design system, tests |
-| **Phase 3: Demo deploy** | Planned | Web preview and demo backend online |
+| **Phase 3: Demo deploy** | Planned | Web preview, web-app copy and demo backend online |
 | **Phase 4: Hardening** | Planned | Offline, performance, security, accessibility and design review |
 | **Store launch** | Planned, needs an Apple account | Chapter 7 |
 
-Nothing of the iPhone app is released yet. The existing web app and API are live and must keep working throughout.
+Nothing of the iPhone app is released yet. The original MarketPlace-C2C web app and API are live and are not touched by this project. This project's own copies must keep working throughout. Where this project's production will run is still an owner decision.
 
 ## 1.5 Key decisions
 
-All fourteen were approved on 2026-12-09. The technical reasoning is in chapter 3 (ADR summary).
+All fourteen were approved on 2026-12-09, and the owner added D15 the same day. The technical reasoning is in chapter 3 (ADR summary).
 
 | ID | Decision | In plain language |
 |---|---|---|
@@ -160,8 +169,8 @@ All fourteen were approved on 2026-12-09. The technical reasoning is in chapter 
 | D3 | **App Store safety features** built in Phase 2, behind switches | Block a user, report a message, a content filter (off in production until enabled) and Sign in with Apple. Apple requires them (chapter 7). |
 | D4 | **Three security fixes** in the API | Banned users can no longer post; an account-takeover gap in Google sign-in is closed; session renewal becomes atomic. |
 | D5 | Web-preview tokens in memory and `sessionStorage` with a strict content policy | Safer than today's web app. The iPhone uses the Keychain. |
-| D6 | **One repository** for web, API and iPhone | Shared code, one CI. Two hosting settings must change on merge day. |
-| D7 | The web app adopts the shared API client **later** | Protects the live web app. |
+| D6 | **One repository** for web, API and iPhone (the new MarketPlace-C2C-iOS, see D15) | Shared code, one CI. The original's hosting is never touched, so there is no merge-day step. |
+| D7 | The web app adopts the shared API client **later** | Keeps the web app's behaviour unchanged. |
 | D8 | **Biome** for lint and format | Organisation standard, one fast tool. |
 | D9 | **jest-expo** for app component tests | Expo's supported runner; vitest everywhere else. |
 | D10 | **TypeScript 6** | TypeScript 7 lacks the compiler API that Expo and other tools need. |
@@ -169,13 +178,14 @@ All fourteen were approved on 2026-12-09. The technical reasoning is in chapter 
 | D12 | Name "MarketPlace", bundle ID `com.marketplacec2c.app` (placeholder), link scheme `marketplace` | The bundle ID is hard to change after the first upload. |
 | D13 | Demo email via the owner's **Gmail API** credentials | Verify-email and reset-password work end to end in the demo. |
 | D14 | **Push notifications on the roadmap** | They need an Apple account to build and test. Chat updates live while the app is open. |
+| D15 | **Separate repository and projects**: MarketPlace-C2C-iOS, a copy of MarketPlace-C2C at `81024de`, with its own API, web app and demo services | The original and its live site stay untouched. The copies will drift from the original, and the owner still has to decide where this project's production runs. |
 
 ## 1.6 What "done" means
 
 | Level | Definition |
 |---|---|
 | **Feature done** | Built for the screen's five states (loading, empty, error, offline, success); works with VoiceOver and large text; has tests; passes lint, type-check and CI; reviewed. |
-| **Project done (M5)** | Milestones M1–M4 met; pull request open with green CI and a working preview link; documentation and this PDF complete; every item that could not be checked without a Mac or an Apple account is listed as "verify on device". |
+| **Project done (M5)** | Milestones M1–M4 met; pull request into this project's `main` open with green CI and a working preview link; documentation and this PDF complete; every item that could not be checked without a Mac or an Apple account is listed as "verify on device". |
 | **Store-ready** | Apple account active; legal pages complete (no placeholders); App Privacy answers, age rating, export compliance and EU trader status set; screenshots and review notes ready; a demo account that never expires (chapter 7 checklist). |
 | **Launched** | Version 1.0 approved and released (phased over 7 days); crash-free sessions at or above 99.5 %; the release train running (chapter 8). |
 
