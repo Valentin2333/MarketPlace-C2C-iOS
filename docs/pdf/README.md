@@ -2,7 +2,15 @@
 
 This folder has the source of the technical documentation PDF for the MarketPlace iPhone app (Expo SDK 58, React Native 0.88). It is written for clients, investors and other non-developers, with enough detail for developers.
 
-**Status (2026-12-09).** The content is written: Markdown and Mermaid only. The PDF build pipeline (`pnpm docs:pdf`) is **planned** under task T6 and does not exist yet. No `package.json`, fonts or build scripts are in this folder.
+**Status (2026-12-10).** The content is written: Markdown and Mermaid only. The build pipeline lives in `tooling/docs-pdf` (`@marketplace/docs-pdf`, TypeScript only) and writes `MarketPlace-iOS-Technical-Documentation.pdf` into this folder.
+
+| Command (repo root) | What it does |
+|---|---|
+| `pnpm docs:pdf` | Checks the sources, renders the Mermaid diagrams (cached by content hash in `tooling/docs-pdf/.cache`), builds one HTML file and prints the PDF with Playwright Chromium. Needs `pnpm exec playwright install chromium` once. |
+| `pnpm docs:pdf:check` | Structure only, no browser: front matter, links, citation IDs, a diagram and a summary in every chapter, the timeline first. Runs in the CI lint job. |
+| `pnpm docs:pdf:verify [pages…]` | Reads the PDF back with pdfjs (TOC, page footers, chapter pages, figure captions, sparse pages) and renders the given pages to PNG in `tooling/docs-pdf/.cache/verify`. |
+
+The build fails with the file and line for any broken link, unknown citation or diagram that does not render. It also prints a note for diagrams that print below 60 % of their natural size. Two layout aids change only how a diagram is laid out, never its content: a top-down flowchart or a timeline that would print below 75 % is rendered sideways (`LR` or `TD`) when that prints at least 15 % larger, and a diagram that would leave a large gap on the page before it is scaled down to fit that gap if it stays at 42 % or more.
 
 ## 1. Chapters
 
@@ -27,7 +35,7 @@ The chapters are in `src/`. The build joins them in file-name order. There are 5
 
 ## 2. Pipeline notes
 
-These notes are for whoever builds the PDF pipeline (T6).
+These are the rules the pipeline (T6) relies on.
 
 ### 2.1 Front matter
 
