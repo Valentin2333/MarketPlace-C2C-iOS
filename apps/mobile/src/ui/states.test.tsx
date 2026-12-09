@@ -1,10 +1,10 @@
-import { ApiError } from "@marketplace/api-client";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { Alert } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { OfflineBanner } from "./Banner";
 import { EmptyState } from "./EmptyState";
-import { describeError, ErrorState } from "./ErrorState";
+import { ErrorState, errorCopyFor } from "./ErrorState";
+import type { ErrorDescriber } from "./errorKinds";
 import { confirm } from "./overlay/dialogs";
 import { overlayStore, showToast } from "./overlay/store";
 import { ToastHost } from "./overlay/ToastHost";
@@ -26,8 +26,25 @@ function query<T>(overrides: Partial<QueryLike<T>>): QueryLike<T> {
   };
 }
 
+class FakeError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message = "") {
+    super(message);
+    this.status = status;
+  }
+}
+
 const httpError = (status: number, message = "") =>
-  new ApiError({ kind: "http", route: "/listings", status, message });
+  new FakeError(status, message);
+
+const describeFake: ErrorDescriber = (error) => {
+  if (!(error instanceof FakeError)) return { kind: "unknown" };
+  if (error.status === 400 && error.message)
+    return { kind: "validation", serverMessage: error.message };
+  if (error.status === 404) return { kind: "not_found" };
+  return { kind: error.status >= 500 ? "server" : "unknown" };
+};
 
 describe("resolveQueryView", () => {
   it("covers loading, offline, error, empty and success", () => {
@@ -65,9 +82,11 @@ describe("QueryState", () => {
     const refetch = jest.fn();
     await render(
       <QueryState
+        describeError={describeFake}
         query={query<string>({
           status: "error",
           error: httpError(503),
+          fetchStatus: "idle",
           refetch,
         })}
       >
@@ -75,6 +94,68 @@ describe("QueryState", () => {
       </QueryState>,
     );
     expect(screen.getByText("Something went wrong")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
+    expect(refetch).toHaveBeenCalled();
+  });
+
+  it("shows the server message from the describer", async () => {
+    await render(
+      <QueryState
+        describeError={describeFake}
+        query={query<string>({
+          status: "error",
+          error: httpError(400, "Title is too long."),
+        })}
+      >
+        {(data) => <Text>{data}</Text>}
+      </QueryState>,
+    );
+    expect(screen.getByText("Title is too long.")).toBeOnTheScreen();
+  });
+
+  it("keeps the error card with a spinner while retrying without data", async () => {
+    const children = (data: string) => <Text>{data}</Text>;
+    const failed = query<string>({
+      status: "error",
+      error: httpError(503),
+      fetchStatus: "idle",
+    });
+    await render(
+      <QueryState describeError={describeFake} query={failed}>
+        {children}
+      </QueryState>,
+    );
+    await screen.rerender(
+      <QueryState
+        describeError={describeFake}
+        query={query<string>({ status: "pending", fetchStatus: "fetching" })}
+      >
+        {children}
+      </QueryState>,
+    );
+    expect(screen.getByTestId("error-state")).toBeOnTheScreen();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeBusy();
+  });
+
+  it("keeps data and shows an error banner with retry on a failed refetch", async () => {
+    const refetch = jest.fn();
+    await render(
+      <QueryState
+        describeError={describeFake}
+        query={query<string>({
+          status: "error",
+          data: "stale listing",
+          error: httpError(503),
+          fetchStatus: "idle",
+          refetch,
+        })}
+      >
+        {(data) => <Text>{data}</Text>}
+      </QueryState>,
+    );
+    expect(screen.getByText("stale listing")).toBeOnTheScreen();
+    expect(screen.getByTestId("stale-error-banner")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
     expect(refetch).toHaveBeenCalled();
   });
@@ -129,24 +210,18 @@ describe("QueryState", () => {
 
 describe("ErrorState", () => {
   it("hides retry for not-found errors", async () => {
-    await render(<ErrorState error={httpError(404)} onRetry={jest.fn()} />);
+    await render(<ErrorState kind="not_found" onRetry={jest.fn()} />);
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
 
-  it("uses a displayable server message for validation errors", () => {
-    expect(describeError(httpError(400, "Title is too long.")).body).toBe(
-      "Title is too long.",
-    );
-    expect(describeError(httpError(500, "Internal server error")).body).toBe(
-      "Something went wrong. Please try again.",
-    );
+  it("prefers the given message over the kind copy", async () => {
+    await render(<ErrorState kind="validation" message="Title is too long." />);
+    expect(screen.getByText("Title is too long.")).toBeOnTheScreen();
   });
 
-  it("supports copy overrides per category", () => {
+  it("supports copy overrides per kind", () => {
     expect(
-      describeError(httpError(404), {
-        not_found: { title: "Listing gone" },
-      }).title,
+      errorCopyFor("not_found", { not_found: { title: "Listing gone" } }).title,
     ).toBe("Listing gone");
   });
 });
@@ -168,21 +243,27 @@ describe("EmptyState and OfflineBanner", () => {
   });
 });
 
+function renderToastHost() {
+  return render(
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 390, height: 844 },
+        insets: { top: 47, left: 0, right: 0, bottom: 34 },
+      }}
+    >
+      <ToastHost />
+    </SafeAreaProvider>,
+  );
+}
+
 describe("Toasts and confirm", () => {
-  afterEach(() => overlayStore.reset());
+  afterEach(async () => {
+    await act(async () => overlayStore.reset());
+  });
 
   it("shows a toast with an action and removes it when tapped", async () => {
     const onUndo = jest.fn();
-    await render(
-      <SafeAreaProvider
-        initialMetrics={{
-          frame: { x: 0, y: 0, width: 390, height: 844 },
-          insets: { top: 47, left: 0, right: 0, bottom: 34 },
-        }}
-      >
-        <ToastHost />
-      </SafeAreaProvider>,
-    );
+    await renderToastHost();
     await act(async () => {
       showToast({
         message: "Removed from favorites.",
@@ -193,6 +274,20 @@ describe("Toasts and confirm", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Undo" }));
     expect(onUndo).toHaveBeenCalled();
     expect(screen.queryByText("Removed from favorites.")).toBeNull();
+  });
+
+  it("gives a toast with an action its own dismiss button", async () => {
+    const onUndo = jest.fn();
+    await renderToastHost();
+    await act(async () => {
+      showToast({
+        message: "Listing hidden.",
+        action: { label: "Undo", onPress: onUndo },
+      });
+    });
+    await fireEvent.press(screen.getByRole("button", { name: "Dismiss" }));
+    expect(onUndo).not.toHaveBeenCalled();
+    expect(screen.queryByText("Listing hidden.")).toBeNull();
   });
 
   it("resolves confirm through the native alert", async () => {

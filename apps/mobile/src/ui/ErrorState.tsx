@@ -1,13 +1,6 @@
-import {
-  type ApiErrorCategory,
-  displayableServerMessage,
-  errorCategory,
-  isApiError,
-} from "@marketplace/api-client";
 import { EmptyState, type StateAction } from "./EmptyState";
+import type { ErrorKind } from "./errorKinds";
 import type { IconName } from "./icons";
-
-export type ErrorKind = ApiErrorCategory | "offline";
 
 export type ErrorCopy = { title: string; body: string; icon: IconName };
 
@@ -84,28 +77,14 @@ export const errorCopy: Record<ErrorKind, ErrorCopy> = {
   },
 };
 
-const serverMessageKinds = new Set<ErrorKind>([
-  "validation",
-  "conflict",
-  "forbidden",
-  "rate_limited",
-]);
-
-export function describeError(
-  error: unknown,
+export function errorCopyFor(
+  kind: ErrorKind,
   overrides?: Partial<Record<ErrorKind, Partial<ErrorCopy>>>,
-): ErrorCopy & { kind: ErrorKind } {
-  const kind = errorCategory(error);
-  const base = { ...errorCopy[kind], ...overrides?.[kind] };
-  const serverMessage =
-    serverMessageKinds.has(kind) && isApiError(error)
-      ? displayableServerMessage(error.message)
-      : "";
-  return { ...base, body: serverMessage || base.body, kind };
+): ErrorCopy {
+  return { ...errorCopy[kind], ...overrides?.[kind] };
 }
 
 export type ErrorStateProps = {
-  error?: unknown;
   kind?: ErrorKind;
   title?: string;
   message?: string;
@@ -118,8 +97,7 @@ export type ErrorStateProps = {
 };
 
 export function ErrorState({
-  error,
-  kind,
+  kind = "unknown",
   title,
   message,
   onRetry,
@@ -129,10 +107,7 @@ export function ErrorState({
   copy,
   className,
 }: ErrorStateProps) {
-  const described =
-    kind !== undefined
-      ? { ...errorCopy[kind], ...copy?.[kind], kind }
-      : describeError(error, copy);
+  const described = { ...errorCopyFor(kind, copy), kind };
   const showRetry =
     onRetry !== undefined &&
     described.kind !== "not_found" &&

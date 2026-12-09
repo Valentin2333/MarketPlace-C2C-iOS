@@ -8,7 +8,7 @@ import {
   ThemeProvider,
 } from "expo-router";
 import { useEffect } from "react";
-import { AppProviders } from "@/data/providers";
+import { AppProviders, describeApiError } from "@/data/providers";
 import { initMonitoring, withMonitoring } from "@/platform/monitoring";
 import {
   type ColorScheme,
@@ -45,7 +45,7 @@ function RootLayout() {
   return (
     <AppProviders>
       <ThemeProvider value={navigationTheme(scheme)}>
-        <UIProvider>
+        <UIProvider describeError={describeApiError}>
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen
