@@ -153,7 +153,7 @@ export function configureRenderer(
     if (token && info.diagram !== undefined) {
       const rendered = options.svgs[info.diagram];
       const kind = token.content.trim().split(/\s+/)[0] ?? "";
-      const open = `<figure class="diagram diagram-${escapeHtml(kind)}" data-diagram="${info.diagram}">`;
+      const open = `<figure class="diagram diagram-${escapeHtml(kind)}" data-diagram="${info.diagram}" data-scale="${(rendered?.scale ?? 1).toFixed(3)}">`;
       return `${open}<div class="diagram-canvas">${rendered?.svg ?? ""}</div>${info.figureEnd ? "</figure>" : ""}\n`;
     }
     const html = defaultFence?.(tokens, index, opts, env, self) ?? "";
@@ -192,6 +192,14 @@ export function configureRenderer(
   };
   rules.table_close = (tokens, index, opts, _env, self) =>
     `${self.renderToken(tokens, index, opts)}</div>`;
+
+  rules.td_open = (tokens, index, opts, _env, self) => {
+    const content = tokens[index + 1]?.content.trim() ?? "";
+    if (/^[A-Z]{1,4}-?\d+[a-z]?$/.test(content)) {
+      tokens[index]?.attrJoin("class", "id-cell");
+    }
+    return self.renderToken(tokens, index, opts);
+  };
 
   rules.link_open = (tokens, index, opts, _env, self) => {
     const token = tokens[index];

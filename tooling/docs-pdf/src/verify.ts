@@ -10,7 +10,13 @@ import { ORIGIN } from "./render.ts";
 
 interface TextItemLike {
   str: string;
+  transform?: number[];
 }
+
+const PAGE_HEIGHT_PT = 842;
+const TOP_MARGIN_PT = 57;
+const BOTTOM_MARGIN_PT = 51;
+const SPARSE_BELOW = 0.45;
 
 interface StructNode {
   role?: string;
@@ -101,6 +107,7 @@ async function main(): Promise<void> {
   const doc = await task.promise;
   const failures: string[] = [];
   const texts: string[] = [];
+  const fill: number[] = [];
   let figures = 0;
   for (let n = 1; n <= doc.numPages; n += 1) {
     const page = await doc.getPage(n);
@@ -110,6 +117,16 @@ async function main(): Promise<void> {
         .map((item) => item.str)
         .join(" ")
         .replace(/\s+/g, " "),
+    );
+    const body = (content.items as TextItemLike[])
+      .map((item) => item.transform?.[5] ?? 0)
+      .filter(
+        (y) => y > BOTTOM_MARGIN_PT && y < PAGE_HEIGHT_PT - TOP_MARGIN_PT,
+      );
+    const lowest = body.length > 0 ? Math.min(...body) : PAGE_HEIGHT_PT;
+    fill.push(
+      (PAGE_HEIGHT_PT - TOP_MARGIN_PT - lowest) /
+        (PAGE_HEIGHT_PT - TOP_MARGIN_PT - BOTTOM_MARGIN_PT),
     );
     figures += countRole((await page.getStructTree()) as StructNode, "Figure");
   }
@@ -127,6 +144,7 @@ async function main(): Promise<void> {
   }
 
   const rows: string[] = [];
+  const chapterStarts = new Set<number>();
   for (const { chapter } of model.chapters) {
     if (chapter.number === 0) continue;
     const dest = await doc.getDestination(chapterId(chapter));
@@ -136,6 +154,7 @@ async function main(): Promise<void> {
       continue;
     }
     const pageNumber = (await doc.getPageIndex(ref)) + 1;
+    chapterStarts.add(pageNumber);
     const pageText = texts[pageNumber - 1] ?? "";
     if (!pageText.includes(chapter.title)) {
       failures.push(
@@ -164,6 +183,42 @@ async function main(): Promise<void> {
   console.log(rows.join("\n"));
   console.log(
     `tagged figures ${figures}, figure captions ${captions}, diagrams in source ${svgDiagrams}`,
+  );
+  const figureLabels = model.chapters.flatMap((entry) =>
+    entry.tokens
+      .map((token, index) => ({ token, next: entry.tokens[index + 2] }))
+      .filter(
+        ({ token }) =>
+          token.type === "fence" && token.info.trim() === "mermaid",
+      )
+      .map(
+        ({ next }) =>
+          /^[*_](Figure \d+\.\d+):/.exec(next?.content.trim() ?? "")?.[1],
+      ),
+  );
+  const missingFigures = figureLabels.filter(
+    (label) =>
+      label !== undefined && !texts.some((text) => text.includes(`${label}:`)),
+  );
+  const uncaptioned = figureLabels.filter(
+    (label) => label === undefined,
+  ).length;
+  console.log(
+    `diagrams: ${figureLabels.length - missingFigures.length - uncaptioned} of ${figureLabels.length} captions found in the PDF, ${uncaptioned} without caption`,
+  );
+  for (const label of missingFigures)
+    failures.push(`${label} not found in the PDF`);
+  const sparse = fill
+    .map((value, index) => ({ value, page: index + 1 }))
+    .filter(
+      ({ value, page }) =>
+        page > 2 &&
+        value < SPARSE_BELOW &&
+        !chapterStarts.has(page + 1) &&
+        page < doc.numPages,
+    );
+  console.log(
+    `sparse pages (under ${SPARSE_BELOW * 100}% filled, not a chapter end): ${sparse.map(({ page, value }) => `${page} (${Math.round(value * 100)}%)`).join(", ") || "none"}`,
   );
   await task.destroy();
 

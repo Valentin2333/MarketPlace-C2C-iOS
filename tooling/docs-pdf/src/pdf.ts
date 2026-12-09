@@ -7,7 +7,7 @@ import { repoRoot } from "./paths.ts";
 import { ORIGIN } from "./render.ts";
 
 const SCREENS_DIR = path.join(repoRoot, "docs", "assets", "screens");
-const MAX_PASSES = 4;
+const MAX_PASSES = 6;
 
 const CONTENT_TYPES: Record<string, string> = {
   ".css": "text/css",
@@ -78,25 +78,58 @@ export async function launchBrowser(): Promise<Browser> {
   return chromium.launch();
 }
 
-async function destinationPages(
+const PT_TO_MM = 25.4 / 72;
+const PAGE_HEIGHT_PT = 842;
+const TOP_MARGIN_PT = 57;
+const BOTTOM_MARGIN_PT = 51;
+const MIN_GAP_MM = 70;
+
+interface TextItemLike {
+  str: string;
+  transform?: number[];
+}
+
+export interface PdfLayout {
+  destinations: Map<string, number>;
+  freeBelowMm: number[];
+  captionPages: Map<string, number>;
+}
+
+export async function analyzePdf(
   pdf: Uint8Array,
   ids: readonly string[],
-): Promise<Map<string, number>> {
+): Promise<PdfLayout> {
   const task = getDocument({
     data: new Uint8Array(pdf),
     useSystemFonts: false,
   });
   const doc = await task.promise;
   try {
-    const pages = new Map<string, number>();
+    const destinations = new Map<string, number>();
     for (const id of ids) {
       const dest = await doc.getDestination(id);
       const ref = dest?.[0];
       if (ref && typeof ref === "object" && "num" in ref) {
-        pages.set(id, (await doc.getPageIndex(ref)) + 1);
+        destinations.set(id, (await doc.getPageIndex(ref)) + 1);
       }
     }
-    return pages;
+    const freeBelowMm: number[] = [];
+    const captionPages = new Map<string, number>();
+    for (let n = 1; n <= doc.numPages; n += 1) {
+      const page = await doc.getPage(n);
+      const items = (await page.getTextContent()).items as TextItemLike[];
+      let lowest = PAGE_HEIGHT_PT - TOP_MARGIN_PT;
+      for (const item of items) {
+        const y = item.transform?.[5] ?? 0;
+        if (y > BOTTOM_MARGIN_PT && y < PAGE_HEIGHT_PT - TOP_MARGIN_PT) {
+          lowest = Math.min(lowest, y);
+        }
+        const label = /^Figure \d+\.\d+/.exec(item.str.trim())?.[0];
+        if (label) captionPages.set(label, n);
+      }
+      freeBelowMm.push((lowest - BOTTOM_MARGIN_PT) * PT_TO_MM);
+    }
+    return { destinations, freeBelowMm, captionPages };
   } finally {
     await task.destroy();
   }
@@ -105,7 +138,7 @@ async function destinationPages(
 export interface PrintResult {
   pdf: Uint8Array;
   passes: number;
-  tocPages: Map<string, number>;
+  fitted: number;
 }
 
 async function print(page: Page): Promise<Uint8Array> {
@@ -117,12 +150,67 @@ async function print(page: Page): Promise<Uint8Array> {
   });
 }
 
+function gapsBeforeFigures(
+  layout: PdfLayout,
+  chapterIds: readonly string[],
+): [string, number][] {
+  const chapterStarts = new Set(
+    chapterIds.map((id) => layout.destinations.get(id)),
+  );
+  const gaps: [string, number][] = [];
+  for (const [label, page] of layout.captionPages) {
+    if (page < 2 || chapterStarts.has(page)) continue;
+    const free = layout.freeBelowMm[page - 2] ?? 0;
+    if (free >= MIN_GAP_MM) gaps.push([label, free]);
+  }
+  return gaps;
+}
+
+async function shrinkFiguresIntoGaps(
+  page: Page,
+  gaps: [string, number][],
+): Promise<number> {
+  return page.evaluate((entries) => {
+    const mm = 96 / 25.4;
+    let changed = 0;
+    for (const [label, freeMm] of entries) {
+      const figure = [
+        ...document.querySelectorAll<HTMLElement>("figure.diagram"),
+      ].find((candidate) =>
+        candidate
+          .querySelector("figcaption")
+          ?.textContent?.trim()
+          .startsWith(`${label}:`),
+      );
+      const svg = figure?.querySelector<SVGSVGElement>("svg");
+      if (!figure || !svg || figure.dataset.fitted) continue;
+      const heading = figure.previousElementSibling;
+      const top = /^H[2-4]$/.test(heading?.tagName ?? "")
+        ? (heading?.getBoundingClientRect().top ?? 0) - 7 * mm
+        : figure.getBoundingClientRect().top;
+      const total = figure.getBoundingClientRect().bottom - top;
+      const svgHeight = svg.getBoundingClientRect().height;
+      const room = freeMm * mm - (total - svgHeight) - 8 * mm;
+      const scale = Number(figure.dataset.scale ?? "1");
+      const shrunk = (scale * room) / svgHeight;
+      if (shrunk < 0.42 || room < 55 * mm || room >= svgHeight) {
+        continue;
+      }
+      svg.style.maxHeight = `${Math.floor(room / mm)}mm`;
+      figure.dataset.fitted = "1";
+      changed += 1;
+    }
+    return changed;
+  }, gaps);
+}
+
 export async function printPdf(
   browser: Browser,
   html: string,
   tocIds: readonly string[],
 ): Promise<PrintResult> {
   const page = await browser.newPage();
+  const chapterIds = tocIds.filter((id) => id.startsWith("chapter-"));
   try {
     await serve(page, { "/index.html": html });
     await page.goto(`${ORIGIN}/index.html`, { waitUntil: "load" });
@@ -130,18 +218,28 @@ export async function printPdf(
       await document.fonts.ready;
     });
     let previous = "";
+    let fitted = 0;
     for (let pass = 1; pass <= MAX_PASSES; pass += 1) {
       const pdf = await print(page);
-      const tocPages = await destinationPages(pdf, tocIds);
-      const missing = tocIds.filter((id) => !tocPages.has(id));
+      const layout = await analyzePdf(pdf, tocIds);
+      const missing = tocIds.filter((id) => !layout.destinations.has(id));
       if (missing.length > 0) {
         throw new Error(
           `no PDF destination for ${missing.length} TOC entries: ${missing.slice(0, 5).join(", ")}`,
         );
       }
-      const signature = tocIds.map((id) => tocPages.get(id)).join(",");
-      if (signature === previous) return { pdf, passes: pass, tocPages };
-      previous = signature;
+      const changed = await shrinkFiguresIntoGaps(
+        page,
+        gapsBeforeFigures(layout, chapterIds),
+      );
+      fitted += changed;
+      const signature = tocIds
+        .map((id) => layout.destinations.get(id))
+        .join(",");
+      if (changed === 0 && signature === previous) {
+        return { pdf, passes: pass, fitted };
+      }
+      previous = changed === 0 ? signature : "";
       await page.evaluate(
         (entries) => {
           const map = new Map(entries);
@@ -153,12 +251,10 @@ export async function printPdf(
             if (slot) slot.textContent = String(map.get(target) ?? "");
           }
         },
-        [...tocPages.entries()],
+        [...layout.destinations.entries()],
       );
     }
-    throw new Error(
-      `TOC page numbers did not settle after ${MAX_PASSES} passes`,
-    );
+    throw new Error(`page layout did not settle after ${MAX_PASSES} passes`);
   } finally {
     await page.close();
   }

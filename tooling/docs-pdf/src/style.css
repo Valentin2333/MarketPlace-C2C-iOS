@@ -257,6 +257,10 @@ td {
   border-bottom: 0.4pt solid var(--rule);
 }
 
+td.id-cell {
+  white-space: nowrap;
+}
+
 tbody tr:nth-child(even) td {
   background: #fafbfd;
 }
@@ -357,12 +361,15 @@ figcaption em {
   max-height: 230mm;
 }
 
-/* Screenshots: phone-shaped frames, three to a row. */
+/* Screenshots: phone-shaped frames, five to a row. */
 figure.shot {
-  display: inline-block;
-  vertical-align: top;
-  width: 31.5%;
-  margin: 0 1.5% 5mm 0;
+  float: left;
+  width: 18.2%;
+  margin: 0 0.9% 4mm;
+}
+
+figure.shot + :not(figure.shot) {
+  clear: both;
 }
 
 .shot-image,
@@ -370,8 +377,8 @@ figure.shot {
   display: block;
   width: 100%;
   aspect-ratio: 1179 / 2556;
-  border-radius: 5mm;
-  border: 1.2mm solid #20242c;
+  border-radius: 4mm;
+  border: 1mm solid #20242c;
   background: #fff;
   overflow: hidden;
 }
@@ -402,7 +409,7 @@ figure.shot {
   top: 42%;
   left: 3mm;
   right: 3mm;
-  font-size: 9pt;
+  font-size: 7.4pt;
   font-weight: 600;
   color: var(--ink);
 }
@@ -412,7 +419,7 @@ figure.shot {
   top: 52%;
   left: 3mm;
   right: 3mm;
-  font-size: 7pt;
+  font-size: 6pt;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -424,13 +431,14 @@ figure.shot {
   left: 2mm;
   right: 2mm;
   font-family: var(--mono);
-  font-size: 6.2pt;
+  font-size: 5pt;
   color: var(--muted);
 }
 
 figure.shot figcaption {
+  min-height: 5.8em;
   text-align: left;
-  font-size: 7.6pt;
+  font-size: 7.4pt;
 }
 
 /* Code blocks highlighted at build time. */

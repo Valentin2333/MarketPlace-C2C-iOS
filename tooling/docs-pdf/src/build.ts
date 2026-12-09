@@ -53,7 +53,7 @@ export async function buildPdf(): Promise<void> {
   const printStarted = performance.now();
   const browser = await launchBrowser();
   try {
-    const { pdf, passes } = await printPdf(
+    const { pdf, passes, fitted } = await printPdf(
       browser,
       document.html,
       document.toc.map((entry) => entry.id),
@@ -61,7 +61,7 @@ export async function buildPdf(): Promise<void> {
     const output = path.join(docsPdfDir, pdfFileName(document.appName));
     writeFileSync(output, pdf);
     console.log(
-      `printed in ${passes} passes (${seconds(printStarted)}): ${path.relative(process.cwd(), output)}`,
+      `printed in ${passes} passes, ${fitted} diagrams shrunk into page gaps (${seconds(printStarted)}): ${path.relative(process.cwd(), output)}`,
     );
   } finally {
     await browser.close();
