@@ -57,7 +57,8 @@ export const queryKeys = {
   listings: {
     all: () => ["listings"] as const,
     cities: () => ["listings", "cities"] as const,
-    feed: (f: FeedFilters) => ["listings", "feed", normalizeFilters(f)] as const,
+    feed: (f: FeedFilters, mode: "offset" | "cursor" = "offset") =>
+      ["listings", "feed", normalizeFilters(f), mode] as const,
     detail: (id: string) => ["listings", "detail", id] as const,
     byUser: (userId: string) => ["listings", "byUser", userId] as const,
     byIds: (ids: readonly string[]) => ["listings", "byIds", ids] as const,
@@ -74,7 +75,7 @@ export const queryKeys = {
 } as const;
 ```
 
-`normalizeFilters` trims `q`, drops empty values and fixes the key order, so equal filters give an equal key.
+`normalizeFilters` trims `q`, drops empty values and fixes the key order, so equal filters give an equal key. The pagination mode is part of the feed key, so a persisted offset feed is never paged with cursors (or the reverse) after `/config` changes.
 
 **Page size (lead decision 19):** every listings and admin-users request sends `limit=20` explicitly. The app never relies on the API's default `limit` (1000 for `/listings`, 10 for `/admin/users`).
 
@@ -84,7 +85,7 @@ export const queryKeys = {
 | `['auth','me']` | `GET /auth/me` | Enabled when signed in. Seeds the SecureStore session snapshot (§11). | SYS-01, PRO-01, PRO-03 |
 | `['categories']` | `GET /categories` | | BRW-02, SEL-02/03/04 |
 | `['listings','cities']` | `GET /listings/cities` | | BRW-02, SEL-02, PRO-02 |
-| `['listings','feed', filters]` | `GET /listings?q&category&city&min&max&sort` | Infinite. Uses `pagination=cursor&limit=20` when `/config.features.cursorPagination` (BC-09), else `limit=20&offset=N` (§9). | BRW-01 |
+| `['listings','feed', filters, mode]` | `GET /listings?q&category&city&min&max&sort` | Infinite. Uses `pagination=cursor&limit=20` when `/config.features.cursorPagination` (BC-09), else `limit=20&offset=N` (§9). | BRW-01 |
 | `['listings','detail', id]` | `GET /listings/:id` | Not fetched for non-UUID ids (`flows.md` §22) | BRW-03, SEL-03, INB-02 header |
 | `['listings','byUser', userId]` | `GET /listings?userId=&sort=newest&limit=20` | Infinite, same paging as the feed. Doesn't rely on the server's default `limit` of 1000 (`frontend.md` §13.3). | SEL-01, BRW-06 |
 | `['listings','byIds', ids]` | `GET /listings?ids=<≤20 ids>&limit=20` | One key per chunk of 20 favourite ids, in favourites order | FAV-01 |
@@ -130,7 +131,7 @@ export const queryKeys = {
 | Create listing | `POST /listings` (client duplicate check on ambiguous failure, §7; `flows.md` §10) | — | `listings.feed`, `listings.byUser(me)`, **`listings.cities`**. The web's facets cache never refreshes; invalidating cities fixes that. |
 | Update listing | `PUT /listings/:id` | — | `listings.detail(id)`, `listings.feed`, `listings.byUser(me)`, `listings.byIds`, `listings.cities` |
 | Delete listing (owner or admin) | `DELETE /listings/:id` | `removeQueries(listings.detail(id))`; drop the id from `favorites.ids` | `listings.feed`, `listings.byUser`, `listings.byIds`, `listings.cities`, `messages.conversations`; admin: `admin.reports` |
-| Favorite add / remove | `POST` / `DELETE /favorites/:listingId` | Optimistic `favorites.ids` (§6) | `listings.byIds` on settle (`flows.md` §14) |
+| Favorite add / remove | `POST` / `DELETE /favorites/:listingId` | Optimistic `favorites.ids` (§6) | `listings.byIds` on settle (`flows.md` §14); `favorites.ids` once the last pending toggle settles |
 | Send message | `POST /messages/:l/:o` | Optimistic bubble in `messages.thread(l,o)`, replaced by the server message (§6) | `messages.conversations` |
 | Mark thread read | `PATCH /messages/:l/:o/read` | `messages.unread`: drop `l::o` rows; conversation row `unread = 0` (a count) | `messages.unread` on settle |
 | Delete chat | `DELETE /messages/:l/:o` only. **No implicit `PATCH …/read` first** (lead decision 9: no "Seen" side effect). | Remove the row from `messages.conversations`; `removeQueries(messages.thread(l,o))` | `messages.unread`, `messages.conversations`. The badge is corrected server-side by BC-27; until it is deployed the badge can over-count deleted chats, exactly as on the web today. |
@@ -149,7 +150,7 @@ export const queryKeys = {
 
 | Mutation | `onMutate` | Success | Error |
 |---|---|---|---|
-| Favorite add/remove | `cancelQueries(favorites.ids)`, snapshot, toggle the id; Selection haptic. Serialised per listing with the mutation option `scope: { id: "favorite:" + listingId }`. | Invalidate `listings.byIds` | Roll back + error haptic + toast. A 404 (BC-10), or a 500 from the FK error on older servers, means the listing is gone: remove it from all caches and toast `gone.listing` (`flows.md` §14). |
+| Favorite add/remove | If `favorites.ids` is cached: `cancelQueries(favorites.ids)`, snapshot, toggle the id. If it is not cached yet (cold start), leave the pending fetch alone. Selection haptic. Serialised per listing with the mutation option `scope: { id: "favorite:" + listingId }`. | Invalidate `listings.byIds`, and `favorites.ids` when no other toggle is pending | Roll back only this id + error haptic + toast. A 404 (BC-10) means the listing is gone. A 500 without a `code` on add (the FK error on older servers) is confirmed with `GET /listings/:id`; a 404 there means gone too. When gone: remove it from all caches and toast `gone.listing` (`flows.md` §14). |
 | Mark thread read | Zero the thread's unread rows and the conversation's `unread` flag | — | Roll back silently, log a breadcrumb |
 | Send message | Append `{ id: tmpId, status: "sending", body, sender_id: me, created_at: now }`. `tmpId` is a client UUID per attempt (local id only; ready for BC-17 later). | Replace the temp bubble with the server message. If a WS echo (BC-05) already added the server id, drop the temp bubble instead. | Ambiguous failure (timeout, network lost after sending): run the **duplicate check** (§7) before showing Retry. Definite failure: mark the bubble `failed` ("Not delivered · Retry", `copy:chat.notSent`); for 400 `CONTENT_REJECTED` (BC-24), put the text back in the composer |
 

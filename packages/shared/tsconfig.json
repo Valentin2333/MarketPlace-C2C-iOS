@@ -1,0 +1,7 @@
+{
+  "extends": "@marketplace/tsconfig/library.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "${configDir}/dist/tsconfig.tsbuildinfo"
+  },
+  "include": ["src"]
+}
