@@ -38,7 +38,13 @@ pnpm --filter @marketplace/mobile start   # Metro for a development build (there
 | `EXPO_PUBLIC_APPLE_SIGN_IN` | `false` | `true` / `false` |
 | `EXPO_PUBLIC_ANALYTICS` | `none` | `console` logs `track`/`screen` calls |
 
-Build-time only (read by `app.config.ts` and EAS, never bundled): `APP_VARIANT` (`development` default, `preview`, `production`; picks the name, bundle id and scheme) and `SENTRY_ORG` + `SENTRY_PROJECT` (the Sentry config plugin is added only when both are set). `SENTRY_AUTH_TOKEN` lives in EAS secrets only.
+Build-time only (read by `app.config.ts` and EAS, never bundled):
+
+- `APP_VARIANT`: `development` (default), `preview` or `production`; picks the name, bundle id and scheme. For `preview` and `production`, `app.config.ts` throws unless `EXPO_PUBLIC_APP_ENV` is `demo`, `staging` or `production`, so a release build can never point at http or localhost. It also throws while `EAS_PROJECT_ID` is still the all-zero placeholder.
+- `EAS_PROJECT_ID` is a constant in `app.config.ts`, not an env var. After `eas init`, paste the project id there; it feeds `updates.url` (`https://u.expo.dev/<id>`) and `extra.eas.projectId`. `runtimeVersion` uses the `fingerprint` policy.
+- Sentry: the `@sentry/react-native/expo` plugin is always in the config with only `url`, so the native fingerprint does not change with the Sentry settings. Organisation and project come from `SENTRY_ORG` and `SENTRY_PROJECT` at build time (the plugin falls back to them). The upload also needs `SENTRY_AUTH_TOKEN` (EAS secrets only); for a build without these three, set `SENTRY_DISABLE_AUTO_UPLOAD=true` so the upload step is skipped.
+
+EAS profiles (`eas.json`, see environments.md §7): `base` pins Node and pnpm; `development` (device), `development-simulator`, `preview`, `preview-simulator` and `production`. `submit.production.ios.ascAppId` is a placeholder until the App Store Connect app exists.
 
 Full matrix: [docs/architecture/environments.md](../../docs/architecture/environments.md).
 
