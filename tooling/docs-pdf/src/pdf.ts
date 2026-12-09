@@ -197,7 +197,7 @@ async function shrinkFiguresIntoGaps(
       const room = freeMm * mm - (total - svgHeight) - 8 * mm;
       const scale = Number(figure.dataset.scale ?? "1");
       const shrunk = (scale * room) / fullHeight;
-      if (shrunk < 0.42 || room < 55 * mm || room >= svgHeight) {
+      if (shrunk < 0.7 || room < 55 * mm || room >= svgHeight) {
         continue;
       }
       svg.style.maxHeight = `${Math.floor(room / mm)}mm`;
