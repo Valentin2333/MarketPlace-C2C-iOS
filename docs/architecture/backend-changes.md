@@ -412,6 +412,20 @@ Numbering follows `MIGRATION_PLAN.md` §7 (blocking 0007, message reports 0008, 
 | `0010_pagination_indexes.sql` | BC-09 | Performance only; optional |
 | `0011_refresh_token_revoked_reason.sql` | BC-21, BC-19 | Rotation grace window; ban revoke reason |
 
+### 6.1 Owner review list (implemented on `feat/backend-mobile`)
+
+The five files now exist in `apps/api/migrations/` with the SQL shown below, minus the comments (the repo has a no-comments rule). They have been applied **only** to the throwaway embedded Postgres used by `pnpm --filter @marketplace/api test:local`. No shared, remote or Neon database has been touched. Each one is additive, so none of them runs a `DROP`, `DELETE`, `UPDATE` or type change.
+
+To roll one back, run its SQL by hand and then `DELETE FROM schema_migrations WHERE filename = '<file>';`. Turn the matching flag off **before** rolling back.
+
+| File | What it does | Code behaviour if not applied | Rollback (owner runs manually) | Status |
+|---|---|---|---|---|
+| `0007_user_blocks.sql` | New `user_blocks` table, with a PK `(blocker_id, blocked_id)`, a no-self-block CHECK, a `blocked_id` index and cascades on user delete | Keep `USER_BLOCKING_ENABLED` off; the code then never queries the table | `DROP TABLE IF EXISTS user_blocks;` | **Awaiting owner review** |
+| `0008_message_reports.sql` | New `message_reports` table, with a reason CHECK, a body snapshot, `SET NULL` on message, listing and sender delete, a unique `(message_id, reporter_id)`, and indexes on reporter and on open reports | Keep `MESSAGE_REPORTS_ENABLED` off; the code then never queries the table | `DROP TABLE IF EXISTS message_reports;` (discards the stored reports) | **Awaiting owner review** |
+| `0009_sign_in_with_apple.sql` | Nullable `users.apple_id text UNIQUE`, plus a new `apple_credentials` table (AES-256-GCM ciphertext of Apple's refresh token, cascades on user delete) | `POST /auth/apple` returns 404, because it is gated on the flag **and** on the column existing | `DROP TABLE IF EXISTS apple_credentials; ALTER TABLE users DROP COLUMN IF EXISTS apple_id;` Apple-only users have no password, so they can no longer sign in afterwards | **Awaiting owner review** |
+| `0010_pagination_indexes.sql` | Three btree indexes: partial `(created_at, id)` and `(price, id)` on active listings, and `(listing_id, created_at, id)` on messages | Works without it; it only affects performance | `DROP INDEX IF EXISTS listings_active_created_id_idx, listings_active_price_id_idx, messages_listing_created_id_idx;` | **Awaiting owner review** |
+| `0011_refresh_token_revoked_reason.sql` | Nullable `refresh_tokens.revoked_reason` with a CHECK on the 5 reasons; existing rows stay NULL | Refresh falls back to today's behaviour: SELECT then UPDATE, with no grace window (detected through `information_schema`) | `ALTER TABLE refresh_tokens DROP COLUMN IF EXISTS revoked_reason;` | **Awaiting owner review** |
+
 ### `0007_user_blocks.sql` (BC-22)
 
 ```sql

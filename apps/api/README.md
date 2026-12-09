@@ -31,6 +31,36 @@ Commands below run inside `apps/api` (from the repo root, use `pnpm --filter @ma
 | `R2_ACCOUNT_ID` / `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_BUCKET_NAME` / `R2_PUBLIC_URL` | Cloudflare R2 bucket + an API token scoped to it |
 | `R2_STORAGE_LIMIT_GB` | Optional, defaults to `9.5` — total storage cap before uploads start getting rejected |
 
+#### Optional variables for the iOS app and web preview
+
+These are all optional, and leaving any of them unset keeps today's behaviour. Feature flags count as on only when set to `true`. The background is in [backend-changes.md](../../docs/architecture/backend-changes.md) §5.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `CORS_ORIGINS` | unset | Comma list of extra exact origins allowed by CORS and the WebSocket origin check. `FRONTEND_ORIGIN` is always allowed |
+| `CORS_ORIGIN_REGEX` | unset | One anchored regex (`^…$`) for preview URLs; ignored if it is not anchored |
+| `EMAIL_LINK_BASE_URL` | `FRONTEND_ORIGIN` | Base URL for the verify-email and reset-password links |
+| `WS_HEARTBEAT_MS` | `30000` | WebSocket ping interval; `0` disables it |
+| `GOOGLE_CLIENT_IDS` | `GOOGLE_CLIENT_ID` | Comma list of accepted Google ID-token audiences (web + iOS client IDs) |
+| `TURNSTILE_ALLOWED_HOSTNAMES` | unset (no check) | Comma list; when set, a Turnstile token must come from one of these hostnames |
+| `TURNSTILE_SITE_KEY` | unset | Public site key returned by `GET /config` (`siteKey: null` when unset) |
+| `MIN_SUPPORTED_APP_VERSION` / `LATEST_APP_VERSION` | `0.0.0` / the minimum | Semver values returned by `GET /config` |
+| `LOG_LEVEL` | `info` | `warn`, `error` or `silent` turn the access log off |
+| `REFRESH_ROTATION_GRACE_SECONDS` | `10` | How long a just-rotated refresh token still works; needs migration 0011 (until then, refresh works as before) |
+| `BAN_ENFORCEMENT_ENABLED` | `false` | Banned users get 403 `ACCOUNT_BANNED` on writes, and their tokens are revoked on ban |
+| `USER_BLOCKING_ENABLED` | `false` | Turns on the block endpoints and filtering; needs migration 0007 |
+| `MESSAGE_REPORTS_ENABLED` | `false` | Turns on chat-message reports and their admin endpoints; needs migration 0008 |
+| `CONTENT_FILTER_ENABLED` | `false` | Rejects listings and messages with prohibited terms (400 `CONTENT_REJECTED`) |
+| `CONTENT_FILTER_EXTRA_TERMS` | unset | Comma list of extra blocked terms |
+| `APPLE_SIGN_IN_ENABLED` | `false` | Turns on `POST /auth/apple`; also needs migration 0009 and all five `APPLE_*` values below |
+| `APPLE_BUNDLE_IDS` | unset | Comma list of accepted identity-token audiences (app bundle IDs) |
+| `APPLE_TEAM_ID` / `APPLE_KEY_ID` | unset | Apple developer Team ID and the Sign in with Apple key ID |
+| `APPLE_PRIVATE_KEY` | unset | **Secret.** Contents of the `.p8` key; `\n` escapes are accepted |
+| `APPLE_CREDENTIALS_ENC_KEY` | unset | **Secret.** 32 random bytes in base64 (`openssl rand -base64 32`), used to encrypt the stored Apple refresh tokens |
+| `DEMO_MODE` | `false` | Demo seed/reset scripts only; never set it in production |
+| `DEMO_DATABASE_HOSTS` | unset (scripts refuse) | Comma list of database hosts the demo scripts may touch |
+| `DEMO_USER_PASSWORD` | unset | **Secret (demo only).** Password for the seeded demo users, at least 8 characters |
+
 > Email goes out over the **Gmail API via HTTPS** (OAuth2), not SMTP — Render's free tier blocks outbound SMTP ports (25/465/587) entirely, but HTTPS is never blocked. That's why the setup is an OAuth Client ID + refresh token instead of the simpler Gmail app-password/SMTP approach you may have seen elsewhere.
 
 ## Scripts
@@ -45,6 +75,9 @@ Commands below run inside `apps/api` (from the repo root, use `pnpm --filter @ma
 - `pnpm test` — runs the integration test suite once against `.env.test` or `DATABASE_URL` (see below); skips with a hint when neither is set
 - `pnpm run test:local` — runs the suite against a throwaway local Postgres 16, no database setup needed (see below)
 - `pnpm run test:watch` — reruns the integration test suite as you edit
+- `pnpm run seed:categories` — inserts the category list (`scripts/seedCategories.ts`) into the database in `.env`; idempotent, existing slugs are skipped
+- `pnpm run demo:seed` — seeds the demo data: 5 verified users including the App Review account `demo@example.com` and the admin `admin@example.com`, 40 listings, conversations, favourites and one report. It refuses to run unless `DEMO_MODE=true`, the `DATABASE_URL` host is listed in `DEMO_DATABASE_HOSTS`, and `DEMO_USER_PASSWORD` is set
+- `pnpm run demo:reset` — same guard as above; truncates every app table and seeds again, in a single transaction. **Demo database only**
 
 ## Adding a migration
 
