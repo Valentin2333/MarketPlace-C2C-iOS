@@ -13,8 +13,11 @@ import {
   requireAuth,
   type AuthenticatedRequest,
 } from "../middleware/requireAuth.js";
+import { requireNotBanned } from "../middleware/requireNotBanned.js";
 import { requireAdmin } from "../middleware/requireAdmin.js";
 import { validateUuidParams } from "../http/errors.js";
+import { features } from "../config/env.js";
+import { revokeAllRefreshTokensForUser } from "../auth/refreshTokens.js";
 
 const router = Router();
 
@@ -25,35 +28,41 @@ function paramId(req: Request): string {
   return Array.isArray(id) ? id[0] : id;
 }
 
-router.patch("/me", requireAuth, async (req: AuthenticatedRequest, res) => {
-  const { name, city, avatarUrl } = req.body ?? {};
+router.patch(
+  "/me",
+  requireAuth,
+  requireNotBanned,
+  async (req: AuthenticatedRequest, res) => {
+    const { name, city, avatarUrl } = req.body ?? {};
 
-  if (name !== undefined && (typeof name !== "string" || !name.trim())) {
-    res.status(400).json({ error: "Name must be a non-empty string" });
-    return;
-  }
-  if (city !== undefined && city !== null && typeof city !== "string") {
-    res.status(400).json({ error: "City must be a string or null" });
-    return;
-  }
-  if (avatarUrl !== undefined && typeof avatarUrl !== "string") {
-    res.status(400).json({ error: "avatarUrl must be a string" });
-    return;
-  }
+    if (name !== undefined && (typeof name !== "string" || !name.trim())) {
+      res.status(400).json({ error: "Name must be a non-empty string" });
+      return;
+    }
+    if (city !== undefined && city !== null && typeof city !== "string") {
+      res.status(400).json({ error: "City must be a string or null" });
+      return;
+    }
+    if (avatarUrl !== undefined && typeof avatarUrl !== "string") {
+      res.status(400).json({ error: "avatarUrl must be a string" });
+      return;
+    }
 
-  const user = await updateOwnProfile(req.user!.id, {
-    name: typeof name === "string" ? name.trim() : undefined,
-    city: city !== undefined ? (city ? String(city).trim() : null) : undefined,
-    avatarUrl,
-  });
+    const user = await updateOwnProfile(req.user!.id, {
+      name: typeof name === "string" ? name.trim() : undefined,
+      city:
+        city !== undefined ? (city ? String(city).trim() : null) : undefined,
+      avatarUrl,
+    });
 
-  if (!user) {
-    res.status(404).json({ error: "User not found" });
-    return;
-  }
+    if (!user) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
 
-  res.json({ user });
-});
+    res.json({ user });
+  },
+);
 
 router.delete("/me", requireAuth, async (req: AuthenticatedRequest, res) => {
   const userId = req.user!.id;
@@ -99,6 +108,9 @@ router.patch(
     }
 
     const updated = await updateUserRole(targetId, role);
+    if (role === "banned" && features.banEnforcement()) {
+      await revokeAllRefreshTokensForUser(targetId, "banned");
+    }
     res.json({ user: updated });
   },
 );
@@ -115,6 +127,7 @@ router.get("/:id", async (req, res) => {
 router.post(
   "/:id/reports",
   requireAuth,
+  requireNotBanned,
   async (req: AuthenticatedRequest, res) => {
     const { reason } = req.body ?? {};
     if (typeof reason !== "string" || !reason.trim()) {

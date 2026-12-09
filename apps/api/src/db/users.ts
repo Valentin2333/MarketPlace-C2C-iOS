@@ -1,4 +1,5 @@
 import { pool } from "./pool.js";
+import { revokeAllRefreshTokensForUser } from "../auth/refreshTokens.js";
 
 export interface User {
   id: string;
@@ -154,6 +155,31 @@ export async function linkGoogleId(
     [googleId, userId],
   );
   return result.rows[0] ?? null;
+}
+
+export async function linkGoogleIdToUnverifiedAccount(
+  userId: string,
+  googleId: string,
+): Promise<User> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await client.query<User>(
+      `UPDATE users
+       SET google_id = $1, email_verified = true, password_hash = NULL
+       WHERE id = $2
+       RETURNING *`,
+      [googleId, userId],
+    );
+    await revokeAllRefreshTokensForUser(userId, null, client);
+    await client.query("COMMIT");
+    return result.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export async function updateUserPassword(

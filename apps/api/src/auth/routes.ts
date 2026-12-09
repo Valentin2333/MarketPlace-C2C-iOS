@@ -6,6 +6,7 @@ import {
   createUser,
   createGoogleUser,
   linkGoogleId,
+  linkGoogleIdToUnverifiedAccount,
   updateUserPassword,
   markEmailVerified,
   type User,
@@ -187,7 +188,9 @@ router.post("/google", loginLimiter, async (req, res) => {
   if (!user) {
     const existing = await findUserByEmail(normalizedEmail);
     if (existing) {
-      user = (await linkGoogleId(existing.id, identity.googleId)) ?? existing;
+      user = existing.email_verified
+        ? ((await linkGoogleId(existing.id, identity.googleId)) ?? existing)
+        : await linkGoogleIdToUnverifiedAccount(existing.id, identity.googleId);
     }
   }
 
@@ -290,7 +293,7 @@ router.post("/password-reset/confirm", async (req, res) => {
 
   const passwordHash = await hashPassword(password);
   await updateUserPassword(userId, passwordHash);
-  await revokeAllRefreshTokensForUser(userId);
+  await revokeAllRefreshTokensForUser(userId, "password_reset");
 
   res.status(204).send();
 });

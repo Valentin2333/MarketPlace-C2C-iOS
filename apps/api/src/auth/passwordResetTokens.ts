@@ -28,20 +28,11 @@ export async function consumePasswordResetToken(
   const tokenHash = hashToken(token);
 
   const result = await pool.query<{ user_id: string }>(
-    `SELECT user_id FROM password_reset_tokens
-     WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()`,
+    `UPDATE password_reset_tokens SET used_at = now()
+     WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()
+     RETURNING user_id`,
     [tokenHash],
   );
 
-  const row = result.rows[0];
-  if (!row) {
-    return null;
-  }
-
-  await pool.query(
-    "UPDATE password_reset_tokens SET used_at = now() WHERE token_hash = $1",
-    [tokenHash],
-  );
-
-  return row.user_id;
+  return result.rows[0]?.user_id ?? null;
 }

@@ -17,6 +17,7 @@ import {
   requireAuth,
   type AuthenticatedRequest,
 } from "../middleware/requireAuth.js";
+import { requireNotBanned } from "../middleware/requireNotBanned.js";
 import {
   HttpError,
   isUuid,
@@ -161,77 +162,93 @@ function validateImages(
     .map((img) => ({ url: img.url, position: img.position }));
 }
 
-router.post("/", requireAuth, async (req: AuthenticatedRequest, res) => {
-  const fields = validateListingBody(req.body);
-  if (!fields) {
-    res.status(400).json({ error: "Invalid listing data" });
-    return;
-  }
+router.post(
+  "/",
+  requireAuth,
+  requireNotBanned,
+  async (req: AuthenticatedRequest, res) => {
+    const fields = validateListingBody(req.body);
+    if (!fields) {
+      res.status(400).json({ error: "Invalid listing data" });
+      return;
+    }
 
-  const { id } = await createListing({ userId: req.user!.id, ...fields });
+    const { id } = await createListing({ userId: req.user!.id, ...fields });
 
-  const images = validateImages(req.body);
-  if (images && images.length > 0) {
-    await replaceListingImages(id, images);
-  }
+    const images = validateImages(req.body);
+    if (images && images.length > 0) {
+      await replaceListingImages(id, images);
+    }
 
-  broadcastToAll("listing:new", { listingId: id });
+    broadcastToAll("listing:new", { listingId: id });
 
-  res.status(201).json({ id });
-});
+    res.status(201).json({ id });
+  },
+);
 
-router.put("/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
-  const ownerId = await getListingOwnerId(paramId(req));
-  if (!ownerId) {
-    res.status(404).json({ error: "Listing not found" });
-    return;
-  }
-  if (ownerId !== req.user!.id && req.user!.role !== "admin") {
-    res
-      .status(403)
-      .json({ error: "You don't have permission to edit this listing" });
-    return;
-  }
+router.put(
+  "/:id",
+  requireAuth,
+  requireNotBanned,
+  async (req: AuthenticatedRequest, res) => {
+    const ownerId = await getListingOwnerId(paramId(req));
+    if (!ownerId) {
+      res.status(404).json({ error: "Listing not found" });
+      return;
+    }
+    if (ownerId !== req.user!.id && req.user!.role !== "admin") {
+      res
+        .status(403)
+        .json({ error: "You don't have permission to edit this listing" });
+      return;
+    }
 
-  const fields = validateListingBody(req.body);
-  if (!fields) {
-    res.status(400).json({ error: "Invalid listing data" });
-    return;
-  }
+    const fields = validateListingBody(req.body);
+    if (!fields) {
+      res.status(400).json({ error: "Invalid listing data" });
+      return;
+    }
 
-  const bodyStatus = (req.body as Record<string, unknown>)?.status;
-  const status = typeof bodyStatus === "string" ? bodyStatus : undefined;
+    const bodyStatus = (req.body as Record<string, unknown>)?.status;
+    const status = typeof bodyStatus === "string" ? bodyStatus : undefined;
 
-  await updateListing(paramId(req), { ...fields, status });
+    await updateListing(paramId(req), { ...fields, status });
 
-  const images = validateImages(req.body);
-  if (images !== undefined) {
-    await replaceListingImages(paramId(req), images);
-  }
+    const images = validateImages(req.body);
+    if (images !== undefined) {
+      await replaceListingImages(paramId(req), images);
+    }
 
-  res.status(204).send();
-});
+    res.status(204).send();
+  },
+);
 
-router.delete("/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
-  const ownerId = await getListingOwnerId(paramId(req));
-  if (!ownerId) {
-    res.status(404).json({ error: "Listing not found" });
-    return;
-  }
-  if (ownerId !== req.user!.id && req.user!.role !== "admin") {
-    res
-      .status(403)
-      .json({ error: "You don't have permission to delete this listing" });
-    return;
-  }
+router.delete(
+  "/:id",
+  requireAuth,
+  requireNotBanned,
+  async (req: AuthenticatedRequest, res) => {
+    const ownerId = await getListingOwnerId(paramId(req));
+    if (!ownerId) {
+      res.status(404).json({ error: "Listing not found" });
+      return;
+    }
+    if (ownerId !== req.user!.id && req.user!.role !== "admin") {
+      res
+        .status(403)
+        .json({ error: "You don't have permission to delete this listing" });
+      return;
+    }
 
-  await deleteListing(paramId(req));
-  res.status(204).send();
-});
+    await deleteListing(paramId(req));
+    res.status(204).send();
+  },
+);
 
 router.post(
   "/:id/reports",
   requireAuth,
+  requireNotBanned,
   async (req: AuthenticatedRequest, res) => {
     const { reason } = req.body ?? {};
     if (typeof reason !== "string" || !reason.trim()) {

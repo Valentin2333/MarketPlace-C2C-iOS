@@ -14,6 +14,7 @@ import {
   requireAuth,
   type AuthenticatedRequest,
 } from "../middleware/requireAuth.js";
+import { requireNotBanned } from "../middleware/requireNotBanned.js";
 
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
 const STORAGE_LIMIT_BYTES =
@@ -58,6 +59,7 @@ export function extFromMimeType(mimeType: string): string {
 router.post(
   "/",
   requireAuth,
+  requireNotBanned,
   upload.single("file"),
   async (req: AuthenticatedRequest, res) => {
     if (!req.file) {
@@ -91,30 +93,35 @@ router.post(
   },
 );
 
-router.delete("/", requireAuth, async (req: AuthenticatedRequest, res) => {
-  const { urls } = req.body ?? {};
+router.delete(
+  "/",
+  requireAuth,
+  requireNotBanned,
+  async (req: AuthenticatedRequest, res) => {
+    const { urls } = req.body ?? {};
 
-  if (!Array.isArray(urls) || urls.some((u) => typeof u !== "string")) {
-    res.status(400).json({ error: "urls must be an array of strings" });
-    return;
-  }
+    if (!Array.isArray(urls) || urls.some((u) => typeof u !== "string")) {
+      res.status(400).json({ error: "urls must be an array of strings" });
+      return;
+    }
 
-  const prefix = `${req.user!.id}/`;
-  const keys = (urls as string[])
-    .filter((url) => url.startsWith(`${R2_PUBLIC_URL}/`))
-    .map((url) => url.slice(R2_PUBLIC_URL.length + 1))
-    .filter((key) => key.startsWith(prefix));
+    const prefix = `${req.user!.id}/`;
+    const keys = (urls as string[])
+      .filter((url) => url.startsWith(`${R2_PUBLIC_URL}/`))
+      .map((url) => url.slice(R2_PUBLIC_URL.length + 1))
+      .filter((key) => key.startsWith(prefix));
 
-  if (keys.length === 0) {
+    if (keys.length === 0) {
+      res.status(204).send();
+      return;
+    }
+
+    await deleteObjects(keys);
+
+    await removeUploadedFiles(keys);
+
     res.status(204).send();
-    return;
-  }
-
-  await deleteObjects(keys);
-
-  await removeUploadedFiles(keys);
-
-  res.status(204).send();
-});
+  },
+);
 
 export default router;

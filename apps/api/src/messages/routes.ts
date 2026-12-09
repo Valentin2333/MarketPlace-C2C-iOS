@@ -14,6 +14,7 @@ import {
   requireAuth,
   type AuthenticatedRequest,
 } from "../middleware/requireAuth.js";
+import { requireNotBanned } from "../middleware/requireNotBanned.js";
 import {
   HttpError,
   parseQueryInt,
@@ -89,6 +90,7 @@ router.get(
 router.post(
   "/:listingId/:otherId",
   requireAuth,
+  requireNotBanned,
   async (req: AuthenticatedRequest, res) => {
     const { body } = req.body ?? {};
     if (typeof body !== "string" || !body.trim()) {
@@ -121,6 +123,7 @@ router.post(
 router.patch(
   "/:listingId/:otherId/read",
   requireAuth,
+  requireNotBanned,
   async (req: AuthenticatedRequest, res) => {
     const listingId = paramValue(req, "listingId");
     const otherId = paramValue(req, "otherId");
@@ -138,6 +141,7 @@ router.patch(
 router.delete(
   "/:listingId/:otherId",
   requireAuth,
+  requireNotBanned,
   async (req: AuthenticatedRequest, res) => {
     const listingId = paramValue(req, "listingId");
     const otherId = paramValue(req, "otherId");
