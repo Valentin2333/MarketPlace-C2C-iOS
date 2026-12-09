@@ -1,4 +1,5 @@
 import { realpathSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 
 type ResolverOptions = {
@@ -14,7 +15,18 @@ type Roots = {
 
 const REACT_NATIVE_ENTRY_SUFFIX = `${path.sep}react-native${path.sep}index.js`;
 
+type Resolve = (request: string, options: ResolverOptions) => string;
+
 let roots: Roots | undefined;
+
+let reanimatedResolve: Resolve | undefined;
+
+function getReanimatedResolve(options: ResolverOptions): Resolve {
+  reanimatedResolve ??= createRequire(
+    path.join(options.rootDir ?? options.basedir, "package.json"),
+  )("react-native-reanimated/jest/resolver") as Resolve;
+  return reanimatedResolve;
+}
 
 function fromProjectRoot(options: ResolverOptions): ResolverOptions {
   return { ...options, basedir: options.rootDir ?? options.basedir };
@@ -61,7 +73,7 @@ export default function resolve(
   request: string,
   options: ResolverOptions,
 ): string {
-  const resolved = options.defaultResolver(request, options);
+  const resolved = getReanimatedResolve(options)(request, options);
   if (!resolved.endsWith(REACT_NATIVE_ENTRY_SUFFIX)) return resolved;
   const { uniwind, reactNativeEntry } = getRoots(options);
   if (resolved !== reactNativeEntry) return resolved;
