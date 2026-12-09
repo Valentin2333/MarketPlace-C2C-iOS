@@ -6,7 +6,8 @@
     "node": ">=24.3 <25"
   },
   "scripts": {
-    "lint": "biome ci . && pnpm run lint:comments",
+    "lint": "biome ci . && pnpm run lint:comments && pnpm run lint:boundaries",
+    "lint:boundaries": "tsx tooling/scripts/check-boundaries.ts",
     "lint:comments": "tsx tooling/scripts/check-no-comments.ts",
     "format": "biome check --write .",
     "typecheck": "turbo run typecheck",
