@@ -1,5 +1,5 @@
 import express from "express";
-import cors from "cors";
+import { corsMiddleware } from "./http/cors.js";
 import authRouter from "./auth/routes.js";
 import listingsRouter from "./listings/routes.js";
 import categoriesRouter from "./categories/routes.js";
@@ -14,11 +14,7 @@ const app = express();
 
 app.set("trust proxy", 1);
 
-app.use(
-  cors({
-    origin: process.env.FRONTEND_ORIGIN,
-  }),
-);
+app.use(corsMiddleware);
 app.use(express.json());
 
 app.get("/health", (_req, res) => {

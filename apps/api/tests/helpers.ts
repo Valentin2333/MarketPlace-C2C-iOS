@@ -92,6 +92,21 @@ export async function registerTestUser(
   };
 }
 
+export function setEnv(vars: Record<string, string | undefined>): () => void {
+  const previous = new Map<string, string | undefined>();
+  for (const [key, value] of Object.entries(vars)) {
+    previous.set(key, process.env[key]);
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  return () => {
+    for (const [key, value] of previous) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  };
+}
+
 export async function makeAdmin(userId: string): Promise<void> {
   await pool.query("UPDATE users SET role = 'admin' WHERE id = $1", [userId]);
 }
