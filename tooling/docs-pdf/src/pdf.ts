@@ -83,6 +83,7 @@ const PAGE_HEIGHT_PT = 842;
 const TOP_MARGIN_PT = 57;
 const BOTTOM_MARGIN_PT = 51;
 const MIN_GAP_MM = 70;
+const CONTENT_WIDTH_PX = Math.round((176 * 96) / 25.4);
 
 interface TextItemLike {
   str: string;
@@ -139,6 +140,7 @@ export interface PrintResult {
   pdf: Uint8Array;
   passes: number;
   fitted: number;
+  minScale: number;
 }
 
 async function print(page: Page): Promise<Uint8Array> {
@@ -183,21 +185,22 @@ async function shrinkFiguresIntoGaps(
           .startsWith(`${label}:`),
       );
       const svg = figure?.querySelector<SVGSVGElement>("svg");
-      if (!figure || !svg || figure.dataset.fitted) continue;
+      if (!figure || !svg) continue;
       const heading = figure.previousElementSibling;
       const top = /^H[2-4]$/.test(heading?.tagName ?? "")
         ? (heading?.getBoundingClientRect().top ?? 0) - 7 * mm
         : figure.getBoundingClientRect().top;
       const total = figure.getBoundingClientRect().bottom - top;
       const svgHeight = svg.getBoundingClientRect().height;
+      figure.dataset.full ??= String(svgHeight);
+      const fullHeight = Number(figure.dataset.full);
       const room = freeMm * mm - (total - svgHeight) - 8 * mm;
       const scale = Number(figure.dataset.scale ?? "1");
-      const shrunk = (scale * room) / svgHeight;
+      const shrunk = (scale * room) / fullHeight;
       if (shrunk < 0.42 || room < 55 * mm || room >= svgHeight) {
         continue;
       }
       svg.style.maxHeight = `${Math.floor(room / mm)}mm`;
-      figure.dataset.fitted = "1";
       changed += 1;
     }
     return changed;
@@ -209,7 +212,10 @@ export async function printPdf(
   html: string,
   tocIds: readonly string[],
 ): Promise<PrintResult> {
-  const page = await browser.newPage();
+  const page = await browser.newPage({
+    viewport: { width: CONTENT_WIDTH_PX, height: 1100 },
+  });
+  await page.emulateMedia({ media: "print" });
   const chapterIds = tocIds.filter((id) => id.startsWith("chapter-"));
   try {
     await serve(page, { "/index.html": html });
@@ -237,7 +243,19 @@ export async function printPdf(
         .map((id) => layout.destinations.get(id))
         .join(",");
       if (changed === 0 && signature === previous) {
-        return { pdf, passes: pass, fitted };
+        const minScale = await page.evaluate(() =>
+          Math.min(
+            ...[
+              ...document.querySelectorAll<HTMLElement>("figure.diagram"),
+            ].map((figure) => {
+              const svg = figure.querySelector("svg");
+              const height = svg?.getBoundingClientRect().height ?? 0;
+              const full = Number(figure.dataset.full ?? height) || 1;
+              return (Number(figure.dataset.scale ?? "1") * height) / full;
+            }),
+          ),
+        );
+        return { pdf, passes: pass, fitted, minScale };
       }
       previous = changed === 0 ? signature : "";
       await page.evaluate(
