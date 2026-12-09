@@ -13,6 +13,7 @@ import {
 import { createListingReport } from "../db/reports.js";
 import { decodeCursor } from "../http/cursor.js";
 import { features } from "../config/env.js";
+import { assertListingAllowed } from "../moderation/filter.js";
 import { broadcastToAll, broadcastToAdmins } from "../ws/server.js";
 import {
   optionalUserId,
@@ -177,6 +178,7 @@ router.post(
       res.status(400).json({ error: "Invalid listing data" });
       return;
     }
+    await assertListingAllowed(fields);
 
     const { id } = await createListing({ userId: req.user!.id, ...fields });
 
@@ -213,6 +215,7 @@ router.put(
       res.status(400).json({ error: "Invalid listing data" });
       return;
     }
+    await assertListingAllowed(fields);
 
     const bodyStatus = (req.body as Record<string, unknown>)?.status;
     const status = typeof bodyStatus === "string" ? bodyStatus : undefined;

@@ -27,6 +27,7 @@ import {
 } from "../http/errors.js";
 import { decodeCursor } from "../http/cursor.js";
 import { features } from "../config/env.js";
+import { assertMessageAllowed } from "../moderation/filter.js";
 import { isBlockedPair } from "../db/blocks.js";
 
 const DEFAULT_THREAD_PAGE = 20;
@@ -164,6 +165,7 @@ router.post(
 
     const listingId = paramValue(req, "listingId");
     const otherId = paramValue(req, "otherId");
+    assertMessageAllowed(body);
 
     if (otherId === req.user!.id) {
       res.status(400).json({ error: "You can't message yourself" });
