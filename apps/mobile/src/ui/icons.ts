@@ -1,5 +1,4 @@
 import type { SymbolViewProps } from "expo-symbols";
-import type { ColorToken } from "@/theme";
 
 type SymbolName = Exclude<SymbolViewProps["name"], string>;
 type SFSymbolName = NonNullable<SymbolName["ios"]>;
@@ -66,11 +65,3 @@ export const icons = {
 export type IconName = keyof typeof icons;
 
 export const iconNames = Object.keys(icons) as IconName[];
-
-export type IconProps = {
-  name: IconName;
-  size?: number;
-  color?: ColorToken;
-  accessibilityLabel?: string;
-  testID?: string;
-};

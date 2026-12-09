@@ -1,8 +1,9 @@
 import { SymbolView } from "expo-symbols";
 import { useColorTokens } from "@/theme";
-import { type IconProps, icons } from "./icons";
+import type { IconProps } from "./Icon.types";
+import { icons } from "./icons";
 
-export type { IconProps } from "./icons";
+export type { IconProps } from "./Icon.types";
 
 export function Icon({
   name,
