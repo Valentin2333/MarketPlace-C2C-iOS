@@ -3,11 +3,12 @@
 | | |
 |---|---|
 | **Status** | **Approved 2026-12-09 (D1–D14 as recommended).** Phase 1 in progress: 1a (monorepo, tooling, CI, standards) done; 1b (shared packages, api-client, Expo skeleton) next. |
-| **Branch** | `feat/react-native-ios` |
+| **Repository** | [Valentin2333/MarketPlace-C2C-iOS](https://github.com/Valentin2333/MarketPlace-C2C-iOS) (separate project, D15). The original MarketPlace-C2C stays untouched. |
+| **Branch** | `feat/react-native-ios` → PR into this repo's `main` |
 | **Date** | 2026-12-09 |
 | **Plan owner** | Tech lead (Claude). Decisions marked *Proposed* need your sign-off. |
 
-**What this is.** This plan rebuilds the MarketPlace C2C web app as a native-feeling iOS app with Expo SDK 58 and React Native 0.88. It also ships a web preview on Vercel and a technical-documentation PDF. Web and iOS share the **same Express API and Postgres database**. The mobile app never touches the database directly.
+**What this is.** This plan rebuilds the MarketPlace C2C web app as a native-feeling iOS app with Expo SDK 58 and React Native 0.88. It also ships a web preview on Vercel and a technical-documentation PDF. It lives in its **own repository and projects** (D15), with copies of the original API and web app. The iOS app and the web app share **this repo's** Express API and Postgres database. The mobile app never touches the database directly. The original MarketPlace-C2C repo and its live deployments are not modified.
 
 **Start here:** the [decisions that need your approval](#1-decisions-that-need-your-approval). Everything else in the plan follows from them.
 
@@ -42,7 +43,7 @@ Each row has a recommendation. Reply with the IDs you accept or change, e.g. "ap
 | **D3** | **App Store compliance features** (backend + DB migrations) | **Build them in Phase 2**, each behind config so the web is unaffected until you enable it: user **blocking**, **report a chat message**, a **prohibited-items / objectionable-content filter** (off by default in production), and **Sign in with Apple** behind a flag. | Defer all of them to a "pre-store" phase after the demo. | Apple guideline 1.2 requires filter + report + **block** + contact info (verified verbatim). Guideline 4.8 requires an *equivalent privacy-focused login* alongside Google; Sign in with Apple is the practical way to meet it. Without these the app will be rejected ([Apple research](docs/research/apple-policy-and-hig.md)). Three of these items need **new tables** (draft SQL is in [backend-changes.md](docs/architecture/backend-changes.md), not applied). |
 | **D4** | **Auth and security fixes** (behaviour changes) | **Do all three:** (1) server-side ban enforcement on *writes* (403 `ACCOUNT_BANNED`), keeping login and `/auth/me` working so both clients still show the "suspended" screen; (2) close the Google auto-link **account pre-hijack** hole; (3) make refresh-token rotation atomic. | Leave as is; document only. | All three are real issues today on the web too (see [backend discovery §3](docs/discovery/backend.md)). None changes what a well-behaved web user sees. |
 | **D5** | **Web-preview token storage** | Access token **in memory**; refresh token in **`sessionStorage`**, with a strict CSP. This is equal to or better than today's web app, which uses `localStorage` for both. | An HttpOnly refresh cookie via a same-site Vercel proxy plus an opt-in cookie mode on the API. This is an auth change, and Render cold starts (about 1 min) may exceed the proxy's timeout (*assumption, to verify*). | `expo-secure-store` doesn't exist on web. Native iOS uses the Keychain either way ([ADR-0006](docs/adr/)). |
-| **D6** | **Monorepo move** | `frontend/` → `apps/web`, `backend/` → `apps/api`, with pnpm 12 workspaces + Turborepo. | Keep the `frontend/` and `backend/` folder names. | After merge, **you must update the Netlify base directory and the Render root directory and build command** (a runbook will be provided). A failed build keeps the previous deploy live (confirmed for Render; *assumed* for Netlify, to verify before merge), so production doesn't go down, but auto-deploys stop until the settings are updated. |
+| **D6** | **Monorepo layout (in the new repo)** | `apps/web` (copy of the web app), `apps/api` (copy of the API), `apps/mobile`, `packages/*`, with pnpm 12 workspaces + Turborepo. | — | Applies to **MarketPlace-C2C-iOS** only (see D15). The original repo and its Netlify/Render/Neon deployments are not changed, so there is no merge-day step for production. |
 | **D7** | **Web app adopting the shared `api-client`** | **Defer to a follow-up PR.** In this PR the web only gets moved and linted. | Migrate the web to TanStack Query + `api-client` now. | It protects the "don't break the web app" rule. The client is built framework-agnostic so the web can adopt it later. |
 | **D8** | **Lint and format** | **Biome** for every package. ESLint rules are ported with `biome migrate eslint`, then ESLint is removed. Formatting of the existing code is **one mechanical commit**, listed in `.git-blame-ignore-revs`. | Biome only for new packages; keep ESLint in web and api. | Org standard and your brief both say Biome. |
 | **D9** | **Mobile test runner** | **jest-expo + Jest 30 + React Native Testing Library 14** for React Native component tests; **vitest 5** for the API, `shared` and `api-client`; **Playwright** for end-to-end tests against the web preview. | vitest for React Native, which isn't officially supported. | This deviates from the org's vitest default, but only for React Native components ([research §5](docs/research/stack-and-hosting.md)). |
@@ -51,6 +52,7 @@ Each row has a recommendation. Reply with the IDs you accept or change, e.g. "ap
 | **D12** | **App identity** | Name **"MarketPlace"**, bundle ID **`com.marketplacec2c.app`** (placeholder), URL scheme `marketplace`. | Your preferred reverse-DNS ID. | The bundle ID is hard to change after the first store upload. |
 | **D13** | **Demo email** | The demo API sends real email through **your Gmail API credentials**, set as Render env vars, so verify and reset flows work end to end. | Add a demo-only "auto-verify" flag; the demo account is pre-verified anyway. | Gmail credentials are a secret only you can provide. |
 | **D14** | **Push notifications** | **Roadmap, not in this PR.** They need APNs and therefore an Apple Developer account. Until then the app updates in realtime while open and refreshes when it returns to the foreground. | Build the device-token table and endpoints now. | They can't be tested without an Apple account. |
+| **D15** | **Separate repository and projects** (owner decision, 2026-12-09) | All work lives in the new public repo **[Valentin2333/MarketPlace-C2C-iOS](https://github.com/Valentin2333/MarketPlace-C2C-iOS)**. Its `main` is a copy of MarketPlace-C2C `main` at `81024de` with history; `feat/react-native-ios` gets a PR into that `main`. The repo carries its **own copies** of the API and the web app, with the backend changes the iOS app needs, plus its own demo deployments. **MarketPlace-C2C and its projects stay untouched.** | Keep everything in MarketPlace-C2C (rejected by the owner). | The iOS app and the copied web app share **this repo's** API and database. Serving iOS from the original production later would mean porting the backend changes back. That's an owner decision, documented in [ADR-0019](docs/adr/0019-separate-repository-and-projects.md). |
 
 ---
 
@@ -303,13 +305,13 @@ Demo API (Render free web service, apps/api, Node 24)
         ├── Demo Postgres: NEW Neon free project (never a branch of production: no production PII)
         ├── Demo images: NEW R2 bucket (separate from production)
         └── Email: Gmail API (D13), Turnstile: Cloudflare *test* keys or off
-Existing web app (Netlify) can be pointed at the demo API for the "both clients share data" check
-via a Netlify deploy preview with VITE_API_URL = demo API.
+Web app copy (apps/web) deployed as a second NEW Vercel project with VITE_API_URL = demo API,
+used for the "both clients share data" check. The original Netlify site is never touched.
 ```
 
 - **Seed:** realistic categories, about 40 listings with photos, 5 users including **`demo@example.com`** (pre-verified) and a demo admin, plus conversations and favorites.
 - **Reset:** `pnpm --filter @marketplace/api demo:reset` truncates the **demo** database only. It refuses to run unless `DEMO_MODE=true` and the database host matches the demo allowlist.
-- **CORS / WebSocket origins:** the Vercel production URL and the preview-URL pattern, `http://localhost:8081`, and the existing Netlify origin.
+- **CORS / WebSocket origins:** the Vercel production URL and the preview-URL pattern, `http://localhost:8081`, `http://localhost:5173`, and the web-copy Vercel project's URL.
 - **Vercel:** Git integration, so every PR gets a preview deployment. `web.output: "single"` with SPA rewrites.
   - **Note:** the Vercel connector in this session may belong to **your organization's** team. I won't deploy a personal project there without your explicit choice (see §12).
 - **Cold starts:** the app pings `/health` at launch and shows a "Waking up the demo server…" state with a 60 s timeout instead of an error.
@@ -322,7 +324,7 @@ via a Netlify deploy preview with VITE_API_URL = demo API.
 | R2 | App Review rejection: 1.2 (UGC), 4.8 (login), 4.2 (minimum functionality), 2.5.19 (hidden features) | Medium / High | D3 features. A clearly native UI (tabs, sheets, haptics, share sheet, camera). Feature flags **on** for review builds. A review demo account with seeded data. |
 | R3 | Styling library maturity (Uniwind is young, and it's unverified whether it works with Expo's Metro **web export**; NativeWind 4 leaks on SDK 58) | Medium / Medium | **Phase 1 spike, an exit criterion:** a themed component renders identically on iOS (type-check plus a jest snapshot) and in `expo export -p web`. If it fails, fall back to NativeWind 4.2.7 + Tailwind 3. Tokens-first design system; components wrap the library, so swapping is local ([ADR-0004/0005](docs/adr/)). |
 | R4 | Render free cold start (about 1 min) makes the demo feel broken | High / Low | `/health` warm-up plus a friendly waking state, or upgrade to Render Starter (D2). |
-| R5 | Monorepo move breaks production auto-deploys until Netlify/Render settings change | Certain / Low | Merge-day runbook. Failed builds keep the previous deploy live. You flip two settings. |
+| R5 | The copied API and web app drift from MarketPlace-C2C (fixes on either side don't flow across) | Certain / Medium | The copy point is fixed at `81024de`. Backend changes are listed in backend-changes.md, so they can be ported upstream if you ever choose to. [ADR-0019](docs/adr/0019-separate-repository-and-projects.md) covers the porting path. |
 | R6 | Google Sign-In on iOS: token audience behaviour with `webClientId` unconfirmed; needs a dev build | Medium / Medium | Multi-audience backend (B3); verified on the web preview now and on device later. |
 | R7 | Turnstile through a WebView on native: user experience and the hostname allowlist | Medium / Medium | A tiny static page (`turnstile.html`): on the **production web domain** for production, on the Vercel preview for the demo. Cloudflare always-pass test keys in the demo, so real bot protection exists only in production. |
 | R8 | Web-preview token storage is weaker than the Keychain | Low / Medium | D5: memory + sessionStorage + strict CSP; cookie-proxy upgrade path documented. |
@@ -400,14 +402,14 @@ The lead resolves conflicts in `packages/*`.
 
 **Now (to start Phase 1):**
 1. Your decisions on **D1–D14**.
-2. **GitHub:** can I push `feat/react-native-ios` to `Valentin2333/MarketPlace-C2C` and open a PR at the end? The GitHub CLI (`gh`) isn't installed on this machine; I can install it (`winget install GitHub.cli`) if you run `gh auth login`, or you open the PR from the pushed branch.
+2. **GitHub:** ✅ done. The GitHub CLI is installed and logged in. The work is in the new repo MarketPlace-C2C-iOS. PR #75 on the original repo was closed, and its branch and CI run were deleted.
 
 **Before Phase 3 (demo):**
 3. **Render:** a new web service for the demo API, ideally in a **separate Render workspace**. Free services share 750 instance-hours per workspace per month, and your production API is on the free tier too, so a busy demo could use up production's hours.
 4. **Neon:** a **new** free project for the demo database (connection string as a Render env var).
 5. **Cloudflare R2:** a **new** bucket plus a scoped API token for demo images. Optionally Turnstile test keys or a new widget for the preview domain.
 6. **Vercel:** which account or team should host the web preview? The Vercel connector in this session may be your organization's team; I'll only use the account you name. Connect the GitHub repo for PR previews.
-7. **Google Cloud:** add the preview origin to the web OAuth client's JavaScript origins. Later, create an iOS OAuth client.
+7. **Google Cloud:** a **new** OAuth web client for this project (with the preview origins), and later an iOS OAuth client. The original project's Google client is left as it is.
 8. **Gmail credentials** on the demo service (D13).
 
 **Later (store launch, documented only):**
