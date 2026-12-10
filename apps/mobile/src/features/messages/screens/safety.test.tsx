@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 import type { TestAppData } from "@/data/testing";
 import type { MenuAction } from "@/ui";
 import {
+  conversation,
   createMessagesApp,
   listingId,
   me,
@@ -22,6 +23,7 @@ import {
   type Routes,
   TestProviders,
 } from "../testing";
+import { InboxScreen } from "./InboxScreen";
 import { ThreadScreen } from "./ThreadScreen";
 
 const mockPush = jest.fn();
@@ -57,6 +59,11 @@ jest.mock("expo-router", () => {
 
 jest.mock("expo-router/react-navigation", () => ({
   useHeaderHeight: () => 0,
+}));
+
+jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => ({
+  __esModule: true,
+  default: ({ children }: { children: unknown }) => children,
 }));
 
 jest.mock("expo-clipboard", () => ({
@@ -304,5 +311,92 @@ describe("Thread blocking", () => {
       expect(screen.queryByTestId("blocked-banner")).toBeNull(),
     );
     expect(screen.getByLabelText("Message").props.editable).not.toBe(false);
+  });
+});
+
+describe("Inbox long-press blocking", () => {
+  const rowLabel =
+    "Maria Seller, Now, Road bike, Is it still available?, 2 unread";
+
+  async function renderInbox(
+    features: Partial<ConfigFeatures>,
+    routes: Routes = {},
+  ) {
+    app = createMessagesApp({
+      ...baseRoutes,
+      "GET /messages/conversations": {
+        status: 200,
+        body: { conversations: [conversation()] },
+      },
+      ...routes,
+    });
+    app.data.queryClient.setQueryData(
+      queryKeys.config(),
+      createDefaultConfig({ features }),
+    );
+    await render(
+      <TestProviders app={app}>
+        <InboxScreen />
+      </TestProviders>,
+    );
+    await screen.findByLabelText(rowLabel);
+  }
+
+  async function rowMenu(): Promise<MenuAction[]> {
+    await fireEvent(screen.getByLabelText(rowLabel), "longPress");
+    return lastMenu();
+  }
+
+  it("offers Block next to Report user and blocks after a confirm", async () => {
+    await renderInbox(
+      { userBlocking: true },
+      { [`POST /users/${otherId}/block`]: { status: 204 } },
+    );
+    await waitFor(() =>
+      expect(app.fetch.calls).toContain("GET /users/me/blocks"),
+    );
+    const actions = await rowMenu();
+    expect(labels(actions)).toEqual([
+      "View listing",
+      "View profile",
+      "Report user",
+      "Block",
+      "Delete chat",
+    ]);
+    await choose(actions, "Report user");
+    expect(mockPush).toHaveBeenCalledWith(`/report/user/${otherId}`);
+    await choose(actions, "Block");
+    expect(mockConfirm).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Block Maria Seller?" }),
+    );
+    expect(app.fetch.calls).toContain(`POST /users/${otherId}/block`);
+  });
+
+  it("offers Unblock with a confirm for a blocked person", async () => {
+    await renderInbox(
+      { userBlocking: true },
+      {
+        "GET /users/me/blocks": {
+          status: 200,
+          body: { users: [blockedEntry] },
+        },
+        [`DELETE /users/${otherId}/block`]: { status: 204 },
+      },
+    );
+    await waitFor(async () => {
+      expect(labels(await rowMenu())).toContain("Unblock");
+    });
+    await choose(await rowMenu(), "Unblock");
+    expect(mockConfirm).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Unblock Maria Seller?" }),
+    );
+    expect(app.fetch.calls).toContain(`DELETE /users/${otherId}/block`);
+  });
+
+  it("leaves Block out while blocking is off", async () => {
+    await renderInbox({ userBlocking: false });
+    const actions = await rowMenu();
+    expect(labels(actions)).not.toContain("Block");
+    expect(labels(actions)).toContain("Report user");
   });
 });

@@ -2,7 +2,7 @@ import type { Conversation } from "@marketplace/shared";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { FlatList, type ListRenderItem, View } from "react-native";
-import { reportUserHref } from "@/features/moderation";
+import { reportUserHref, useBlockUser } from "@/features/moderation";
 import { REGISTER_PATH, useRequireAuth, useSession } from "@/features/session";
 import {
   bottomBarClearance,
@@ -111,6 +111,28 @@ function SignedInInbox() {
     [router],
   );
 
+  const {
+    enabled: blockingEnabled,
+    isBlocked,
+    block,
+    unblock,
+  } = useBlockUser();
+  const onToggleBlock = useCallback(
+    (conversation: Conversation) => {
+      const target = {
+        id: conversation.otherId,
+        name: conversation.other?.name ?? null,
+        avatarUrl: conversation.other?.avatarUrl ?? null,
+      };
+      if (isBlocked(conversation.otherId)) {
+        void unblock(target, { confirm: true });
+      } else {
+        void block(target);
+      }
+    },
+    [isBlocked, block, unblock],
+  );
+
   const renderItem = useCallback<ListRenderItem<Conversation>>(
     ({ item }) => (
       <ConversationRow
@@ -123,6 +145,8 @@ function SignedInInbox() {
         onViewListing={onViewListing}
         onViewProfile={onViewProfile}
         onReportUser={onReportUser}
+        blocked={isBlocked(item.otherId)}
+        onToggleBlock={blockingEnabled ? onToggleBlock : undefined}
       />
     ),
     [
@@ -134,6 +158,9 @@ function SignedInInbox() {
       onViewListing,
       onViewProfile,
       onReportUser,
+      blockingEnabled,
+      isBlocked,
+      onToggleBlock,
     ],
   );
 

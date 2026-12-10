@@ -43,6 +43,7 @@ export const copy = {
   viewListing: "View listing",
   viewProfile: "View profile",
   reportUser: "Report user",
+  block: "Block",
   blockUser: "Block user",
   unblock: "Unblock",
   reportMessage: "Report",
