@@ -1,0 +1,34 @@
+{
+  "name": "marketplace",
+  "private": true,
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=24.3 <25"
+  },
+  "scripts": {
+    "lint": "biome ci . && pnpm run lint:comments && pnpm run lint:boundaries",
+    "lint:boundaries": "tsx tooling/scripts/check-boundaries.ts",
+    "lint:comments": "tsx tooling/scripts/check-no-comments.ts",
+    "format": "biome check --write .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "build": "turbo run build",
+    "check": "pnpm run lint && turbo run typecheck test build",
+    "docs:pdf": "pnpm --filter @marketplace/docs-pdf run build:pdf",
+    "docs:pdf:check": "pnpm --filter @marketplace/docs-pdf run check:pdf",
+    "docs:pdf:verify": "pnpm --filter @marketplace/docs-pdf run verify:pdf",
+    "e2e": "pnpm --filter @marketplace/e2e run e2e",
+    "e2e:ui": "pnpm --filter @marketplace/e2e run e2e:ui",
+    "prepare": "tsx tooling/scripts/install-git-hooks.ts",
+    "check:bundle": "tsx tooling/scripts/check-bundle-size.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "lefthook": "2.3.2",
+    "tsx": "catalog:",
+    "turbo": "2.11.14",
+    "typescript": "catalog:"
+  }
+}

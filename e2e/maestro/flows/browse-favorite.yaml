@@ -1,0 +1,30 @@
+appId: ${APP_ID}
+name: Browse, open a listing and favourite it
+tags:
+  - browse
+  - favorites
+  - smoke
+env:
+  APP_ID: com.marketplacec2c.app.preview
+  LISTING_TITLE: "iPhone 14, 128 GB"
+---
+- runFlow: login.yaml
+- tapOn: "Browse"
+- scrollUntilVisible:
+    element: ${LISTING_TITLE}
+    direction: DOWN
+    timeout: 20000
+- tapOn: ${LISTING_TITLE}
+- extendedWaitUntil:
+    visible: "Message seller"
+    timeout: 10000
+- assertVisible: ${LISTING_TITLE}
+- tapOn: "Add to favorites"
+- assertVisible: "Remove from favorites"
+- tapOn: "Favorites"
+- extendedWaitUntil:
+    visible: ${LISTING_TITLE}
+    timeout: 10000
+- tapOn: ${LISTING_TITLE}
+- tapOn: "Remove from favorites"
+- assertVisible: "Add to favorites"

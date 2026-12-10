@@ -1,12 +1,14 @@
 # MarketPlace C2C
 
+> **This is a separate project.** [MarketPlace-C2C-iOS](https://github.com/Valentin2333/MarketPlace-C2C-iOS) is derived from [MarketPlace-C2C](https://github.com/Valentin2333/MarketPlace-C2C) at commit `81024de`, history included. It adds an iOS app (in progress) and carries its own copies of the web app and the API, with its own demo deployments. The original repository and its live site are not changed by this project. See [ADR 0019](./docs/adr/0019-separate-repository-and-projects.md) and [docs/runbooks/repository-and-deployments.md](./docs/runbooks/repository-and-deployments.md).
+
 A consumer-to-consumer (C2C) listings platform where anyone can post ads to sell secondhand items - electronics, furniture, clothing, and more. Buyers browse listings by category, location and price, message sellers directly in real time, and manage their own account, listings and conversations.
 
-**Live demo:** https://marketplacec2c.netlify.app/
+**Live demo of the original MarketPlace-C2C project** (not deployed from this repository): https://marketplacec2c.netlify.app/
 **Test email:** test@test.com
 **Test password:** 12345678
 
-This is a monorepo: the frontend lives in [`frontend/`](./frontend), the backend lives in [`backend/`](./backend). Both were originally built against Supabase, then migrated step by step to a fully custom Node/Express/Postgres backend — nothing in the running app talks to Supabase anymore.
+This is a pnpm + Turborepo monorepo: the frontend lives in [`apps/web/`](./apps/web), the backend lives in [`apps/api/`](./apps/api). Both were originally built against Supabase, then migrated step by step to a fully custom Node/Express/Postgres backend — nothing in the running app talks to Supabase anymore.
 
 ---
 
@@ -41,28 +43,36 @@ This is a monorepo: the frontend lives in [`frontend/`](./frontend), the backend
 | Email | - | Gmail API over HTTPS (OAuth2) — not SMTP, since Render's free tier blocks outbound SMTP ports |
 | Realtime | Native `WebSocket` API, hand-rolled reconnect | `ws` (raw WebSocket server, no Socket.IO) |
 | Testing | Vitest (unit tests for pure logic) | Vitest + Supertest (API integration tests) |
-| Hosting | Netlify | Render |
+| Hosting | Original project: Netlify. This project: a Vercel demo project | Original project: Render. This project: its own Render demo service |
 
 ## Getting started
 
 Setup, environment variables, available scripts, testing instructions, and deployment steps live in each folder's own README, since the two halves of this project have very different setups:
 
-- **[`frontend/README.md`](./frontend/README.md)** - Vite dev server, `VITE_API_URL`, frontend unit tests, Netlify deployment.
-- **[`backend/README.md`](./backend/README.md)** - Neon/R2/Gmail account setup, all backend env vars, migrations, backend integration tests, Render deployment.
+- **[`apps/web/README.md`](./apps/web/README.md)** - Vite dev server, `VITE_API_URL`, frontend unit tests, deployment.
+- **[`apps/api/README.md`](./apps/api/README.md)** - Neon/R2/Gmail account setup, all backend env vars, migrations, backend integration tests, Render deployment.
+
+Tooling, workflow and the commands that run everything from the repo root (`pnpm install`, `pnpm check`, `pnpm --filter @marketplace/api test:local`) are in **[CONTRIBUTING.md](./CONTRIBUTING.md)**.
 
 If you're setting this up from scratch, do the backend first (the frontend needs `VITE_API_URL` pointing at a running backend to do anything useful).
 
 ## Project structure
 
 ```
-frontend/     React + Vite app - see frontend/README.md
-backend/      Express + Postgres API, WebSocket server - see backend/README.md
+apps/web/          React + Vite app - see apps/web/README.md
+apps/api/          Express + Postgres API, WebSocket server - see apps/api/README.md
+tooling/tsconfig/  Shared TypeScript configs
+tooling/scripts/   Repository scripts (TypeScript, run with tsx)
+docs/              Architecture, ADRs, runbooks
 ```
 
 ## Deployment
 
-- **Frontend** on Netlify - base directory `frontend`, build command `npm run build`, publish directory `frontend/dist`.
-- **Backend** on Render - root directory `backend`, build command `npm install && npm run build`, start command `npm start`.
+This repository deploys only to its own demo projects. Nothing deploys to the original MarketPlace-C2C's Netlify site or Render service. Production hosting for this project is TBD (owner decision).
+
+- **Frontend** (web-app copy) on its own Vercel project - root directory `apps/web`, Vite preset, output `dist`, `VITE_API_URL` pointing at the demo API.
+- **Backend** on a new Render service - root directory `apps/api`, build command `corepack enable && pnpm install --frozen-lockfile && pnpm --filter @marketplace/api... build`, start command `node dist/index.js`.
+- Remotes, the relationship to the original, and every deployment setting: [docs/runbooks/repository-and-deployments.md](./docs/runbooks/repository-and-deployments.md).
 
 Full details, including every environment variable each side needs, are in the respective READMEs above.
 

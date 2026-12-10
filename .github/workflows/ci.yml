@@ -5,37 +5,163 @@ on:
     branches: [main]
   pull_request:
 
-# Cancel superseded runs on the same ref (e.g. rapid pushes to a PR branch).
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+
 jobs:
+  lint:
+    name: Lint & typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm docs:pdf:check
+      - run: pnpm turbo run typecheck
+
   frontend:
     name: Frontend (test · build)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          node-version-file: .nvmrc
+          cache: pnpm
 
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
+      - uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run test build --filter=@marketplace/web
+
+  packages:
+    name: Packages (test · build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run test build --filter=@marketplace/shared --filter=@marketplace/api-client
+
+  mobile:
+    name: Mobile (typecheck · test · web export)
+    runs-on: ubuntu-latest
+    env:
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @marketplace/mobile run tokens
+      - run: git diff --exit-code -- apps/mobile/src/theme/theme.generated.css
+      - run: pnpm turbo run typecheck test build --filter=@marketplace/mobile
+      - run: pnpm check:bundle
+
+  e2e:
+    name: E2E (Playwright smoke)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
+
+      - run: pnpm install --frozen-lockfile
+
+      - id: playwright
+        run: echo "version=$(node -p "require('./e2e/node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm --filter @marketplace/e2e exec playwright install --with-deps chromium
+
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm --filter @marketplace/e2e exec playwright install-deps chromium
+
+      - run: pnpm --filter @marketplace/e2e run e2e:smoke
+
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          retention-days: 7
 
   backend:
     name: Backend (test · build)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
 
     services:
       postgres:
@@ -53,12 +179,10 @@ jobs:
           --health-retries 5
 
     env:
-      # Local service container speaks plain TCP, so disable SSL (see src/db/pool.ts).
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/marketplace_test?sslmode=disable
       PORT: "4001"
       FRONTEND_ORIGIN: http://localhost:5173
       JWT_SECRET: test-secret-only-used-in-tests
-      # Email is mocked in tests, R2/Google are validated at import but never called.
       GMAIL_USER: test@example.com
       GMAIL_CLIENT_ID: dummy
       GMAIL_CLIENT_SECRET: dummy
@@ -71,15 +195,23 @@ jobs:
       GOOGLE_CLIENT_ID: dummy-google-verification-is-mocked-in-tests
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
+          node-version-file: .nvmrc
+          cache: pnpm
 
-      - run: npm ci
-      - run: npm run migrate:test
-      - run: npm test
-      - run: npm run build
+      - uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @marketplace/api run migrate:test
+      - run: pnpm turbo run build --filter=@marketplace/shared
+      - run: pnpm --filter @marketplace/api test
+      - run: pnpm turbo run build --filter=@marketplace/api
