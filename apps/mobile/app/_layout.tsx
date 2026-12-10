@@ -82,6 +82,15 @@ function RootLayout() {
                     options={{ presentation: "modal", headerShown: true }}
                   />
                   <Stack.Screen
+                    name="(modals)/listings/[id]/photos"
+                    options={{
+                      presentation: "fullScreenModal",
+                      animation: "fade",
+                      headerShown: false,
+                      contentStyle: { backgroundColor: "#000" },
+                    }}
+                  />
+                  <Stack.Screen
                     name="+not-found"
                     options={{ headerShown: true, title: "Not found" }}
                   />

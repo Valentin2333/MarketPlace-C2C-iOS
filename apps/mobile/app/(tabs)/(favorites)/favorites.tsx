@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from "@/ui";
+import { FavoritesScreen } from "@/features/favorites/screens/FavoritesScreen";
 
 export default function FavoritesRoute() {
-  return <PlaceholderScreen description="Listings you save land here." />;
+  return <FavoritesScreen />;
 }

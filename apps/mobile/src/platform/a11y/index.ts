@@ -3,7 +3,10 @@ import { AccessibilityInfo, useWindowDimensions } from "react-native";
 
 function useAccessibilityFlag(
   read: () => Promise<boolean>,
-  event: "reduceTransparencyChanged" | "screenReaderChanged",
+  event:
+    | "reduceMotionChanged"
+    | "reduceTransparencyChanged"
+    | "screenReaderChanged",
 ): boolean {
   const [enabled, setEnabled] = useState(false);
   useEffect(() => {
@@ -27,6 +30,11 @@ function useAccessibilityFlag(
 const readReduceTransparency = () =>
   AccessibilityInfo.isReduceTransparencyEnabled();
 const readScreenReader = () => AccessibilityInfo.isScreenReaderEnabled();
+const readReduceMotion = () => AccessibilityInfo.isReduceMotionEnabled();
+
+export function useReduceMotion(): boolean {
+  return useAccessibilityFlag(readReduceMotion, "reduceMotionChanged");
+}
 
 export function useReduceTransparency(): boolean {
   return useAccessibilityFlag(
