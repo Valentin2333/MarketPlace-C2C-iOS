@@ -501,6 +501,41 @@ describe("messages", () => {
     expect(second.error).toBeDefined();
   });
 
+  it("cancels only the exact thread query, not queries nested under it", async () => {
+    const setup = setupClient();
+    await signIn(setup);
+    const client = createQueryClient();
+    seedThread(client);
+    const pagesKey = [
+      ...queryKeys.messages.thread(IDS.listing, IDS.other),
+      "pages",
+    ];
+    let release: (value: string) => void = () => undefined;
+    const pages = client.fetchQuery({
+      queryKey: pagesKey,
+      queryFn: () =>
+        new Promise<string>((resolve) => {
+          release = resolve;
+        }),
+    });
+    setup.fake.on(
+      "POST",
+      `/messages/${IDS.listing}/${IDS.other}`,
+      json(201, { message: message({ id: IDS.message2, sender_id: IDS.me }) }),
+    );
+
+    await run(client, sendMessageMutationOptions(setup.api), {
+      listingId: IDS.listing,
+      otherId: IDS.other,
+      body: "Hi",
+    });
+
+    expect(client.getQueryState(pagesKey)?.fetchStatus).toBe("fetching");
+    release("loaded");
+    await expect(pages).resolves.toBe("loaded");
+    expect(client.getQueryData(pagesKey)).toBe("loaded");
+  });
+
   it("sends without a bubble when the thread or user is not cached", async () => {
     const setup = setupClient();
     await signIn(setup);
