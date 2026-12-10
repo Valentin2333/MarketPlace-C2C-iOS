@@ -524,8 +524,10 @@ describe("ThreadScreen", () => {
       },
     });
     await screen.findByText("Yes, it is.");
-    await fireEvent(screen.getByTestId("thread-list"), "endReached");
-    await screen.findByText("Hello there");
+    await waitFor(async () => {
+      await fireEvent(screen.getByTestId("thread-list"), "endReached");
+      expect(screen.getByText("Hello there")).toBeOnTheScreen();
+    });
     expect(calls).toBe(2);
 
     mockFallback = { polling: true, reconnecting: false };
