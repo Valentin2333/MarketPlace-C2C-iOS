@@ -2,6 +2,7 @@ import type { Href } from "expo-router";
 import { TabList, TabSlot, Tabs, TabTrigger } from "expo-router/ui";
 import type { ReactNode } from "react";
 import { View } from "react-native";
+import { useInboxBadgeCount } from "@/features/messages";
 import { GlassSurface, type IconName, TabBarButton } from "@/ui";
 
 type WebTab = {
@@ -66,6 +67,7 @@ function TabBar({ children }: { children?: ReactNode }) {
 }
 
 export default function TabsWebLayout() {
+  const inboxBadge = useInboxBadgeCount();
   return (
     <Tabs className="w-full max-w-[480px] flex-1 self-center bg-bg">
       <TabSlot />
@@ -77,6 +79,7 @@ export default function TabsWebLayout() {
                 label={tab.label}
                 icon={tab.icon}
                 selectedIcon={tab.selectedIcon}
+                badge={tab.name === "inbox" ? inboxBadge : undefined}
               />
             </TabTrigger>
           ))}

@@ -1,8 +1,11 @@
 import { NativeTabs } from "expo-router/native-tabs";
+import { useInboxBadgeCount } from "@/features/messages";
 import { useColorTokens } from "@/theme";
+import { formatCount } from "@/ui";
 
 export default function TabsLayout() {
   const tokens = useColorTokens();
+  const inboxBadge = useInboxBadgeCount();
   return (
     <NativeTabs minimizeBehavior="onScrollDown" tintColor={tokens.tint}>
       <NativeTabs.Trigger name="(browse)">
@@ -25,6 +28,9 @@ export default function TabsLayout() {
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="(inbox)">
         <NativeTabs.Trigger.Label>Inbox</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Badge hidden={inboxBadge === 0}>
+          {formatCount(inboxBadge)}
+        </NativeTabs.Trigger.Badge>
         <NativeTabs.Trigger.Icon
           sf={{
             default: "bubble.left.and.bubble.right",
