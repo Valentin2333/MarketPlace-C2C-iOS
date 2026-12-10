@@ -2,6 +2,7 @@ import type { Conversation } from "@marketplace/shared";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { FlatList, type ListRenderItem, View } from "react-native";
+import { reportUserHref } from "@/features/moderation";
 import { REGISTER_PATH, useRequireAuth, useSession } from "@/features/session";
 import {
   bottomBarClearance,
@@ -24,7 +25,6 @@ import {
   browseHref,
   listingHref,
   profileHref,
-  reportUserHref,
   threadHref,
 } from "../model/links";
 

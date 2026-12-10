@@ -24,6 +24,12 @@ import {
   Pressable,
   View,
 } from "react-native";
+import {
+  reportMessageHref,
+  reportUserHref,
+  useBlockUser,
+  useMessageReportsEnabled,
+} from "@/features/moderation";
 import { useRequireAuth, useSession } from "@/features/session";
 import { clipboard } from "@/platform/clipboard";
 import {
@@ -59,13 +65,7 @@ import {
 import { useIsOnline } from "../hooks/useEnvironment";
 import { useThreadController } from "../hooks/useThreadController";
 import { formatClockTime, formatPrice } from "../model/format";
-import {
-  inboxHref,
-  listingHref,
-  profileHref,
-  reportMessageHref,
-  reportUserHref,
-} from "../model/links";
+import { inboxHref, listingHref, profileHref } from "../model/links";
 import {
   isValidThread,
   type ThreadRouteParams,
@@ -196,6 +196,23 @@ function ThreadView({ listingId, otherId }: ThreadRouteParams) {
     [router, otherId],
   );
 
+  const {
+    enabled: blockingEnabled,
+    pending: blockPending,
+    block,
+    unblock,
+  } = useBlockUser();
+  const blockedByMe = controller.blockedByMe;
+  const blockTarget = useMemo(
+    () => ({
+      id: otherId,
+      name: other.data?.name ?? cached?.other?.name ?? null,
+      avatarUrl: otherAvatar,
+    }),
+    [otherId, other.data?.name, cached?.other?.name, otherAvatar],
+  );
+  const messageReports = useMessageReportsEnabled();
+
   const headerActions = useMemo<MenuAction[]>(() => {
     const list: MenuAction[] = [];
     if (!listingGone) {
@@ -221,6 +238,30 @@ function ThreadView({ listingId, otherId }: ThreadRouteParams) {
           onPress: () => router.push(reportUserHref(otherId)),
         },
       );
+      if (blockingEnabled) {
+        list.push(
+          blockedByMe
+            ? {
+                key: "unblock",
+                label: copy.unblock,
+                icon: "block",
+                disabled: blockPending,
+                onPress: () => {
+                  void unblock(blockTarget, { confirm: true });
+                },
+              }
+            : {
+                key: "block",
+                label: copy.blockUser,
+                icon: "block",
+                destructive: true,
+                disabled: blockPending,
+                onPress: () => {
+                  void block(blockTarget);
+                },
+              },
+        );
+      }
     }
     list.push({
       key: "delete",
@@ -240,6 +281,12 @@ function ThreadView({ listingId, otherId }: ThreadRouteParams) {
     onDeleteChat,
     router,
     otherId,
+    blockingEnabled,
+    blockPending,
+    block,
+    unblock,
+    blockedByMe,
+    blockTarget,
   ]);
 
   const { retry, discard } = controller;
@@ -297,19 +344,21 @@ function ThreadView({ listingId, otherId }: ThreadRouteParams) {
           },
         );
       }
-      if (!item.mine && item.message.status === undefined) {
+      if (messageReports && !item.mine && item.message.status === undefined) {
         list.push({
           key: "report",
           label: copy.reportMessage,
           icon: "flag",
           destructive: true,
           onPress: () =>
-            router.push(reportMessageHref(item.message.id, listingId, otherId)),
+            router.push(
+              reportMessageHref(item.message.id, { listingId, otherId }),
+            ),
         });
       }
       return list;
     },
-    [retry, discard, router, listingId, otherId],
+    [retry, discard, router, listingId, otherId, messageReports],
   );
 
   const renderItem = useCallback<ListRenderItem<ThreadItem>>(
