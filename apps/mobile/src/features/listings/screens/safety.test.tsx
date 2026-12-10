@@ -312,6 +312,7 @@ describe("Listing detail block entry", () => {
     });
     expect(labels(await openMenu())).not.toContain("Block seller");
     await view.unmount();
+    app.data.queryClient.clear();
     signIn(sellerId);
     setup({ userBlocking: true });
     await render(<ListingDetailScreen id={listingId} />, {
