@@ -18,10 +18,7 @@ import {
 import { SignedInGate } from "../components/SignedInGate";
 import { profileCopy, SUPPORT_EMAIL } from "../model/copy";
 import { profileErrorView } from "../model/errors";
-
-export function deleteConfirmed(value: string): boolean {
-  return value.trim() === profileCopy.deleteConfirmWord;
-}
+import { deleteConfirmed } from "../model/forms";
 
 function DeleteAccountForm() {
   const router = useRouter();

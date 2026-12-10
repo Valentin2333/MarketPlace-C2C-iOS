@@ -5,11 +5,9 @@ import {
   useUpdateProfile,
 } from "@marketplace/api-client/query";
 import {
-  isValidationMessageKey,
   type ProfileFormValues,
   profileFormSchema,
   toProfileUpdateBody,
-  validationMessage,
 } from "@marketplace/shared";
 import { Stack, useRouter } from "expo-router";
 import { type ComponentRef, useMemo, useRef, useState } from "react";
@@ -34,27 +32,7 @@ import { SignedInGate } from "../components/SignedInGate";
 import { useAvatarChoice } from "../hooks/useAvatarChoice";
 import { profileCopy } from "../model/copy";
 import { profileErrorView, uploadErrorView } from "../model/errors";
-
-const MAX_SUGGESTIONS = 5;
-
-function fieldMessage(message: string | undefined): string | undefined {
-  if (!message) return undefined;
-  return isValidationMessageKey(message) ? validationMessage(message) : message;
-}
-
-export function citySuggestions(
-  cities: readonly string[] | undefined,
-  query: string,
-): string[] {
-  const needle = query.trim().toLocaleLowerCase();
-  if (!cities || needle === "") return [];
-  return cities
-    .filter((city) => {
-      const lower = city.toLocaleLowerCase();
-      return lower.startsWith(needle) && lower !== needle;
-    })
-    .slice(0, MAX_SUGGESTIONS);
-}
+import { citySuggestions, fieldMessage } from "../model/forms";
 
 function EditProfileForm() {
   const router = useRouter();
