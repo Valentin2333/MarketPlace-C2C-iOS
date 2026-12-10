@@ -84,7 +84,7 @@ Sources: the npm registry (`npm view <pkg> dist-tags/version/time`) and Expo SDK
 | @react-native-community/netinfo | **12.0.1** (SDK pin) | Installed in `apps/mobile` with `npx expo install` on 2026-12-10 (app wiring, T4-0). Native only: the web build listens to `online`/`offline` events instead. |
 | @react-native-async-storage/async-storage | **2.2.0** (SDK pin) | Installed with `npx expo install` on 2026-12-10 (T4-0). Query-cache persister storage on iOS; the web uses `localStorage`. npm has a newer release that SDK 58 does not pin. |
 | react-native-keyboard-controller | **1.22.7** (SDK pin) | |
-| @react-native-google-signin/google-signin | **17.0.0** | Not listed by the SDK. `expo-auth-session`'s Google provider is deprecated. |
+| ~~@react-native-google-signin/google-signin~~ | not used | Replaced 2026-12-10 by `expo-auth-session` (one JS path for iOS and the web preview; see [auth.md](docs/architecture/auth.md)). Its Google provider is marked deprecated by Expo; tracked as a known risk. |
 | expo-apple-authentication | ~58.0.3 | Behind a flag (D3). |
 | @sentry/react-native | **~8.28.1** (SDK pin) | npm latest is 8.38.0. |
 | @tanstack/react-query | **5.108.7** | Catalog. Added to `apps/mobile` on 2026-12-10 (T4-0). |

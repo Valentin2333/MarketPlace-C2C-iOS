@@ -148,7 +148,7 @@ flowchart LR
 
 ### BC-07 Multiple Google audiences
 - **Change:** `verifyIdToken({ idToken, audience: GOOGLE_CLIENT_IDS.split(",") })`, falling back to `[GOOGLE_CLIENT_ID]` (`google.ts:30-33`). Google documents an audience array for multiple clients (`stack-and-hosting.md` §10). Optionally check `azp` is in the same list.
-- **Why:** native `@react-native-google-signin` tokens may carry the iOS client ID as `aud` (unconfirmed which one, research §10).
+- **Why:** the iOS app signs in with `expo-auth-session` using the iOS OAuth client, so its ID tokens carry the iOS client ID as `aud` ([auth.md](auth.md), 2026-12-10).
 - **Tests:** mocked verifier receives the array; fallback; still 401 for a foreign `aud`.
 
 ### BC-08 Turnstile `hostname` check

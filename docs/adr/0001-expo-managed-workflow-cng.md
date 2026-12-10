@@ -15,7 +15,7 @@
 | "SDK 55 and later run entirely on the New Architecture"; it "cannot be disabled" | §1 |
 | The SDK 58 template turns on `experiments.reactCompiler` and `experiments.typedRoutes` | §1 |
 | Development happens on Windows. Local iOS builds and simulators need macOS + Xcode; installs on a physical iPhone need a paid Apple Developer account, which the team does not have yet | §0 G, §10 |
-| Google Sign-In (`@react-native-google-signin/google-signin`) "can't be used in Expo Go", so a development build is required | §10 |
+| Google Sign-In (`@react-native-google-signin/google-signin`) "can't be used in Expo Go", so a development build is required. Superseded 2026-12-10: the app uses `expo-auth-session` instead ([auth.md](../architecture/auth.md)); a development build is still required for Apple sign-in, Sentry and native tabs | §10 |
 | `ios/` and `android/` are generated output under CNG and belong in `.gitignore` | [data-and-tooling.md](../discovery/data-and-tooling.md) §13 #16 |
 
 ## Options considered
@@ -38,7 +38,7 @@ Use **Expo SDK 58 managed workflow with CNG**.
 | Rule | Detail |
 |---|---|
 | Native folders | `apps/mobile/ios/` and `apps/mobile/android/` are gitignored and never edited by hand |
-| Native configuration | Only through `apps/mobile/app.config.ts` and config plugins (`@react-native-google-signin/google-signin`, `@sentry/react-native/expo`, `expo-secure-store`, later `expo-apple-authentication`). Anything else goes in a TypeScript config plugin in `apps/mobile/plugins/` |
+| Native configuration | Only through `apps/mobile/app.config.ts` and config plugins (`@sentry/react-native/expo`, `expo-secure-store`, and `expo-apple-authentication` when `EXPO_PUBLIC_APPLE_SIGN_IN` is on). Anything else goes in a TypeScript config plugin in `apps/mobile/plugins/` |
 | Runtime for development | Development builds (`expo-dev-client`). Expo Go is not a supported target, because Google Sign-In needs custom native code |
 | New Architecture | Always on. A native library is added only if it supports the New Architecture |
 | React Compiler | On (template default). Opt out per file with `"use no memo"` only when a bail-out is proven |
