@@ -77,6 +77,7 @@ function ListingCardView({
               recyclingKey={imageUrl}
               transition={Platform.OS === "web" ? 0 : durations.fast}
               alt=""
+              accessibilityLabel=""
               accessible={false}
             />
           ) : (
