@@ -6,7 +6,7 @@ summary: "Four kinds of people use MarketPlace: guests, buyers, sellers and mode
 
 # 2 User flows and screens
 
-This chapter condenses the product documents in `docs/product/` (personas, journeys, flows, screen inventory, navigation map and permissions). All of it is **planned**: the screens are designed, not built yet.
+This chapter condenses the product documents in `docs/product/` (personas, journeys, flows, screen inventory, navigation map and permissions). The screens in it are **built** and can be tried in the web demo at https://marketplace-c2c-ios-mobile.vercel.app, except the two marked **Roadmap** in the screen inventory (2.5). Behaviour that only exists on a real iPhone (the native tab bar, haptics, Apple's permission prompts) is built but has not been tried on a device yet, because there is no Mac.
 
 ## 2.1 Personas and roles
 
@@ -62,7 +62,7 @@ Every screen handles the same eleven cases the same way.
 | E6 | Banned | The whole app is replaced by "Account suspended" | Contact support or log out |
 | E7 | Item deleted or missing | In-place "no longer available" with **Browse listings** | Back or Browse |
 | E8 | Rate limited | The server message with a live countdown; the button stays disabled | Wait |
-| E9 | Server waking up (demo) | Skeleton plus "Waking up the server…" after 4 s; timeout 60 s | Try again |
+| E9 | Server waking up | Skeleton plus a banner, "Starting the server, this can take up to a minute…", after 3 s; timeout 60 s | Try again |
 | E10 | Server error | Error state with **Try again**; never silent | Retry |
 | E11 | Realtime down | Nothing visible; the app polls instead (thread every 10 s, unread count every 30 s) | Automatic reconnect with back-off |
 
@@ -110,7 +110,7 @@ flowchart TB
 
 | Rule | Detail |
 |---|---|
-| **URLs mirror the website** | `/listings/123` opens the same listing in the browser, in the web preview and (later) from a Universal Link |
+| **URLs mirror the website** | `/listings/123` opens the same listing in the browser, in the web demo and (later) from a Universal Link |
 | **Sheets, not pop-ups** | Filters, report and the camera explainer are sheets with a grabber and a medium height; New listing is a full-height sheet that asks before discarding changes |
 | **No search tab in v1** | Search lives at the top of Browse |
 | **Sell is a section, not an action tab** | Apple's guidance says tabs are for navigation, not actions [S37](99-sources.md#s37). The Sell tab shows "Your listings" and a **List an item** button. |
@@ -356,7 +356,7 @@ flowchart TB
 
 ### 2.4.8 Report and block (J8)
 
-Apple requires apps with user content to offer a filter, reporting, blocking and published contact details [S1](99-sources.md#s1) [S3](99-sources.md#s3). Reporting a message and blocking are new for the iPhone app (D3).
+Apple requires apps with user content to offer a filter, reporting, blocking and published contact details [S1](99-sources.md#s1) [S3](99-sources.md#s3). Reporting a message and blocking are new for the iPhone app (D3), and both are built. A listing, a user or a single chat message can be reported. Block and unblock are in the ⋯ menu on a listing, a public profile and a chat thread, and in the menu that opens when you long-press a conversation in the Inbox. Settings has a Blocked users list.
 
 ```mermaid
 flowchart TB
@@ -383,7 +383,7 @@ flowchart TB
     BD -.-> UNB
 ```
 
-*Figure 2.13: Report and block. After a report the app offers to block the person; blocking can be undone in Settings.*
+*Figure 2.13: Report and block. After a report the app offers to block the person (for a listing, its seller); blocking can be undone from the same menus or in Settings, Blocked users.*
 
 ### 2.4.9 Delete account (J6f)
 
@@ -447,66 +447,66 @@ flowchart TB
 
 ## 2.5 Screen inventory (42 screens and sheets)
 
-Status: **v1** = core scope (36). **v1, D3** = Apple-compliance screens approved in D3 and built in Phase 2 (4). **Roadmap** = after v1 (2). The ID `SYS-04` is a redirect from `/` to `/listings`, not a screen, so it is not counted.
+Status as of 2026-12-10: **Built** = in the app and in the web demo (36). **Built, D3** = Apple-compliance screens approved in D3 (4). **Roadmap** = not built (2). The ID `SYS-04` is a redirect from `/` to `/listings`, not a screen, so it is not counted. Two website features that came after the copy have no screen: **mark as sold** (with buyer confirmation) and the **item condition** field. They are not ported. Seller **reviews and ratings** are out of scope by the owner's decision.
 
 | ID | Screen | Purpose | Access | Status |
 |---|---|---|---|---|
-| SYS-01 | Splash and session restore | Restore the session without a blank screen | All | v1 |
-| SYS-02 | Account suspended | Full-screen banned state | Banned | v1 |
-| SYS-03 | Not found | Unknown links | All | v1 |
-| SYS-05 | Update required | Blocks app versions the API no longer supports | All | v1 |
-| BRW-01 | Browse | Search, filter and scroll all listings | All | v1 |
-| BRW-02 | Filters | Category, city, price range, sort | All | v1 |
-| BRW-03 | Listing detail | Photos, price, description, seller, Message seller | All | v1 |
-| BRW-04 | Photo viewer | Full-screen, swipe and zoom | All | v1 |
-| BRW-05 | Public profile | Seller card; admin ban controls | All | v1 |
-| BRW-06 | User listings | One seller's listings | All | v1 |
-| FAV-01 | Favorites | Saved listings, Undo on remove | Signed in | v1 |
-| SEL-01 | Selling | The seller's own listings and List an item | Signed in | v1 |
-| SEL-02 | New listing | Photos, details, publish | Signed in | v1 |
-| SEL-03 | Edit listing | Change fields and photos | Owner | v1 |
-| SEL-04 | Category picker | Pick one category | Signed in | v1 |
-| INB-01 | Inbox | All conversations, unread state | Signed in | v1 |
-| INB-02 | Chat thread | One conversation about one listing | Signed in | v1 |
-| PRO-01 | Profile | Account hub | All (sign-in card for guests) | v1 |
-| PRO-02 | Edit profile | Name, city, avatar | Signed in | v1 |
-| PRO-03 | Settings | Appearance, account, help, about | All | v1 |
-| PRO-04 | Blocked users | List and unblock | Signed in | v1, D3 |
+| SYS-01 | Splash and session restore | Restore the session without a blank screen | All | Built |
+| SYS-02 | Account suspended | Full-screen banned state | Banned | Built |
+| SYS-03 | Not found | Unknown links | All | Built |
+| SYS-05 | Update required | Blocks app versions the API no longer supports | All | Built |
+| BRW-01 | Browse | Search, filter and scroll all listings | All | Built |
+| BRW-02 | Filters | Category, city, price range, sort | All | Built |
+| BRW-03 | Listing detail | Photos, price, description, seller, Message seller | All | Built |
+| BRW-04 | Photo viewer | Full-screen, swipe and zoom | All | Built |
+| BRW-05 | Public profile | Seller card; admin ban controls | All | Built |
+| BRW-06 | User listings | One seller's listings | All | Built |
+| FAV-01 | Favorites | Saved listings, Undo on remove | Signed in | Built |
+| SEL-01 | Selling | The seller's own listings and List an item | Signed in | Built |
+| SEL-02 | New listing | Photos, details, publish | Signed in | Built |
+| SEL-03 | Edit listing | Change fields and photos | Owner | Built |
+| SEL-04 | Category picker | Pick one category | Signed in | Built |
+| INB-01 | Inbox | All conversations, unread state | Signed in | Built |
+| INB-02 | Chat thread | One conversation about one listing | Signed in | Built |
+| PRO-01 | Profile | Account hub | All (sign-in card for guests) | Built |
+| PRO-02 | Edit profile | Name, city, avatar | Signed in | Built |
+| PRO-03 | Settings | Appearance, account, help, about | All | Built |
+| PRO-04 | Blocked users | List and unblock | Signed in | Built, D3 |
 | PRO-05 | Notifications | Push on or off | Signed in | Roadmap |
-| PRO-06 | Delete account | Type-to-confirm deletion | Signed in | v1 |
-| INF-01 | Help and FAQ | Questions and Contact support | All | v1 |
-| INF-02 | Terms | Terms and conditions | All | v1 |
-| INF-03 | Privacy | Privacy policy | All | v1 |
-| INF-04 | What you can't sell | Prohibited items | All | v1, D3 |
-| ADM-01 | Moderation | Listings, Users and Messages segments | Admin | v1 |
-| ADM-02 | Listing report details | All reports for one listing | Admin | v1 |
-| ADM-03 | User report details | All reports against one user | Admin | v1 |
-| ADM-04 | Message report details | A reported message with context | Admin | v1, D3 |
-| AUT-01 | Log in | Email and password, Google, Apple | Guests | v1 |
-| AUT-02 | Create account | Sign up | Guests | v1 |
-| AUT-03 | Check your email | Next step after sign-up, Resend | Guests | v1 |
-| AUT-04 | Forgot password | Request a reset link | All | v1 |
-| AUT-05 | Reset password | Set a new password from the link | All | v1 |
-| AUT-06 | Verify email | Confirm the email, then sign in | All | v1 |
-| RPT-01 | Report listing | Pick a reason | Signed in | v1 |
-| RPT-02 | Report user | Pick a reason | Signed in | v1 |
-| RPT-03 | Report message | Report one chat message | Signed in | v1, D3 |
-| PRM-01 | Camera explainer | Explain the camera before Apple's prompt | Signed in | v1 |
+| PRO-06 | Delete account | Type-to-confirm deletion | Signed in | Built |
+| INF-01 | Help and FAQ | Questions and Contact support | All | Built |
+| INF-02 | Terms | Terms and conditions | All | Built |
+| INF-03 | Privacy | Privacy policy | All | Built |
+| INF-04 | What you can't sell | Prohibited items | All | Built, D3 |
+| ADM-01 | Moderation | Listings, Users and Messages segments | Admin | Built |
+| ADM-02 | Listing report details | All reports for one listing | Admin | Built |
+| ADM-03 | User report details | All reports against one user | Admin | Built |
+| ADM-04 | Message report details | A reported message with context | Admin | Built, D3 |
+| AUT-01 | Log in | Email and password; Google (web demo, once the Google client allows the site); Apple (built, switched off) | Guests | Built |
+| AUT-02 | Create account | Sign up | Guests | Built |
+| AUT-03 | Check your email | Next step after sign-up, Resend | Guests | Built |
+| AUT-04 | Forgot password | Request a reset link | All | Built |
+| AUT-05 | Reset password | Set a new password from the link | All | Built |
+| AUT-06 | Verify email | Confirm the email, then sign in | All | Built |
+| RPT-01 | Report listing | Pick a reason | Signed in | Built |
+| RPT-02 | Report user | Pick a reason | Signed in | Built |
+| RPT-03 | Report message | Report one chat message | Signed in | Built, D3 |
+| PRM-01 | Camera explainer | Explain the camera before Apple's prompt (iPhone only: the web version has no camera option) | Signed in | Built |
 | PRM-02 | Notifications explainer | Soft ask before Apple's prompt | Signed in | Roadmap |
 
 Every screen defines five states: **loading** (skeletons), **empty**, **error**, **offline** and **success**.
 
 ## 2.6 Screens
 
-Visuals in this section are placeholders, to be updated with final screenshots after the design review (milestone M4). Light and dark pairs of the core screens are in chapter 4.
+The screenshots below are real captures of the web demo build, taken on 2026-12-10 in a browser window the size of an iPhone 15 (393 × 852 points), with sample data from the end-to-end test setup. The photos are coloured test images. The web version uses its own tab bar; on an iPhone the tab bar is Apple's native one. Light and dark pairs of the core screens are in chapter 4.
 
 ![Browse — light](../../assets/screens/browse-light.png)
 
-*Figure 2.16: Browse (BRW-01). Two-column grid, search at the top, the floating tab bar at the bottom.*
+*Figure 2.16: Browse (BRW-01). The header shows the logo and "MarketPlace" with the page name underneath, as every tab does. Search and category chips at the top, a two-column grid, the floating tab bar at the bottom.*
 
 ![Filters — light](../../assets/screens/filters-light.png)
 
-*Figure 2.17: Filters (BRW-02), a medium-height sheet.*
+*Figure 2.17: Filters (BRW-02), a sheet over Browse: category, city and price.*
 
 ![Listing detail — light](../../assets/screens/listing-detail-light.png)
 
@@ -530,7 +530,7 @@ Visuals in this section are placeholders, to be updated with final screenshots a
 
 ![Chat — light](../../assets/screens/chat-light.png)
 
-*Figure 2.23: Chat thread (INB-02).*
+*Figure 2.23: Chat thread (INB-02). The message box starts as one line and grows up to five lines. In the web version, Enter sends and Shift+Enter starts a new line.*
 
 ![Profile — light](../../assets/screens/profile-light.png)
 
@@ -550,23 +550,21 @@ Visuals in this section are placeholders, to be updated with final screenshots a
 
 ![Report — light](../../assets/screens/report-light.png)
 
-*Figure 2.28: Report listing (RPT-01).*
-
-![Camera explainer — light](../../assets/screens/camera-explainer-light.png)
-
-*Figure 2.29: Camera explainer (PRM-01).*
+*Figure 2.28: Report listing (RPT-01), with a reason picked.*
 
 ![Moderation — light](../../assets/screens/moderation-light.png)
 
-*Figure 2.30: Moderation (ADM-01).*
+*Figure 2.29: Moderation (ADM-01), for admins only. Listings, Users and Messages segments; each report can be opened, dismissed or acted on.*
 
 ![Account suspended — light](../../assets/screens/suspended-light.png)
 
-*Figure 2.31: Account suspended (SYS-02).*
+*Figure 2.30: Account suspended (SYS-02), captured with a test account that an admin had banned.*
 
 ![Update required — light](../../assets/screens/update-required-light.png)
 
-*Figure 2.32: Update required (SYS-05).*
+*Figure 2.31: Update required (SYS-05), captured with the server's minimum supported version set above the app's. On the web the button reloads the page; on an iPhone it reads Update.*
+
+The camera explainer (PRM-01) has no screenshot: it appears only on an iPhone, and the app has not run on one yet.
 
 ## 2.7 Permission strategy
 
@@ -606,7 +604,7 @@ flowchart TB
     DEN --> LIB
 ```
 
-*Figure 2.33: Camera permission, asked just in time.*
+*Figure 2.32: Camera permission, asked just in time.*
 
 | Info.plist key | Text shown to the user | Status |
 |---|---|---|

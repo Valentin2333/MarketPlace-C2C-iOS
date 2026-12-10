@@ -137,7 +137,7 @@ flowchart TB
 | **Monorepo** | One repository holding several apps and shared packages. |
 | **NativeTabs** | Expo Router's way of using Apple's own tab bar, so it gets Liquid Glass automatically. |
 | **NativeWind** | A styling library that brings Tailwind classes to React Native; the fallback option here. |
-| **Neon** | A hosted Postgres database service. |
+| **Neon** | A hosted Postgres database service. This project's API uses the original website's Neon database. |
 | **Netlify** | The host of the original MarketPlace-C2C web app. This project doesn't deploy to it. |
 | **OAuth** | The standard protocol behind "Sign in with Google" and access to Google APIs. |
 | **Observability** | Being able to tell from the outside whether the system is healthy: crashes, errors, speed. |
@@ -176,8 +176,8 @@ flowchart TB
 | **SF Pro / SF Symbols** | Apple's system font and its library of matching icons. |
 | **Sheet** | A panel that slides up from the bottom of the screen for a short task. |
 | **Simulator build** | A build that runs in the iOS Simulator on a Mac; needs no Apple Developer account. |
-| **Size class** | Apple's way of describing available screen space (compact or regular), used instead of specific device models. |
 | **Single-flight refresh** | Making sure only one token refresh runs at a time, even if many requests need it. |
+| **Size class** | Apple's way of describing available screen space (compact or regular), used instead of specific device models. |
 | **Skeleton** | A grey placeholder shape shown while content loads. |
 | **SKU** | An internal ID for the app in App Store Connect, never shown to users. |
 | **Staged rollout** | Releasing to a percentage of users first (Google Play, and EAS Update). |
@@ -186,7 +186,7 @@ flowchart TB
 | **TanStack Query** | The library that fetches, caches and refreshes server data in the app. |
 | **Target API level** | The Android version an app declares it is built for; Google Play sets a minimum. |
 | **TestFlight** | Apple's beta-testing service for sharing builds before release. |
-| **Toast** | A brief message that appears and disappears on its own. |
+| **Toast** | A brief message that appears and disappears on its own, here after 5 seconds or when swiped away. |
 | **Trunk-based development** | Everyone merges small changes into one main branch frequently. |
 | **Turborepo** | A tool that runs tasks across a monorepo and caches the results. |
 | **Turnstile** | Cloudflare's bot check, used on login and sign-up. |
@@ -195,11 +195,12 @@ flowchart TB
 | **Uniwind** | The chosen styling library that brings Tailwind 4 classes to React Native. |
 | **Universal Links** | Web links that open the iPhone app directly if it is installed. |
 | **Upstream** | The original MarketPlace-C2C repository, which this project was copied from at commit `81024de`. This project only reads from it. |
-| **Vercel** | The cloud host for the web preview and the demo copy of the web app. |
-| **Vitest** | A fast JavaScript test runner; the organisation default. |
+| **Vercel** | The cloud host for the web demo (a free Hobby project). |
 | **Vite** | The build tool used by the existing web app. |
+| **Vitest** | A fast JavaScript test runner; the organisation default. |
 | **VoiceOver** | The iPhone screen reader for blind and low-vision users. |
 | **WCAG** | Web Content Accessibility Guidelines; the source of the contrast ratios used here. |
+| **Web preview (web demo)** | The app compiled for the browser. It runs live at https://marketplace-c2c-ios-mobile.vercel.app, so anyone can try the app without an iPhone. |
 | **Web vitals (LCP, INP, CLS)** | Google's web performance measures: how fast the main content appears, how fast the page responds, and how much the layout jumps. |
 | **WebSocket** | A connection that stays open so the server can push new messages instantly. |
 | **WebView** | A browser view inside an app; used here only for the Turnstile bot check. |

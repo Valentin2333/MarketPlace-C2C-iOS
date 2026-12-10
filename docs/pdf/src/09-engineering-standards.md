@@ -6,7 +6,7 @@ summary: "One senior developer is accountable for the technical health of Market
 
 # 9 Senior developer responsibilities and engineering standards
 
-These standards are being put in place in Phase 1 (milestone M1 includes a pull-request template, CODEOWNERS, commit linting, git hooks and Renovate). They follow the organisation's engineering stack: TypeScript by default, Biome for lint and format, vitest, zod, `tsx` for scripts, Node 24, and no Python. The one recorded deviation is jest-expo for React Native component tests (D9).
+These standards were put in place in Phase 1: the repository has a pull-request template, CODEOWNERS, commit linting, git hooks (Biome, a no-comments check and type-checking before each commit) and Renovate. They follow the organisation's engineering stack: TypeScript by default, Biome for lint and format, vitest, zod, `tsx` for scripts, Node 24, and no Python. The one recorded deviation is jest-expo for React Native component tests (D9).
 
 ## 9.1 The role in one paragraph
 

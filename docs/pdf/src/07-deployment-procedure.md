@@ -6,7 +6,7 @@ summary: "Getting MarketPlace onto the App Store takes six stages: open the Appl
 
 # 7 Deployment procedure
 
-Everything in this chapter is a **procedure to follow later**: no Apple account exists yet, so none of these steps has been done. Rules, fees and times are **as of 2026-12-09**; check the cited pages again before acting.
+Everything in this chapter is a **procedure to follow later**. The App Store, TestFlight and code signing were deliberately not set up yet: there is no Apple Developer account and no Mac, so none of these steps has been done. Rules, fees and times are **as of 2026-12-09**; check the cited pages again before acting.
 
 ## 7.1 The whole path at a glance
 
@@ -223,8 +223,8 @@ Screenshots must come from the real build: "inaccurate screenshots" is one of Ap
 
 If an app requires a login, App Review needs a working demo account, entered in **App Review Information**; it must not expire, and the backend must be live during review [S27](99-sources.md#s27) [S62](99-sources.md#s62).
 
-- **Account:** `demo@example.com` (pre-verified, seeded with listings, favourites and a chat), plus a second account the reviewer can chat with.
-- **Notes:** how to report and block, where Moderation is (admin only, explained), that Sign in with Apple is enabled, and that no feature is hidden behind a remote switch (Guideline 2.5.19).
+- **Account:** a pre-verified review account with listings, favourites and a chat, plus a second account the reviewer can chat with. The API uses the original website's live database, so these accounts must be created there by hand: the demo seed script must never run against it.
+- **Notes:** how to report and block, where Moderation is (admin only, explained), that Sign in with Apple is enabled (it is off today, until there is an Apple account), and that no feature is hidden behind a remote switch (Guideline 2.5.19).
 - **Backend during review:** the free demo server sleeps after 15 minutes idle (chapter 10). For review, point the build at a backend that does not sleep, or upgrade the demo instance for the review window. The backend is always this project's own (D15): where its production runs is still an owner decision, and a store build never points at the original MarketPlace-C2C.
 
 ## 7.5 Stage 4: Build requirements

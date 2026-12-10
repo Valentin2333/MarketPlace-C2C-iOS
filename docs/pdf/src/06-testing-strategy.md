@@ -1,12 +1,19 @@
 ---
 title: "Testing strategy"
 chapter: 6
-summary: "Most tests are fast unit and component tests that run on every pull request. API tests run against a real Postgres database and check that responses match the shared schemas. End-to-end tests drive the web preview with Playwright now, and the iPhone app with Maestro on Expo's macOS cloud workers once builds are possible. Before each store release, a manual checklist and a TestFlight beta catch what automation cannot."
+summary: "Most tests are fast unit and component tests that run on every pull request. API tests run against a real Postgres database and check that responses match the shared schemas. End-to-end tests drive the web version with Playwright today (99 tests on 2026-12-10), and will drive the iPhone app with Maestro on Expo's macOS cloud workers once builds are possible. Before each store release, a manual checklist and a TestFlight beta catch what automation cannot."
 ---
 
 # 6 Testing strategy
 
-This chapter summarises ADR 0011 and the QA plan. The test suites are **planned** and will be written during Phases 1 and 2. The existing web and API tests (29 and 38 tests) are live and must stay green.
+This chapter summarises ADR 0011 and the QA plan. The automated suites are written and run in CI. Counts from fresh runs on 2026-12-10:
+
+| Suite | Command | Result |
+|---|---|---|
+| App unit and component tests | `pnpm --filter @marketplace/mobile test` | 536 tests in 53 files, all passing |
+| End-to-end (Playwright) | `npx playwright test --list` in `e2e/` | 99 tests: 47 app scenarios, each run once in light and once in dark, plus 3 API and 2 web-app checks, in 10 files. A separate screenshot spec for this document (32 captures) runs only when asked to. |
+
+The web and API tests copied from the original (29 and 38 at the time of the copy) must stay green. What still needs a Mac or a real iPhone (Maestro flows, VoiceOver, performance, TestFlight) has not been run.
 
 ## 6.1 The test pyramid
 
@@ -32,9 +39,9 @@ flowchart TB
 | **Unit** | Vitest 5.1.2 | `packages/shared` (schemas, formatting), `packages/api-client` (refresh single-flight, error mapping, WebSocket back-off), API helpers | `packages/*/src/**/*.test.ts` | Every pull request |
 | **Component** | jest-expo ~58.0.16, Jest 30, React Native Testing Library 14.1.1 [S95](99-sources.md#s95) [S159](99-sources.md#s159) | Design-system components and feature screens in loading, empty, error, offline and success states; 44-pt target check | `apps/mobile/src/**/*.test.tsx` | Every pull request |
 | **Integration (API)** | Vitest + Supertest | Every route against a real Postgres: auth, listings, uploads, chat, admin, the new block and report routes | `apps/api/tests/` | Every pull request (Postgres 16 service in CI) |
-| **Contract** | Vitest + strict zod schemas from `@marketplace/shared` | Real API responses must match the shared schemas exactly; an unknown field fails | `apps/api/tests/contract/` | Every pull request |
-| **End-to-end, web** | Playwright 1.65.2 | Journeys J1–J8 against the exported web preview and a local API with seeded data; also against the Vercel preview | `apps/mobile/e2e-web/` | Nightly and on demand |
-| **End-to-end, iPhone** | Maestro on EAS Workflows [S83](99-sources.md#s83) [S160](99-sources.md#s160) | Smoke flows on an iOS simulator build | `apps/mobile/.maestro/` | Written now; run once EAS Workflows is set up |
+| **Contract** | Vitest + strict zod schemas from `@marketplace/shared` | Real API responses must match the shared schemas exactly; an unknown field fails | `apps/api/tests/contract.test.ts` | Every pull request |
+| **End-to-end, web** | Playwright 1.65.2 | Journeys J1–J8 against the exported web version and a local API on an embedded Postgres with seeded data; layouts at 320, 375 and 430 points wide; automatic accessibility checks (axe) | `e2e/tests/` | The smoke subset (13 tests) on every pull request; the full suite on demand |
+| **End-to-end, iPhone** | Maestro on EAS Workflows [S83](99-sources.md#s83) [S160](99-sources.md#s160) | Smoke flows on an iOS simulator build (log in; browse and favourite) | `e2e/maestro/flows/` | Written; not run yet, because EAS Workflows is not set up |
 
 **Why two test runners.** Vitest is the organisation default, but Expo's supported path for React Native components is jest-expo; Vitest has no official React Native support (D9).
 
@@ -43,6 +50,8 @@ flowchart TB
 **Maestro status.** Expo documents Maestro on EAS Workflows with a simulator build profile (`withoutCredentials: true`, `ios.simulator: true`); the Maestro job is labelled **alpha** [S83](99-sources.md#s83) [S84](99-sources.md#s84), **as of 2026-12-09**. Simulator builds need no Apple Developer account [S81](99-sources.md#s81).
 
 ## 6.2 End-to-end flows mapped to journeys
+
+The Playwright column is the plan for each journey. Today's suite covers sign-in, sign-up, password reset, profile edit and sign-out (J6); browse, search, filters, detail and favourites (J1, J4); create, edit and delete a listing (J2, J3); inbox, sending, live delivery and deleting a conversation (J5); and reporting, blocking, the admin queue and bans (J7, J8). The update-required screen is captured for this document but not asserted by a test.
 
 | Journey | Playwright (web preview) | Maestro (iPhone, later) |
 |---|---|---|
@@ -135,45 +144,41 @@ Every pull request runs the same jobs. A pull request cannot merge unless all bl
 
 ```mermaid
 flowchart TB
-    PR["Push or pull request"]
-    LINT["lint<br>biome ci"]
-    TC["typecheck<br>all packages"]
-    UNIT["unit<br>Vitest and jest-expo"]
-    APIJ["api<br>Postgres 16, migrate,<br>build, test, contract"]
-    WEBJ["web<br>existing tests and build"]
-    AUD["audit<br>pnpm audit"]
-    EXP["mobile-web-export<br>secret and size checks"]
-    GATE{"All blocking<br>jobs green?"}
+    PR["Push to main or pull request"]
+    LINT["Lint and typecheck<br>Biome, PDF source check,<br>TypeScript everywhere"]
+    WEBJ["Frontend<br>web tests and build"]
+    PKG["Packages<br>shared and api-client tests"]
+    MOB["Mobile<br>token drift, typecheck, jest,<br>web export, bundle size"]
+    E2E["E2E<br>Playwright smoke"]
+    APIJ["Backend<br>Postgres, migrations,<br>tests and build"]
+    GATE{"All jobs green?"}
     MERGE["Merge to main"]
-    E2E["e2e-web<br>Playwright, nightly"]
-    EAS["EAS Workflows, later<br>simulator build and Maestro"]
+    EAS["EAS Workflows, planned<br>simulator build and Maestro"]
     PR --> LINT
-    PR --> TC
-    PR --> UNIT
-    PR --> APIJ
     PR --> WEBJ
-    PR --> AUD
-    TC --> EXP
+    PR --> PKG
+    PR --> MOB
+    PR --> E2E
+    PR --> APIJ
     LINT --> GATE
-    UNIT --> GATE
-    APIJ --> GATE
     WEBJ --> GATE
-    AUD --> GATE
-    EXP --> GATE
+    PKG --> GATE
+    MOB --> GATE
+    E2E --> GATE
+    APIJ --> GATE
     GATE -- "yes" --> MERGE
-    MERGE -.-> E2E
     MERGE -.-> EAS
 ```
 
-*Figure 6.2: CI on GitHub Actions, Node 24. The end-to-end jobs are not blocking per pull request; they run nightly and on demand.*
+*Figure 6.2: CI on GitHub Actions (`.github/workflows/ci.yml`), Node 24, as it runs today. The full Playwright suite and the EAS jobs are not part of it.*
 
-| Job | Blocks merge | Purpose |
+| Job | Runs | Purpose |
 |---|---|---|
-| `lint` | Yes | Biome lint and format check |
-| `typecheck` | Yes | TypeScript across the workspace, iPhone and web targets |
-| `unit` | Yes | Vitest and jest-expo |
-| `api` | Yes | API build, migrations, integration and contract tests on Postgres 16 |
-| `web` | Yes | The existing web tests and build, unchanged |
-| `mobile-web-export` | Yes | Builds the web preview, fails on secrets or a bundle over budget |
-| `audit` | Yes, with documented exceptions | Known vulnerabilities in production dependencies |
-| `e2e-web` | No (nightly) | Playwright journeys |
+| Lint & typecheck | Every pull request and push to `main` | Biome lint and format check, `docs:pdf:check`, TypeScript across the workspace |
+| Frontend | Every pull request and push to `main` | The existing web tests and build, unchanged |
+| Packages | Every pull request and push to `main` | Tests and builds of `@marketplace/shared` and `@marketplace/api-client` |
+| Mobile | Every pull request and push to `main` | Token CSS drift check, typecheck, jest-expo tests, the web export and the bundle-size check |
+| E2E | Every pull request and push to `main` | The Playwright smoke subset on the local stack |
+| Backend | Every pull request and push to `main` | API migrations, integration and contract tests on Postgres, and the build |
+| Dependency audit | **Planned** | Known vulnerabilities in production dependencies (Renovate keeps versions current today) |
+| Full Playwright suite | On demand, locally | All 99 end-to-end tests |

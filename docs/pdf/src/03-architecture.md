@@ -1,18 +1,18 @@
 ---
 title: "Architecture"
 chapter: 3
-summary: "One Expo codebase becomes both the iPhone app and a web preview. Both use a shared, typed API client to talk to this project's own copy of the Express API, which also serves this project's copy of the web app unchanged. Sessions use short-lived tokens in memory and a refresh token in the iPhone Keychain. The design is recorded in 19 architecture decision records and checked against the OWASP mobile security standard."
+summary: "One Expo codebase becomes both the iPhone app and a web preview, which runs today as the live web demo. Both use a shared, typed API client to talk to this project's own copy of the Express API on Render, which uses the original website's Neon database. Sessions use short-lived tokens in memory and a refresh token in the iPhone Keychain. The design is recorded in 19 architecture decision records and checked against the OWASP mobile security standard."
 ---
 
 # 3 Architecture
 
-This chapter summarises `docs/architecture/` (15 documents) and `docs/adr/` (19 decision records). It describes the **planned** system. The original MarketPlace-C2C web app, API and database are live and stay untouched; this project runs its own copies of the web app and API, and everything for the iPhone is being built.
+This chapter summarises `docs/architecture/` (15 documents) and `docs/adr/` (19 decision records). It describes the system as built on 2026-12-10. The app runs as a web demo on Vercel and talks to this project's copy of the API on Render. That API uses the original website's database, so both see the same data; the original website's code and hosting stay untouched. The iPhone build itself has not been made yet: that needs a Mac and an Apple Developer account. Parts that are still plans are marked **planned**.
 
 ## 3.1 The big picture in plain words
 
 - **A separate project.** The work lives in its own repository, MarketPlace-C2C-iOS, copied from MarketPlace-C2C at commit `81024de`. The original repository and its live site are never changed (ADR 0019).
 - **One app, two outputs.** The iPhone app is written once in TypeScript with React Native and Expo. The same code also compiles to a website (the "web preview"), so people without an iPhone can try it.
-- **One backend for this project's clients.** The iPhone app, the preview and this project's copy of the web app all talk to the same API and database: this project's own, not the original's. An item listed on the phone appears on that website at once.
+- **One database for both projects.** The iPhone app and the web preview talk to this project's own API. That API uses the original website's Neon database (an owner decision that replaced the separate demo database first planned in D2). An item listed in the app therefore appears on the original website too. This project's copy of the web app can use the same API, but it is not deployed.
 - **The phone never touches the database.** It only calls the API over HTTPS, and receives live chat events over a secure WebSocket.
 - **Shared rules in shared code.** The shape of every API response is defined once (with the zod library) and checked in the app, the API and the tests, so a change on one side cannot silently break the other.
 
@@ -72,16 +72,16 @@ flowchart TB
     IOS -. "crash reports" .-> SNT
 ```
 
-*Figure 3.2: Containers of this project. For now they run only as the demo: its own new Render service, Neon project and R2 bucket (decision D2), and two Vercel projects for the preview and the web-app copy, so demo users never see real users' data. Where production runs is still an owner decision (D15). The original MarketPlace-C2C keeps its own Netlify, Render, Neon and R2 projects.*
+*Figure 3.2: Containers of this project as they run today: one Vercel project for the web preview (https://marketplace-c2c-ios-mobile.vercel.app) and one Render service for the API (https://marketplace-c2c-ios.onrender.com). The API uses the original website's Neon database, so the app and the website share accounts, listings and chats. The web-app copy is not deployed. Where a store build's production runs is still an owner decision (D15). The original MarketPlace-C2C keeps its own Netlify site and Render service.*
 
-| Container | Technology | Hosting | Status |
+| Container | Technology | Hosting | Status (2026-12-10) |
 |---|---|---|---|
-| iPhone app | Expo SDK 58.1.2, React Native 0.88.2, React 19.3, Expo Router 58 [S67](99-sources.md#s67) | App Store (later) | Planned |
-| Web preview | Same code, `expo export -p web`, single-page output | Vercel | Planned |
-| Web app | Vite, React 19 (a copy of the original) | Vercel (demo); production to be decided | Copied, unchanged |
-| API and WebSocket | Express 5, `ws`, raw SQL through `pg` (a copy of the original) | Render (demo); production to be decided | Copied, extended additively |
-| Database | Postgres | Neon (new demo project) | Planned |
-| Photo storage | Cloudflare R2 | Cloudflare (new demo bucket) | Planned |
+| iPhone app | Expo SDK 58.1.2, React Native 0.88.2, React 19.3, Expo Router 58 [S67](99-sources.md#s67) | App Store (later) | Built; never run on a device or simulator; no store build |
+| Web preview | Same code, static `expo export -p web` output | Vercel Hobby project, root `apps/mobile`, settings and security headers in `apps/mobile/vercel.json` | Live |
+| Web app | Vite, React 19 (a copy of the original) | — | Copied, unchanged, not deployed |
+| API and WebSocket | Express 5, `ws`, raw SQL through `pg` (a copy of the original) | Render free instance, Node 24.14.0, health check `/health` | Live, extended additively |
+| Database | Postgres | Neon, the original website's database (shared) | Live; this project's migrations 0010–0014 applied after the owner's review |
+| Photo storage | Cloudflare R2 | Cloudflare | Live |
 
 ## 3.4 Components of the iPhone app (C4 level 3)
 
@@ -141,7 +141,7 @@ A **monorepo** keeps several apps and packages in one repository so they can sha
 | `packages/api-client` | `@marketplace/api-client` | Typed fetch client, single-flight token refresh, WebSocket client; `/query` entry with TanStack Query hooks |
 | `tooling/tsconfig` | `@marketplace/tsconfig` | Shared TypeScript settings |
 | `tooling/scripts` | — | TypeScript checks run with `tsx`: import boundaries, secrets in the web bundle, bundle size |
-| `docs/pdf` | `@marketplace/docs-pdf` | The source of this document |
+| `tooling/docs-pdf` | `@marketplace/docs-pdf` | Builds this document from the sources in `docs/pdf/src` |
 
 ```mermaid
 flowchart TB
@@ -417,7 +417,7 @@ flowchart TB
 | Kind | Example | What the user sees | Sentry level |
 |---|---|---|---|
 | Offline | Airplane mode | Banner; cached data read-only | Breadcrumb |
-| Timeout | Demo server waking | Skeleton, then "Waking up the server…", then Try again | Breadcrumb |
+| Timeout | Server waking | Skeleton, then "Starting the server, this can take up to a minute…", then Try again | Breadcrumb |
 | Validation (400) | Title too short | Inline field error | Breadcrumb |
 | Unauthorized (401) | Expired token | Nothing (silent refresh) or the sign-in sheet | Breadcrumb |
 | Banned (403) | Banned user writes | "Account suspended" screen | Info |
@@ -439,12 +439,11 @@ flowchart TB
         LAP["API on localhost"]
         LDB[("Local Postgres 16<br>or a Neon dev branch")]
     end
-    subgraph DEM["Demo"]
-        DIO["iPhone preview build<br>EAS channel preview"]
-        DVC["Vercel web preview"]
-        DWC["Vercel web-app copy"]
+    subgraph DEM["Demo, live today"]
+        DIO["iPhone preview build<br>planned, needs a Mac"]
+        DVC["Vercel web preview<br>the live web demo"]
         DAP["Render free API"]
-        DDB[("Own Neon project<br>and R2 bucket")]
+        DDB[("Original website's Neon<br>database, shared")]
     end
     subgraph PRD["Production, to be decided"]
         PIO["App Store build<br>needs Apple account"]
@@ -454,25 +453,24 @@ flowchart TB
     end
     LDV --> LAP
     LAP --> LDB
-    DIO --> DAP
+    DIO -.-> DAP
     DVC --> DAP
-    DWC --> DAP
     DAP --> DDB
     PIO --> PAP
     PWB --> PAP
     PAP --> PDB
 ```
 
-*Figure 3.14: Environments. Where this project's production runs is an open owner decision (D15); the original MarketPlace-C2C production is a separate system and is never used. A staging environment (a Neon branch of production on a paid Render instance) is planned for when production has real users.*
+*Figure 3.14: Environments. The demo is live, except the iPhone build (dashed), which needs a Mac and an Apple account. The demo API already uses the original website's database. Where this project's production runs is an open owner decision (D15). A staging environment (a Neon branch of production on a paid Render instance) is planned for when production has real users.*
 
 | | Local | Demo | Staging (future) | Production |
 |---|---|---|---|---|
-| Purpose | Development | Public demo and App Review account | Pre-release checks | This project's future live marketplace (hosting to be decided) |
-| iPhone build profile | `development`, `development-simulator` | `preview`, `preview-simulator` | — | `production` |
+| Purpose | Development | Public web demo, later the App Review account | Pre-release checks | This project's future live marketplace (hosting to be decided) |
+| iPhone build profile (defined, never built) | `development`, `development-simulator` | `preview`, `preview-simulator` | — | `production` |
 | Bundle ID | `com.marketplacec2c.app.dev` | `com.marketplacec2c.app.preview` | — | `com.marketplacec2c.app` |
 | Update channel | `development` | `preview` | — | `production` |
 | Turnstile | Test keys | Test keys (always pass) | Real keys | Real keys |
-| Data | Seeded locally | Seeded, resettable (guarded by `DEMO_MODE` and a host allowlist) | Copy of production | Real users, once production exists |
+| Data | Seeded locally | The original website's real data (shared database). The demo seed and reset scripts must never run against it. | Copy of production | Real users, once production exists |
 
 ### Environment variables (names only)
 
@@ -490,21 +488,21 @@ Values are never written in documents. Variables starting with `EXPO_PUBLIC_` ar
 | Web app (unchanged) | `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`, `VITE_TURNSTILE_SITE_KEY` |
 | Mobile, public | `EXPO_PUBLIC_APP_ENV`, `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_WS_URL`, `EXPO_PUBLIC_WEB_URL`, `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_TURNSTILE_SITE_KEY`, `EXPO_PUBLIC_TURNSTILE_PAGE_URL`, `EXPO_PUBLIC_APPLE_SIGN_IN`, `EXPO_PUBLIC_ANALYTICS` |
 | Mobile, build time (not public) | `APP_VARIANT`, `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `EAS_PROJECT_ID` |
-| CI only | `VERCEL_AUTOMATION_BYPASS_SECRET`, `EXPO_TOKEN`, `SENTRY_AUTH_TOKEN` |
+| CI only (planned, no deploy jobs yet) | `VERCEL_AUTOMATION_BYPASS_SECRET`, `EXPO_TOKEN`, `SENTRY_AUTH_TOKEN` |
 
 | Key variable | Local | Demo | Production | Secret? |
 |---|---|---|---|---|
-| `DATABASE_URL` | Local or dev branch | Demo Neon project | This project's production database (to be decided) | Yes |
+| `DATABASE_URL` | Local or dev branch | The original website's Neon database | This project's production database (to be decided) | Yes |
 | `JWT_SECRET` | Local only | Demo only | Production only | Yes |
 | `TURNSTILE_SECRET_KEY` | Test key | Test key | Real key | Yes |
-| `CORS_ORIGINS` | Local web and preview origins | Vercel alias and previews, the web-app copy | This project's production web origin (to be decided) | No |
+| `CORS_ORIGINS` | Local web and preview origins | The Vercel web demo origin | This project's production web origin (to be decided) | No |
 | `MIN_SUPPORTED_APP_VERSION` | Unset | Set per release | Set per release | No |
-| `APPLE_SIGN_IN_ENABLED` | Off | On for review builds | On at store launch | No |
+| `APPLE_SIGN_IN_ENABLED` | Off | Off until there is an Apple account; on for review builds | On at store launch | No |
 | `EXPO_PUBLIC_API_URL` | Localhost | Demo API | Production API | No |
 
 ## 3.11 Security: OWASP MASVS summary
 
-The **OWASP MASVS** (Mobile Application Security Verification Standard, v2.1.0) is the industry checklist for mobile app security [S151](99-sources.md#s151). Each control below is **planned**; the column "How we check" says how it will be verified.
+The **OWASP MASVS** (Mobile Application Security Verification Standard, v2.1.0) is the industry checklist for mobile app security [S151](99-sources.md#s151). The controls below are built into the code. The column "How we check" says how each is verified; checks that need a real iPhone (Keychain, App Transport Security) have not been run yet.
 
 | Group | Controls | Our approach | How we check |
 |---|---|---|---|
@@ -567,7 +565,7 @@ An **ADR** is a short document that records one decision, the options considered
 | 0010 | Biome replaces ESLint | One config, one formatting commit, ESLint removed [S154](99-sources.md#s154) (D8) |
 | 0011 | Testing stack | Vitest for packages and API; jest-expo and RNTL for the app; Playwright for the web preview; Maestro later (D9) |
 | 0012 | Monitoring and analytics | Sentry only with a DSN and outside development, no personal data; analytics behind an interface, no vendor yet |
-| 0013 | Demo hosting | Render free in its own workspace, own Neon and R2; web preview and web-app copy on two Vercel projects (D2) |
+| 0013 | Demo hosting | Render free in its own workspace, own Neon and R2; web preview and web-app copy on two Vercel projects (D2). **Changed in practice:** one Vercel project (the web preview) and the original website's Neon database |
 | 0014 | Realtime on mobile | Foreground-only WebSocket for signed-in users; back-off 1–30 s; events update the cache |
 | 0015 | Turnstile on native | A hosted page in a WebView; exact hostnames; test keys outside production |
 | 0016 | Update runtime policy | `fingerprint` runtime versions; over-the-air updates for fixes only (chapter 8) |

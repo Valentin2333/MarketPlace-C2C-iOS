@@ -1,12 +1,12 @@
 ---
 title: "Design system"
 chapter: 4
-summary: "The app keeps the web brand (sky blue on deep navy) but follows Apple's current design language: system tab bar and headers in Liquid Glass, large titles, sheets, SF Symbols and haptics. All colours, sizes and timings come from one token file that produces both light and dark themes, and CI checks every text colour for contrast. Visuals in this chapter will be updated with final screenshots."
+summary: "The app keeps the web brand (sky blue on deep navy) but follows Apple's current design language: system tab bar and headers in Liquid Glass, large titles, sheets, SF Symbols and haptics. All colours, sizes and timings come from one token file that produces both light and dark themes, and CI checks every text colour for contrast. The screenshots in this chapter are real captures of the web demo in light and dark."
 ---
 
 # 4 Design system
 
-A **design system** is the shared set of rules and building blocks (colours, type, spacing, components) that makes every screen look and behave consistently. This chapter summarises ADR 0005 (design tokens), ADR 0004 (styling library), `accessibility-i18n.md` and the wireframes. Everything here is **planned**; visuals are placeholders to be updated with final screenshots.
+A **design system** is the shared set of rules and building blocks (colours, type, spacing, components) that makes every screen look and behave consistently. This chapter summarises ADR 0005 (design tokens), ADR 0004 (styling library), `accessibility-i18n.md` and the wireframes. Everything here is built. The screenshots are captures of the web demo; the native iPhone look (Liquid Glass, haptics, SF Symbols) has not been seen on a device yet, because there is no Mac.
 
 ## 4.1 Principles
 
@@ -93,7 +93,7 @@ The app uses Apple's system font (**SF Pro**) and Apple's built-in text styles, 
 
 | Style | Default size (pt) | Used for |
 |---|---|---|
-| Large title | 34 | Tab root titles (collapses on scroll) |
+| Large title | 34 | Titles of screens opened inside a tab, on iPhone (collapses on scroll). Tab roots use the brand header instead (§4.6). |
 | Title 1 | 28 | Screen titles, price on listing detail (bold) |
 | Title 2 | 22 | Section titles |
 | Title 3 | 20 | Price on cards (bold) |
@@ -129,9 +129,10 @@ Apple's minimum readable size is 11 pt, which is the smallest style used [S40](9
 | `PhotoPicker` | Pick, take, reorder and remove photos | Library without a prompt; camera just in time |
 | `FormField`, `PrimaryButton`, `SocialAuthButton` | Forms and buttons | Apple and Google buttons the same size [S47](99-sources.md#s47) |
 | `TurnstileWidget` | The bot-check WebView | Login and sign-up only |
-| `ChatBubble`, `Composer` | Chat | Bubbles are content (no glass); the composer is a control (glass) |
+| `ChatBubble`, `Composer` | Chat | Bubbles are content (no glass); the composer is a control (glass). The composer starts as one line and grows up to five lines. With a keyboard on the web, Enter sends and Shift+Enter starts a new line. |
 | `ListRow`, `SegmentedControl`, `ReasonList` | Settings, moderation and report lists | — |
-| `EmptyState`, `ErrorState`, `OfflineBanner`, `Skeleton`, `Toast` | The five screen states | Never a blank screen or an endless spinner |
+| `EmptyState`, `ErrorState`, `OfflineBanner`, `Skeleton`, `Toast` | The five screen states | Never a blank screen or an endless spinner. Toasts have no close button: they hide after 5 s or when swiped away. Only a toast with an action stays until dismissed, with a close button, while a screen reader is on. |
+| `BrandMark`, `BrandTitle` | The cart logo and the "MarketPlace" name | Every tab root header shows the logo and "MarketPlace" centred, with the page name in small text underneath. The app icon, splash screen and web favicon use the same cart logo as the original website. |
 | `ProgressStatusRow` | Upload progress per photo | — |
 
 ```mermaid
@@ -153,9 +154,11 @@ flowchart TB
 
 *Figure 4.2: Apple's rule applied: Liquid Glass only on the navigation and controls layer, never on content [S36](99-sources.md#s36).*
 
+Form fields keep the theme's colours when the browser autofills them, so a saved email does not turn a dark field yellow. The web tab title is "MarketPlace"; native development builds are named "MarketPlace (Dev)" so they can sit next to a store build.
+
 ## 4.7 Light and dark
 
-Visuals to be updated with final screenshots after the design review (milestone M4).
+Captured from the web demo build on 2026-12-10, iPhone 15 size, with the system set to light or dark. The app follows the system setting unless the user picks Light or Dark in Settings.
 
 ![Browse — light](../../assets/screens/browse-light.png)
 
@@ -210,7 +213,7 @@ The **Human Interface Guidelines (HIG)** are Apple's design rules. Their current
 |---|---|---|
 | Liquid Glass is for navigation and controls only, "Don't use Liquid Glass in the content layer" | Glass on the tab bar, navigation bar, composer and floating controls; cards, photos and bubbles stay solid | [S36](99-sources.md#s36) |
 | Tab bars are for navigation, not actions; they float and can minimize on scroll | Five NativeTabs that minimize on scroll; Sell is a section, not an action tab | [S37](99-sources.md#s37) [S69](99-sources.md#s69) |
-| Large titles help people stay oriented and collapse on scroll | Large titles on tab roots | [S38](99-sources.md#s38) |
+| Large titles help people stay oriented and collapse on scroll | Large titles on screens opened inside a tab; tab roots show the centred brand header with the page name, so the brand stays visible | [S38](99-sources.md#s38) |
 | Sheets with detents and a grabber; Cancel leading, Done trailing; confirm before discarding changes | Filters, report and explainers as medium sheets; New listing as a full-height sheet that asks before discarding | [S39](99-sources.md#s39) |
 | Context menu items must also exist in the main interface | Every long-press action is also in a visible ⋯ menu | [S49](99-sources.md#s49) |
 | SF Symbols for icons; custom symbols need labels | All icons are SF Symbols (web fallbacks on the preview) | [S46](99-sources.md#s46) |

@@ -87,7 +87,7 @@ Some tables are wide, for example the screen inventory in chapter 2, the risk re
 
 ## 3. Screenshots
 
-Screenshots are **placeholders**: the app screens are not built yet. Each one is a Markdown image with a caption under it:
+Screenshots are real captures of the web demo build. Each one is a Markdown image with a caption under it:
 
 ```markdown
 ![Browse — light](../../assets/screens/browse-light.png)
@@ -95,9 +95,15 @@ Screenshots are **placeholders**: the app screens are not built yet. Each one is
 *Figure 2.16: Browse (BRW-01). Two-column grid, search at the top, the floating tab bar at the bottom.*
 ```
 
-The paths are relative to `docs/pdf/src/`, so the files belong in `docs/assets/screens/`. That folder does not exist yet. Capture iPhone screenshots in portrait, with the status bar shown, using demo data only (no real users).
+The paths are relative to `docs/pdf/src/`, so the files are in `docs/assets/screens/`. They come from the Playwright spec `e2e/tests/docs/screens.spec.ts`, which runs against the local end-to-end stack (embedded Postgres and the seeded test data, so no real users appear). It is skipped unless `DOCS_SCREENS` names the output folder. Light shots come from the `mobile-web-light` project and dark ones from `mobile-web-dark` (iPhone 15 viewport, 2× pixels). To refresh them, from `e2e/`:
 
-There are 21 files.
+```sh
+DOCS_SCREENS="<absolute path to docs/assets/screens>" npx playwright test tests/docs/screens.spec.ts --project=mobile-web-light --project=mobile-web-dark
+```
+
+Two screens need a special state: **suspended** bans a throwaway user through the admin API first, and **update required** answers the app's `/config` request with a minimum supported version above the app's, which is what the API sends when `MIN_SUPPORTED_APP_VERSION` is set. The camera explainer (PRM-01) exists only on an iPhone, so it has no screenshot until the app runs on one; its figure was removed from chapter 2.
+
+There are 20 files.
 
 | File | Screen ID | Used in |
 |---|---|---|
@@ -118,12 +124,11 @@ There are 21 files.
 | `login-light.png` | AUT-01 | Figure 2.27, Figure 4.9 |
 | `login-dark.png` | AUT-01 | Figure 4.10 |
 | `report-light.png` | RPT-01 | Figure 2.28 |
-| `camera-explainer-light.png` | PRM-01 | Figure 2.29 |
-| `moderation-light.png` | ADM-01 | Figure 2.30 |
-| `suspended-light.png` | SYS-02 | Figure 2.31 |
-| `update-required-light.png` | SYS-05 | Figure 2.32 |
+| `moderation-light.png` | ADM-01 | Figure 2.29 |
+| `suspended-light.png` | SYS-02 | Figure 2.30 |
+| `update-required-light.png` | SYS-05 | Figure 2.31 |
 
-Until the screenshots exist, the build should show a grey box with the caption instead of failing.
+If a screenshot file is missing, the build shows a grey box with the caption instead of failing.
 
 ## 4. Open "unconfirmed" items
 
