@@ -16,7 +16,7 @@ import { Button, KeyboardScreen, Text, TextField } from "@/ui";
 import { AuthHeader } from "../components/AuthHeader";
 import { FormBanner, type FormNotice } from "../components/FormBanner";
 import { InlineLink } from "../components/InlineLink";
-import { SocialSignIn } from "../components/SocialSignIn";
+import { SocialSignIn, useSocialButtons } from "../components/SocialSignIn";
 import { PROFILE_PATH, useCompleteSignIn } from "../hooks/useCompleteSignIn";
 import { useCountdown } from "../hooks/useCountdown";
 import { useTurnstileGate } from "../hooks/useTurnstileGate";
@@ -42,6 +42,7 @@ export function RegisterScreen({ returnTo }: RegisterScreenProps) {
   const online = useIsOnline();
   const register = useRegister();
   const turnstile = useTurnstileGate();
+  const social = useSocialButtons();
   const countdown = useCountdown();
   const { complete, completing } = useCompleteSignIn(returnTo);
   const [notice, setNotice] = useState<FormNotice | null>(null);
@@ -172,6 +173,7 @@ export function RegisterScreen({ returnTo }: RegisterScreenProps) {
         subtitle={authCopy.registerSubtitle}
       />
       <SocialSignIn
+        buttons={social}
         disabled={!online || busy}
         complete={complete}
         onNotice={setNotice}

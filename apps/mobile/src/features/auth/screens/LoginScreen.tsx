@@ -15,7 +15,7 @@ import { AuthHeader } from "../components/AuthHeader";
 import { FormBanner, type FormNotice } from "../components/FormBanner";
 import { InlineLink } from "../components/InlineLink";
 import { LegalLinks } from "../components/LegalLinks";
-import { SocialSignIn, useGoogleAvailable } from "../components/SocialSignIn";
+import { SocialSignIn, useSocialButtons } from "../components/SocialSignIn";
 import { PROFILE_PATH, useCompleteSignIn } from "../hooks/useCompleteSignIn";
 import { useCountdown } from "../hooks/useCountdown";
 import { useTurnstileGate } from "../hooks/useTurnstileGate";
@@ -42,7 +42,8 @@ export function LoginScreen({ returnTo, email }: LoginScreenProps) {
   const resend = useResendVerification();
   const turnstile = useTurnstileGate();
   const countdown = useCountdown();
-  const googleAvailable = useGoogleAvailable();
+  const social = useSocialButtons();
+  const googleAvailable = social.google;
   const { complete, completing } = useCompleteSignIn(returnTo);
   const [notice, setNotice] = useState<FormNotice | null>(null);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -146,6 +147,7 @@ export function LoginScreen({ returnTo, email }: LoginScreenProps) {
         subtitle={authCopy.loginSubtitle}
       />
       <SocialSignIn
+        buttons={social}
         disabled={!online || busy}
         complete={complete}
         onNotice={setNotice}

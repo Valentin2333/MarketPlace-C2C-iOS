@@ -1,7 +1,7 @@
 import { useGoogleLogin } from "@marketplace/api-client/query";
 import type { AuthUser, TokenPair } from "@marketplace/shared";
 import { useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { env } from "@/config/env";
 import { useFeatureFlags } from "@/data";
 import { appleAuth } from "@/platform/apple-auth";
@@ -16,6 +16,7 @@ import {
 } from "../model/appleSignIn";
 import { authCopy } from "../model/copy";
 import { authErrorView, formatClock } from "../model/errors";
+import { resolveSocialButtons, type SocialButtons } from "../model/social";
 import type { FormNotice } from "./FormBanner";
 
 const SOCIAL_BUTTON_HEIGHT = 50;
@@ -33,9 +34,12 @@ const googleIds = {
   webClientId: env.googleWebClientId,
 };
 
-export function useGoogleAvailable(): boolean {
+export function useSocialButtons(): SocialButtons {
+  const apple = useAppleAvailable();
   const { googleSignIn } = useFeatureFlags();
-  return googleSignIn && googleClientIdFor(googleIds) !== undefined;
+  const googleConfigured =
+    googleSignIn && googleClientIdFor(googleIds) !== undefined;
+  return resolveSocialButtons(Platform.OS, apple, googleConfigured);
 }
 
 function rateLimitNotice(error: unknown): FormNotice {
@@ -169,10 +173,12 @@ function AppleButton({ disabled, complete, onNotice }: SocialSignInProps) {
   );
 }
 
-export function SocialSignIn(props: SocialSignInProps) {
-  const apple = useAppleAvailable();
-  const google = useGoogleAvailable();
-  if (!apple && !google) return null;
+export function SocialSignIn({
+  buttons,
+  ...props
+}: SocialSignInProps & { buttons: SocialButtons }) {
+  const { ready, apple, google } = buttons;
+  if (!ready || (!apple && !google)) return null;
   return (
     <View className="gap-3">
       {apple ? <AppleButton {...props} /> : null}
