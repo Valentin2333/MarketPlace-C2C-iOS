@@ -361,10 +361,11 @@ figcaption em {
   max-height: 230mm;
 }
 
-/* Screenshots: phone-shaped frames, five to a row. */
+/* Screenshots: phone-shaped frames, four to a row. */
 figure.shot {
-  float: left;
-  width: 18.2%;
+  display: inline-block;
+  vertical-align: top;
+  width: 22.6%;
   margin: 0 0.9% 4mm;
 }
 
