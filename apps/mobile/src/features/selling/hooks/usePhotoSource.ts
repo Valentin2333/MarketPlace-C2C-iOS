@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { subscribeToAppState } from "@/platform/app-state";
 import { haptics } from "@/platform/haptics";
-import { showActionMenu, showToast } from "@/ui";
+import {
+  CameraUnavailableError,
+  isCameraAvailable,
+  pickFromLibrary,
+  takePhoto,
+} from "@/platform/images";
 import {
   cameraAccess,
-  cameraSupported,
   openAppSettings,
-  pickFromLibrary,
   requestCameraAccess,
-  takePhoto,
-} from "../media/picker";
+} from "@/platform/permissions";
+import { showActionMenu, showToast } from "@/ui";
 import { sellCopy } from "../model/copy";
 import { MAX_PHOTOS, remainingSlots } from "../model/photos";
 import { cameraPrimerShown, markCameraPrimerShown } from "./stores";
@@ -26,6 +29,7 @@ export interface PhotoSource {
 export function usePhotoSource(list: PhotoList): PhotoSource {
   const [primerOpen, setPrimerOpen] = useState(false);
   const awaitingSettings = useRef(false);
+  const showSourceSheet = useRef<() => void>(() => undefined);
 
   const hasRoom = useCallback(() => {
     if (remainingSlots(list.read()) > 0) return true;
@@ -44,15 +48,35 @@ export function usePhotoSource(list: PhotoList): PhotoSource {
     }
   }, [hasRoom, list]);
 
+  const showRestricted = useCallback(() => {
+    haptics.notify("warning");
+    showActionMenu({
+      title: sellCopy.cameraPrimerTitle,
+      message: sellCopy.cameraRestricted,
+      cancelLabel: sellCopy.ok,
+      actions: [
+        {
+          key: "library",
+          label: sellCopy.chooseFromLibrary,
+          onPress: () => {
+            chooseFromLibrary();
+          },
+        },
+      ],
+    });
+  }, [chooseFromLibrary]);
+
   const openCamera = useCallback(async () => {
     if (!hasRoom()) return;
     try {
       const asset = await takePhoto();
       if (asset) list.addAssets([asset]);
-    } catch {
-      showToast({ message: sellCopy.cameraUnavailable, tone: "danger" });
+      else showSourceSheet.current();
+    } catch (error) {
+      if (error instanceof CameraUnavailableError) showRestricted();
+      else showToast({ message: sellCopy.cameraRestricted, tone: "danger" });
     }
-  }, [hasRoom, list]);
+  }, [hasRoom, list, showRestricted]);
 
   const showDenied = useCallback(() => {
     haptics.notify("warning");
@@ -91,6 +115,15 @@ export function usePhotoSource(list: PhotoList): PhotoSource {
     [openCamera],
   );
 
+  const afterRequest = useCallback(
+    async (access: Awaited<ReturnType<typeof cameraAccess>>) => {
+      if (access === "granted") await openCamera();
+      else if (access === "restricted") showRestricted();
+      else showDenied();
+    },
+    [openCamera, showDenied, showRestricted],
+  );
+
   const startCamera = useCallback(async () => {
     let access = await cameraAccess();
     if (access === "undetermined") {
@@ -102,16 +135,15 @@ export function usePhotoSource(list: PhotoList): PhotoSource {
     } else if (access === "denied") {
       access = await requestCameraAccess();
     }
-    if (access === "granted") await openCamera();
-    else showDenied();
-  }, [openCamera, showDenied]);
+    await afterRequest(access);
+  }, [afterRequest]);
 
   const addPhotos = useCallback(() => {
-    if (!cameraSupported) {
+    if (!hasRoom()) return;
+    if (!isCameraAvailable()) {
       chooseFromLibrary();
       return;
     }
-    if (!hasRoom()) return;
     showActionMenu({
       title: sellCopy.photoSourceTitle,
       actions: [
@@ -135,17 +167,18 @@ export function usePhotoSource(list: PhotoList): PhotoSource {
     });
   }, [chooseFromLibrary, hasRoom, showDenied, startCamera]);
 
+  showSourceSheet.current = addPhotos;
+
   const continuePrimer = useCallback(async () => {
     setPrimerOpen(false);
     await markCameraPrimerShown();
-    const access = await requestCameraAccess();
-    if (access === "granted") await openCamera();
-    else showDenied();
-  }, [openCamera, showDenied]);
+    await afterRequest(await requestCameraAccess());
+  }, [afterRequest]);
 
   const dismissPrimer = useCallback(() => {
     setPrimerOpen(false);
     markCameraPrimerShown();
+    showSourceSheet.current();
   }, []);
 
   return {
