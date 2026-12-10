@@ -80,13 +80,15 @@ Sources: the npm registry (`npm view <pkg> dist-tags/version/time`) and Expo SDK
 | expo-updates / expo-dev-client | ~58.0.23 / ~58.0.22 | Both installed in `apps/mobile`; `npx expo install` confirmed the `expo-updates` pin on 2026-12-09. |
 | expo-localization / expo-linking / expo-constants / expo-web-browser | ~58.0.5 / ~58.0.17 / ~58.0.16 / ~58.1.0 | |
 | expo-font / expo-splash-screen / expo-status-bar / expo-system-ui | ~58.0.12 / ~58.0.15 / ~58.0.6 / ~58.0.7 (SDK pins) | Kept from the SDK 58 template. `expo-font` keeps the splash up until fonts load; `expo-system-ui` sets the root background for dark mode. Checked 2026-12-09. |
-| @react-native-community/netinfo | **12.0.1** | |
+| @react-native-community/netinfo | **12.0.1** (SDK pin) | Installed in `apps/mobile` with `npx expo install` on 2026-12-10 (app wiring, T4-0). Native only: the web build listens to `online`/`offline` events instead. |
+| @react-native-async-storage/async-storage | **2.2.0** (SDK pin) | Installed with `npx expo install` on 2026-12-10 (T4-0). Query-cache persister storage on iOS; the web uses `localStorage`. npm has a newer release that SDK 58 does not pin. |
 | react-native-keyboard-controller | **1.22.7** (SDK pin) | |
 | @react-native-google-signin/google-signin | **17.0.0** | Not listed by the SDK. `expo-auth-session`'s Google provider is deprecated. |
 | expo-apple-authentication | ~58.0.3 | Behind a flag (D3). |
 | @sentry/react-native | **~8.28.1** (SDK pin) | npm latest is 8.38.0. |
-| @tanstack/react-query | **5.108.7** | |
-| zustand | **5.1.0** | Only if real client state appears. |
+| @tanstack/react-query | **5.108.7** | Catalog. Added to `apps/mobile` on 2026-12-10 (T4-0). |
+| @tanstack/react-query-persist-client / @tanstack/query-async-storage-persister | **5.108.7 / 5.108.7** | Catalog, same line as react-query. Added to `apps/mobile` on 2026-12-10 (T4-0) for the persisted cache (data-flow-and-caching.md §11). |
+| zustand | **5.1.0** | Added to `apps/mobile` on 2026-12-10 (T4-0) for the session store only. |
 | react-hook-form / @hookform/resolvers / zod | **7.93.0 / 7.0.12 / 4.6.7** | react-hook-form and @hookform/resolvers installed in `apps/mobile` on 2026-12-10 (design system, T3: `TextField` + Controller test). |
 | uniwind + tailwindcss | **1.14.1 + 4.3.5** | Pending D1. The fallback is nativewind 4.2.7 + tailwindcss 3.4.19. |
 | i18next / react-i18next | 27.2.11 / 18.0.3 | |
