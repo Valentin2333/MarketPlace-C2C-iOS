@@ -74,6 +74,14 @@ function RootLayout() {
                     options={{ presentation: "modal" }}
                   />
                   <Stack.Screen
+                    name="(modals)/sell/new"
+                    options={{ presentation: "modal", headerShown: true }}
+                  />
+                  <Stack.Screen
+                    name="(modals)/listings/[id]/edit"
+                    options={{ presentation: "modal", headerShown: true }}
+                  />
+                  <Stack.Screen
                     name="+not-found"
                     options={{ headerShown: true, title: "Not found" }}
                   />
