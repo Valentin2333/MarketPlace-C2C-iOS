@@ -138,6 +138,7 @@ export function ZoomableImage({
           accessible={false}
           accessibilityIgnoresInvertColors
           alt=""
+          accessibilityLabel=""
         />
       </Animated.View>
     </GestureDetector>

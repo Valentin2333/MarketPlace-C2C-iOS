@@ -40,6 +40,7 @@ export function ZoomableImage({
           accessible={false}
           accessibilityIgnoresInvertColors
           alt=""
+          accessibilityLabel=""
         />
       </View>
     </Pressable>

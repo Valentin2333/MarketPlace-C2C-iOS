@@ -125,6 +125,7 @@ export function PhotoCarousel({
                   accessible={false}
                   accessibilityIgnoresInvertColors
                   alt=""
+                  accessibilityLabel=""
                 />
               </Pressable>
             ))}
