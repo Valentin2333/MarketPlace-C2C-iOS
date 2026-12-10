@@ -10,7 +10,7 @@ export default function NotFoundRoute() {
         <Link
           href="/listings"
           replace
-          className="mt-2 font-semibold text-base text-primary-text"
+          className="mt-2 font-semibold text-body text-tint"
         >
           Browse listings
         </Link>

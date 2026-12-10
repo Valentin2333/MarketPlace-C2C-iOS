@@ -72,8 +72,8 @@ Sources: the npm registry (`npm view <pkg> dist-tags/version/time`) and Expo SDK
 | react-native-reanimated / react-native-worklets | **4.7.1 / 0.13.0** (SDK pins) | npm latest is 4.8.1 / 0.14.1, not SDK-validated yet. |
 | react-native-gesture-handler | **~3.3.0** | |
 | react-native-screens / safe-area-context | **~4.31.0 / ~5.11.1** | |
-| @shopify/flash-list | **~2.3.2** | |
-| expo-image / expo-symbols / expo-haptics / expo-blur / expo-glass-effect | ~58.0.19 / ~58.0.5 / ~58.0.8 / ~58.0.6 / ~58.0.6 | `expo-glass-effect` needs iOS 26+ and falls back to a plain `View`. |
+| @shopify/flash-list | **~2.3.3** | Installed in `apps/mobile` with `npx expo install` on 2026-12-10 for `ListingGrid` (design system, T3). |
+| expo-image / expo-symbols / expo-haptics / expo-blur / expo-glass-effect | ~58.0.19 / ~58.0.5 / ~58.0.8 / ~58.0.6 / ~58.0.6 | `expo-glass-effect` needs iOS 26+ and falls back to a plain `View`. `expo-haptics` and `expo-blur` installed in `apps/mobile` with `npx expo install` on 2026-12-10 (design system, T3). |
 | expo-secure-store | **~58.0.4** | |
 | expo-image-picker / expo-image-manipulator | ~58.0.10 / ~58.0.16 | |
 | react-native-webview | **14.0.1** | Used for Turnstile on native. |
@@ -87,7 +87,7 @@ Sources: the npm registry (`npm view <pkg> dist-tags/version/time`) and Expo SDK
 | @sentry/react-native | **~8.28.1** (SDK pin) | npm latest is 8.38.0. |
 | @tanstack/react-query | **5.108.7** | |
 | zustand | **5.1.0** | Only if real client state appears. |
-| react-hook-form / @hookform/resolvers / zod | **7.93.0 / 7.0.12 / 4.6.7** | |
+| react-hook-form / @hookform/resolvers / zod | **7.93.0 / 7.0.12 / 4.6.7** | react-hook-form and @hookform/resolvers installed in `apps/mobile` on 2026-12-10 (design system, T3: `TextField` + Controller test). |
 | uniwind + tailwindcss | **1.14.1 + 4.3.5** | Pending D1. The fallback is nativewind 4.2.7 + tailwindcss 3.4.19. |
 | i18next / react-i18next | 27.2.11 / 18.0.3 | |
 

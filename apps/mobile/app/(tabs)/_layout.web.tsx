@@ -2,13 +2,14 @@ import type { Href } from "expo-router";
 import { TabList, TabSlot, Tabs, TabTrigger } from "expo-router/ui";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { TabBarButton, type TabBarButtonProps } from "@/ui";
+import { GlassSurface, type IconName, TabBarButton } from "@/ui";
 
 type WebTab = {
   name: string;
   href: Href;
   label: string;
-  icon: TabBarButtonProps["icon"];
+  icon: IconName;
+  selectedIcon: IconName;
 };
 
 const tabs: readonly WebTab[] = [
@@ -16,31 +17,50 @@ const tabs: readonly WebTab[] = [
     name: "browse",
     href: "/listings",
     label: "Browse",
-    icon: { web: "grid_view" },
+    icon: "browse",
+    selectedIcon: "browse.fill",
   },
   {
     name: "favorites",
     href: "/favorites",
     label: "Favorites",
-    icon: { web: "favorite" },
+    icon: "heart",
+    selectedIcon: "heart.fill",
   },
-  { name: "sell", href: "/sell", label: "Sell", icon: { web: "sell" } },
-  { name: "inbox", href: "/messages", label: "Inbox", icon: { web: "forum" } },
+  {
+    name: "sell",
+    href: "/sell",
+    label: "Sell",
+    icon: "tag",
+    selectedIcon: "tag.fill",
+  },
+  {
+    name: "inbox",
+    href: "/messages",
+    label: "Inbox",
+    icon: "chat",
+    selectedIcon: "chat.fill",
+  },
   {
     name: "profile",
     href: "/profile",
     label: "Profile",
-    icon: { web: "account_circle" },
+    icon: "person",
+    selectedIcon: "person.fill",
   },
 ];
 
 function TabBar({ children }: { children?: ReactNode }) {
   return (
     <View
-      role="tablist"
-      className="absolute inset-x-0 bottom-0 flex-row border-border border-t bg-surface-solid pb-[env(safe-area-inset-bottom)] supports-[backdrop-filter]:bg-surface-solid/75 supports-[backdrop-filter]:backdrop-blur-xl"
+      pointerEvents="box-none"
+      className="absolute inset-x-0 bottom-0 px-3 pb-[max(12px,env(safe-area-inset-bottom))]"
     >
-      {children}
+      <GlassSurface shape="capsule" className="shadow-lg">
+        <View role="tablist" className="flex-row gap-1 p-1.5">
+          {children}
+        </View>
+      </GlassSurface>
     </View>
   );
 }
@@ -53,7 +73,11 @@ export default function TabsWebLayout() {
         <TabBar>
           {tabs.map((tab) => (
             <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
-              <TabBarButton label={tab.label} icon={tab.icon} />
+              <TabBarButton
+                label={tab.label}
+                icon={tab.icon}
+                selectedIcon={tab.selectedIcon}
+              />
             </TabTrigger>
           ))}
         </TabBar>
