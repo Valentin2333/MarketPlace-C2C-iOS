@@ -306,7 +306,7 @@ export function sendMessageMutationOptions(api: ApiClient) {
         variables.otherId,
       );
       const clientId = variables.clientId ?? createClientMessageId();
-      await client.cancelQueries({ queryKey: key });
+      await client.cancelQueries({ queryKey: key, exact: true });
       const meId = getMeId(client);
       const current = client.getQueryData<ThreadMessage[]>(key);
       if (!current || meId === null) return { clientId };
