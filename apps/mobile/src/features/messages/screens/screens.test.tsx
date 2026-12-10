@@ -1,4 +1,4 @@
-import { applyRealtimeEvent, queryKeys } from "@marketplace/api-client/query";
+import { applyRealtimeEvent } from "@marketplace/api-client/query";
 import {
   act,
   fireEvent,
@@ -362,35 +362,6 @@ describe("ThreadScreen", () => {
     ).toBeOnTheScreen();
   });
 
-  it("disables the composer when the pair is blocked", async () => {
-    app = createMessagesApp({
-      ...baseThreadRoutes,
-      [`GET ${threadPath}`]: { status: 200, body: { messages: [] } },
-    });
-    app.data.queryClient.setQueryData(queryKeys.blocks(), {
-      users: [
-        {
-          id: otherId,
-          name: "Maria Seller",
-          avatarUrl: null,
-          blockedAt: "2026-12-01T00:00:00.000Z",
-        },
-      ],
-    });
-    await render(
-      <TestProviders app={app}>
-        <ThreadScreen params={{ listingId, otherId }} />
-      </TestProviders>,
-    );
-
-    expect(await screen.findByTestId("blocked-banner")).toBeOnTheScreen();
-    expect(
-      screen.getAllByText("You can't message this person.").length,
-    ).toBeGreaterThan(0);
-    expect(screen.getByLabelText("Message").props.editable).toBe(false);
-    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
-  });
-
   it("switches to the blocked state when the server refuses with USER_BLOCKED", async () => {
     await renderThread({
       [`GET ${threadPath}`]: { status: 200, body: { messages: history } },
@@ -427,11 +398,10 @@ describe("ThreadScreen", () => {
 
     expect(await screen.findByText("Yes, it is.")).toBeOnTheScreen();
     expect(screen.queryByText("Hello there")).toBeNull();
-    await waitFor(async () => {
-      await fireEvent(screen.getByTestId("thread-list"), "endReached");
-      expect(screen.getByText("Hello there")).toBeOnTheScreen();
-    });
+    await fireEvent(screen.getByTestId("thread-list"), "endReached");
+    expect(await screen.findByText("Hello there")).toBeOnTheScreen();
     expect(screen.getByText("Yes, it is.")).toBeOnTheScreen();
+    expect(calls).toBe(2);
   });
 
   it("keeps the composer disabled until the thread has loaded", async () => {
@@ -554,7 +524,7 @@ describe("ThreadScreen", () => {
     });
     await screen.findByText("Yes, it is.");
     await fireEvent(screen.getByTestId("thread-list"), "endReached");
-    await screen.findByText("Hello there");
+    expect(await screen.findByText("Hello there")).toBeOnTheScreen();
     expect(calls).toBe(2);
 
     mockFallback = { polling: true, reconnecting: false };

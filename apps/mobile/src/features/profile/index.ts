@@ -5,7 +5,6 @@ export { DeleteAccountScreen } from "./screens/DeleteAccountScreen";
 export { EditProfileScreen } from "./screens/EditProfileScreen";
 export {
   EDIT_PROFILE_PATH,
-  MODERATION_PATH,
   ProfileScreen,
   SETTINGS_PATH,
 } from "./screens/ProfileScreen";

@@ -11,7 +11,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
   combineThread,
   mergeLiveThread,
@@ -124,10 +124,22 @@ export function useThreadMessages(
   );
 
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = older;
+  const olderReady = older.data !== undefined;
+  const pendingOlder = useRef(false);
   const loadOlder = useCallback(() => {
+    if (!olderReady) {
+      pendingOlder.current = true;
+      return;
+    }
     if (!hasNextPage || isFetchingNextPage) return;
     void fetchNextPage();
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+  }, [olderReady, fetchNextPage, hasNextPage, isFetchingNextPage]);
+
+  useEffect(() => {
+    if (!olderReady || !pendingOlder.current) return;
+    pendingOlder.current = false;
+    if (hasNextPage) void fetchNextPage();
+  }, [olderReady, hasNextPage, fetchNextPage]);
 
   return {
     status: head.status,

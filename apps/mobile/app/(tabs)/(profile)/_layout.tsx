@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { brandedHeaderOptions } from "@/ui";
 
 export const unstable_settings = {
   initialRouteName: "profile/index",
@@ -12,7 +13,10 @@ export default function ProfileLayout() {
         headerShadowVisible: false,
       }}
     >
-      <Stack.Screen name="profile/index" options={{ title: "Profile" }} />
+      <Stack.Screen
+        name="profile/index"
+        options={{ title: "Profile", ...brandedHeaderOptions }}
+      />
       <Stack.Screen
         name="profile/edit"
         options={{

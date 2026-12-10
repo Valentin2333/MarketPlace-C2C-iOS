@@ -88,7 +88,13 @@ export function useThreadController({
 
   const blockedIds = useBlockedUserIds();
   const [blockedByServer, setBlockedByServer] = useState(false);
-  const blocked = blockedIds.has(otherId) || blockedByServer;
+  const blockedByMe = blockedIds.has(otherId);
+  const wasBlockedByMe = useRef(blockedByMe);
+  useEffect(() => {
+    if (wasBlockedByMe.current && !blockedByMe) setBlockedByServer(false);
+    wasBlockedByMe.current = blockedByMe;
+  }, [blockedByMe]);
+  const blocked = blockedByMe || blockedByServer;
 
   const { mutate: sendMutate } = useSendMessage();
   const send = useCallback(
@@ -149,6 +155,7 @@ export function useThreadController({
     retry,
     discard,
     blocked,
+    blockedByMe,
     reconnecting,
     polling,
   };

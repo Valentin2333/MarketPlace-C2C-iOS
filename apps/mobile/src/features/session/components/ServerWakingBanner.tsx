@@ -3,7 +3,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useServerWaking } from "@/data";
 import { Banner } from "@/ui";
 
-export const SERVER_WAKING_MESSAGE = "Waking the demo server…";
+export const SERVER_WAKING_MESSAGE =
+  "Starting the server, this can take up to a minute…";
 
 export function ServerWakingBanner() {
   const waking = useServerWaking();

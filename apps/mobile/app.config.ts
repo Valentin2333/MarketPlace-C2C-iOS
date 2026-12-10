@@ -71,6 +71,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
   },
   web: {
+    name: "MarketPlace",
+    shortName: "MarketPlace",
     output: "single",
     bundler: "metro",
     favicon: "./assets/images/favicon.png",

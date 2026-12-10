@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { describeApiError } from "@/data";
 import { useAuthGate, useIsOnline } from "@/features/favorites";
+import { reportListingHref } from "@/features/moderation";
 import { haptics } from "@/platform/haptics";
 import { confirm, showToast } from "@/ui";
 import { listingsCopy } from "../model/copy";
@@ -80,7 +81,7 @@ export function useListingActions(): {
       },
       report: async (id) => {
         if (!(await gate.requireAuth(`/listings/${id}`))) return;
-        router.push(routes.reportListing(id));
+        router.push(reportListingHref(id));
       },
       message: async (id, sellerId) => {
         if (!(await gate.requireAuth(`/listings/${id}`))) return;

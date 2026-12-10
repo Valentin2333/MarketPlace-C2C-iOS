@@ -1,14 +1,13 @@
 import {
   conversationsOptions,
-  queryKeys,
   summarizeUnread,
   unreadOptions,
   useApiClient,
 } from "@marketplace/api-client/query";
-import { skipToken, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { useBlockedUsers } from "@/features/moderation";
 import { useSession } from "@/features/session";
-import { blockedIdsFrom } from "../model/blocks";
 import { LIST_POLL_MS, useRealtimeFallback } from "./useEnvironment";
 
 export function useUnreadSummary() {
@@ -44,9 +43,6 @@ export function useConversationList(options: { focused: boolean }) {
 }
 
 export function useBlockedUserIds(): ReadonlySet<string> {
-  const { data } = useQuery<unknown>({
-    queryKey: queryKeys.blocks(),
-    queryFn: skipToken,
-  });
-  return useMemo(() => blockedIdsFrom(data), [data]);
+  const { data } = useBlockedUsers();
+  return useMemo(() => new Set((data ?? []).map((user) => user.id)), [data]);
 }

@@ -93,7 +93,9 @@ export function Button({
         "flex-row items-center justify-center gap-2",
         containerClass[variant],
         sizeClass[size],
-        fullWidth ? "self-stretch" : "self-start",
+        fullWidth
+          ? "self-stretch"
+          : !/(^|\s)self-/.test(className ?? "") && "self-start",
         inactive && "opacity-50",
         className,
       )}

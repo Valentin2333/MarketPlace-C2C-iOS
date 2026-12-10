@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { brandedHeaderOptions } from "@/ui";
 
 export const unstable_settings = {
   initialRouteName: "messages/index",
@@ -12,7 +13,10 @@ export default function InboxLayout() {
         headerShadowVisible: false,
       }}
     >
-      <Stack.Screen name="messages/index" options={{ title: "Inbox" }} />
+      <Stack.Screen
+        name="messages/index"
+        options={{ title: "Inbox", ...brandedHeaderOptions }}
+      />
     </Stack>
   );
 }
