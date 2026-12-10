@@ -3,23 +3,28 @@ import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { summarizeUnread } from "./cache.ts";
 import type { FeedFilters } from "./keys.ts";
 import {
+  blockUserMutationOptions,
   createListingMutationOptions,
   deleteAccountMutationOptions,
   deleteListingMutationOptions,
   deleteThreadMutationOptions,
+  dismissMessageReportMutationOptions,
   dismissReportsMutationOptions,
   googleLoginMutationOptions,
   loginMutationOptions,
   logoutMutationOptions,
+  markMessageReportSeenMutationOptions,
   markReportsSeenMutationOptions,
   markThreadReadMutationOptions,
   registerMutationOptions,
   reportListingMutationOptions,
+  reportMessageMutationOptions,
   reportUserMutationOptions,
   resendVerificationMutationOptions,
   sendMessageMutationOptions,
   setUserRoleMutationOptions,
   toggleFavoriteMutationOptions,
+  unblockUserMutationOptions,
   updateListingMutationOptions,
   updateProfileMutationOptions,
   verifyEmailMutationOptions,
@@ -176,6 +181,18 @@ export function useReportListing() {
   return useMutation(reportListingMutationOptions(useApiClient()));
 }
 
+export function useReportMessage() {
+  return useMutation(reportMessageMutationOptions(useApiClient()));
+}
+
+export function useBlockUser() {
+  return useMutation(blockUserMutationOptions(useApiClient()));
+}
+
+export function useUnblockUser() {
+  return useMutation(unblockUserMutationOptions(useApiClient()));
+}
+
 export function useReportUser() {
   return useMutation(reportUserMutationOptions(useApiClient()));
 }
@@ -235,8 +252,22 @@ export function useAdminMessageReports(options?: EnabledOption) {
   return useQuery(withEnabled(adminMessageReportsOptions(api), options));
 }
 
-export function useAdminMessageReport(reportId: string) {
-  return useQuery(adminMessageReportOptions(useApiClient(), reportId));
+export function useAdminMessageReport(
+  reportId: string,
+  options?: EnabledOption,
+) {
+  const api = useApiClient();
+  return useQuery(
+    withEnabled(adminMessageReportOptions(api, reportId), options),
+  );
+}
+
+export function useMarkMessageReportSeen() {
+  return useMutation(markMessageReportSeenMutationOptions(useApiClient()));
+}
+
+export function useDismissMessageReport() {
+  return useMutation(dismissMessageReportMutationOptions(useApiClient()));
 }
 
 export function useBlockedUsers(options?: EnabledOption) {

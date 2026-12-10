@@ -136,9 +136,18 @@ export const mutationKeys = {
     markRead: () => ["messages", "markRead"] as const,
     deleteThread: () => ["messages", "deleteThread"] as const,
   },
+  blocks: {
+    block: () => ["blocks", "block"] as const,
+    unblock: () => ["blocks", "unblock"] as const,
+  },
+  messageReports: {
+    create: () => ["messageReports", "create"] as const,
+  },
   admin: {
     markSeen: () => ["admin", "markSeen"] as const,
     dismiss: () => ["admin", "dismiss"] as const,
+    markMessageReportSeen: () => ["admin", "markMessageReportSeen"] as const,
+    dismissMessageReport: () => ["admin", "dismissMessageReport"] as const,
     setUserRole: () => ["admin", "setUserRole"] as const,
   },
 } as const;

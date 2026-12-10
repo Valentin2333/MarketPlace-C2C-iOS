@@ -20,21 +20,29 @@ import {
   type UserReportGroup,
   type VerifyEmailConfirmBody,
 } from "@marketplace/shared";
+import type {
+  MessageReportGroup,
+  ReportMessageBody,
+} from "@marketplace/shared/planned";
 import { mutationOptions, type QueryClient } from "@tanstack/react-query";
 import type { ApiClient, SessionUser } from "../client.ts";
 import { hasErrorCode, isApiError, isHttpStatus } from "../errors.ts";
 import { retryOnceOnTimeout } from "../retry.ts";
 import {
+  type BlockTarget,
   createClientMessageId,
   findDeliveredMessage,
   getCachedMe,
   getMeId,
+  hideBlockedUser,
   listingSellerIs,
   reconcileSentMessage,
+  refreshAfterBlockChange,
   removeListingFromCaches,
   serverMessageIds,
   setFavoriteMembership,
   setThreadMessageStatus,
+  showUnblockedUser,
   type ThreadMessage,
 } from "./cache.ts";
 import { type AdminReportKind, mutationKeys, queryKeys } from "./keys.ts";
@@ -65,6 +73,10 @@ export interface ReportListingVariables extends ReportListingBody {
 
 export interface ReportUserVariables extends ReportUserBody {
   userId: string;
+}
+
+export interface ReportMessageVariables extends ReportMessageBody {
+  messageId: string;
 }
 
 export interface SetUserRoleVariables {
@@ -652,6 +664,104 @@ export function dismissReportsMutationOptions(api: ApiClient) {
       );
       client.removeQueries({
         queryKey: reportDetailKey(variables.kind, variables.id),
+        exact: true,
+      });
+      return client.invalidateQueries({ queryKey: key, exact: true });
+    },
+  });
+}
+
+export function blockUserMutationOptions(api: ApiClient) {
+  return mutationOptions<void, Error, BlockTarget>({
+    mutationKey: mutationKeys.blocks.block(),
+    mutationFn: (target) => api.blocks.block(target.id),
+    networkMode: "online",
+    onSuccess: async (_data, target, _result, { client }) => {
+      hideBlockedUser(client, target);
+      await refreshAfterBlockChange(client, target.id);
+    },
+  });
+}
+
+export function unblockUserMutationOptions(api: ApiClient) {
+  return mutationOptions<void, Error, BlockTarget>({
+    mutationKey: mutationKeys.blocks.unblock(),
+    mutationFn: (target) => api.blocks.unblock(target.id),
+    networkMode: "online",
+    onSuccess: async (_data, target, _result, { client }) => {
+      showUnblockedUser(client, target.id);
+      await refreshAfterBlockChange(client, target.id);
+    },
+  });
+}
+
+export function reportMessageMutationOptions(api: ApiClient) {
+  return mutationOptions<void, Error, ReportMessageVariables>({
+    mutationKey: mutationKeys.messageReports.create(),
+    mutationFn: ({ messageId, ...body }) =>
+      api.messageReports.create(messageId, body),
+  });
+}
+
+function setMessageReportUnseen(
+  client: QueryClient,
+  reportId: string,
+  unseenCount: number,
+): void {
+  client.setQueryData<MessageReportGroup[]>(
+    queryKeys.admin.messageReports(),
+    (rows) =>
+      rows?.map((row) =>
+        row.reportId === reportId ? { ...row, unseenCount } : row,
+      ),
+  );
+}
+
+export function markMessageReportSeenMutationOptions(api: ApiClient) {
+  return mutationOptions<
+    void,
+    Error,
+    string,
+    { previousUnseen: number | null }
+  >({
+    mutationKey: mutationKeys.admin.markMessageReportSeen(),
+    mutationFn: (reportId) => api.admin.markMessageReportsSeen(reportId),
+    networkMode: "online",
+    retry: retryOnceOnTimeout,
+    onMutate: async (reportId, { client }) => {
+      const key = queryKeys.admin.messageReports();
+      await client.cancelQueries({ queryKey: key, exact: true });
+      const row = client
+        .getQueryData<MessageReportGroup[]>(key)
+        ?.find((item) => item.reportId === reportId);
+      if (!row) return { previousUnseen: null };
+      setMessageReportUnseen(client, reportId, 0);
+      return { previousUnseen: row.unseenCount };
+    },
+    onError: (_error, reportId, result, { client }) => {
+      const previousUnseen = result?.previousUnseen ?? null;
+      if (previousUnseen === null) return;
+      setMessageReportUnseen(client, reportId, previousUnseen);
+    },
+    onSettled: (_data, _error, _reportId, _result, { client }) =>
+      client.invalidateQueries({
+        queryKey: queryKeys.admin.messageReports(),
+        exact: true,
+      }),
+  });
+}
+
+export function dismissMessageReportMutationOptions(api: ApiClient) {
+  return mutationOptions<void, Error, string>({
+    mutationKey: mutationKeys.admin.dismissMessageReport(),
+    mutationFn: (reportId) => api.admin.dismissMessageReports(reportId),
+    onSuccess: (_data, reportId, _result, { client }) => {
+      const key = queryKeys.admin.messageReports();
+      client.setQueryData<MessageReportGroup[]>(key, (rows) =>
+        rows?.filter((row) => row.reportId !== reportId),
+      );
+      client.removeQueries({
+        queryKey: queryKeys.admin.messageReport(reportId),
         exact: true,
       });
       return client.invalidateQueries({ queryKey: key, exact: true });
