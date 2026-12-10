@@ -152,6 +152,8 @@ Metro inlines `process.env.EXPO_PUBLIC_*` at build time, so each value is readab
 | `EXPO_PUBLIC_APPLE_SIGN_IN` | `false` | iOS (EAS `preview`): `true`; **web preview (Vercel): `false`** until a paid Apple account exists | `true` (on in **every** App Review build, lead decision 5) | EAS env, Vercel env |
 | `EXPO_PUBLIC_ANALYTICS` | `console` | `none` | `none` until a provider is chosen | same |
 
+> **Google sign-in (2026-12-10):** the app uses `expo-auth-session` rather than `@react-native-google-signin/google-signin`, so no `GOOGLE_IOS_URL_SCHEME` or Google config plugin is needed. It reads only `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (iOS) and `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (web preview); the iOS client's redirect is its reversed client ID, handled by `ASWebAuthenticationSession`. Rationale in [auth.md](auth.md) §4.
+
 ### 3.5 Mobile — build-time, not public
 
 Read by `app.config.ts`, `eas.json` or build tooling in Node; they reach the bundle only if someone copies them into `extra`, which is forbidden (values in `extra` are readable through `expo-constants`).
@@ -161,7 +163,6 @@ Read by `app.config.ts`, `eas.json` or build tooling in Node; they reach the bun
 | `APP_VARIANT` | `development` / `preview` / `production` | `eas.json` profile `env`; local shell; Vercel env (`preview`) | no |
 | `SENTRY_AUTH_TOKEN` | Sentry org token (source-map upload) | EAS env, visibility **sensitive**; GitHub secret for the EAS Update upload step | yes |
 | `SENTRY_ORG`, `SENTRY_PROJECT` | org and project slugs | EAS env / plugin config | no |
-| `GOOGLE_IOS_URL_SCHEME` | reversed iOS client id `com.googleusercontent.apps.<id>` | EAS env | no |
 | `EAS_PROJECT_ID` | UUID from `eas init` | EAS env / committed constant | no |
 
 ### 3.6 CI only (GitHub Actions)
@@ -246,7 +247,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-secure-store",
     "expo-localization",
     ["expo-image-picker", { photosPermission: "Choose photos of an item you are selling.", cameraPermission: "Take photos of an item you are selling." }],
-    ["@react-native-google-signin/google-signin", { iosUrlScheme: process.env.GOOGLE_IOS_URL_SCHEME }],
     ["@sentry/react-native/expo", { url: "https://sentry.io/", organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT }],
     ...(appleSignIn ? ["expo-apple-authentication"] : []),
   ],

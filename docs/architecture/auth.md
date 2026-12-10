@@ -123,10 +123,10 @@ sequenceDiagram
 sequenceDiagram
     actor U as User
     participant App as iOS app
-    participant GSI as Google Sign-In SDK
+    participant GSI as expo-auth-session (system browser)
     participant API
     U->>App: Continue with Google
-    App->>GSI: signIn with iosClientId and webClientId
+    App->>GSI: useIdTokenAuthRequest with iosClientId or webClientId
     GSI-->>App: idToken for the Google account
     App->>API: POST /auth/google with credential idToken
     alt 200
@@ -142,7 +142,8 @@ sequenceDiagram
 
 | Topic | Decision |
 |---|---|
-| Library | `@react-native-google-signin/google-signin` with its config plugin (`iosUrlScheme`); needs a development build, not Expo Go ([ADR 0001](../adr/0001-expo-managed-workflow-cng.md)). |
+| Library | `expo-auth-session` (`providers/google`, `useIdTokenAuthRequest`) with `expo-web-browser`, wrapped in `apps/mobile/src/platform/google-auth`. iOS opens `ASWebAuthenticationSession` with the iOS client ID; web uses the web client ID with the `/login` redirect. No config plugin and no native module of our own. |
+| Decision (2026-12-10) | Chosen over `@react-native-google-signin/google-signin`: one JS code path for iOS and the react-native-web preview, no extra native module or `iosUrlScheme` plugin to keep in step with Expo SDK upgrades, and it still yields the `id_token` that `POST /auth/google` expects. Trade-off: a browser sheet instead of the native account picker, and no silent sign-in (we do not need it; sessions use our refresh token). Known costs: Expo marks the `providers/google` helper deprecated in favour of the native library ([research](../research/stack-and-hosting.md) §10), and its iOS ID token carries the iOS client ID as `aud`, so it depends on BC-07. Revisit if the helper is removed, Google blocks the browser flow for installed apps, or the sheet hurts conversion. |
 | Audience | Native ID tokens may carry the iOS client ID as `aud` (unconfirmed, research §10). BC-07 `GOOGLE_CLIENT_IDS` accepts web + iOS client IDs. Until BC-07 ships, iOS Google sign-in may fail with 401; the button stays visible because the server is the source of truth (`/config.features.googleSignIn`). |
 | No Turnstile | `/auth/google` has none today (`backend.md` §1.2). |
 | Web preview | Google Identity Services button on the **stable alias** only; Authorized JavaScript origins have no wildcards, so per-PR previews hide the button (unconfirmed, [environments.md](environments.md) §9). |
