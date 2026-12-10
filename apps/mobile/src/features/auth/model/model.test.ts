@@ -1,6 +1,5 @@
 import { ApiError } from "@marketplace/api-client";
 import { createDefaultConfig } from "@marketplace/shared/planned";
-import { AppleAuthRequestError, requestAppleSession } from "./appleSignIn";
 import {
   authErrorView,
   formatClock,
@@ -129,57 +128,5 @@ describe("errors", () => {
     const view = authErrorView(error);
     expect(view.status).toBe(403);
     expect(view.code).toBe("EMAIL_NOT_VERIFIED");
-  });
-});
-
-describe("requestAppleSession", () => {
-  const user = {
-    id: "11111111-1111-4111-8111-111111111111",
-    email: "ana@example.com",
-    name: "Ana",
-    city: null,
-    avatarUrl: null,
-    role: "user",
-    emailVerified: true,
-  };
-
-  it("posts the identity token and parses the session", async () => {
-    const fetchImpl = jest.fn(
-      async () =>
-        new Response(
-          JSON.stringify({ user, accessToken: "a", refreshToken: "r" }),
-          { status: 200 },
-        ),
-    );
-    const result = await requestAppleSession(
-      "https://api.test/",
-      { identityToken: "id", authorizationCode: "c", nonce: "n" },
-      fetchImpl,
-    );
-    expect(fetchImpl).toHaveBeenCalledWith(
-      "https://api.test/auth/apple",
-      expect.objectContaining({ method: "POST" }),
-    );
-    expect(result.accessToken).toBe("a");
-  });
-
-  it("throws a typed error with the server message", async () => {
-    const fetchImpl = jest.fn(
-      async () =>
-        new Response(JSON.stringify({ error: "Nope" }), {
-          status: 401,
-          headers: { "retry-after": "3" },
-        }),
-    );
-    await expect(
-      requestAppleSession("https://api.test", {} as never, fetchImpl),
-    ).rejects.toEqual(expect.any(AppleAuthRequestError));
-    await expect(
-      requestAppleSession("https://api.test", {} as never, fetchImpl),
-    ).rejects.toMatchObject({
-      status: 401,
-      message: "Nope",
-      retryAfterMs: 3000,
-    });
   });
 });

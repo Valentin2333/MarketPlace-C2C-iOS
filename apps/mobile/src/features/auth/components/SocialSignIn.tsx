@@ -1,4 +1,4 @@
-import { useGoogleLogin } from "@marketplace/api-client/query";
+import { useApiClient, useGoogleLogin } from "@marketplace/api-client/query";
 import type { AuthUser, TokenPair } from "@marketplace/shared";
 import { useState } from "react";
 import { Platform, View } from "react-native";
@@ -10,10 +10,6 @@ import { haptics } from "@/platform/haptics";
 import { radii, useColorSchemeName } from "@/theme";
 import { Button, Text } from "@/ui";
 import { useAppleAvailable } from "../hooks/useAppleAvailable";
-import {
-  AppleAuthRequestError,
-  requestAppleSession,
-} from "../model/appleSignIn";
 import { authCopy } from "../model/copy";
 import { authErrorView, formatClock } from "../model/errors";
 import { resolveSocialButtons, type SocialButtons } from "../model/social";
@@ -103,6 +99,7 @@ function GoogleButton({ disabled, complete, onNotice }: SocialSignInProps) {
 }
 
 function AppleButton({ disabled, complete, onNotice }: SocialSignInProps) {
+  const api = useApiClient();
   const scheme = useColorSchemeName();
   const [busy, setBusy] = useState(false);
   const AppleSignInButton = appleAuth.Button;
@@ -120,33 +117,19 @@ function AppleButton({ disabled, complete, onNotice }: SocialSignInProps) {
         onNotice({ tone: "danger", message: authCopy.appleFailed });
         return;
       }
-      const session = await requestAppleSession(env.apiUrl, {
+      const session = await api.auth.apple({
         identityToken: result.identityToken,
         authorizationCode: result.authorizationCode,
         nonce: result.nonce,
         fullName: result.fullName,
       });
-      await complete(
-        {
-          accessToken: session.accessToken,
-          refreshToken: session.refreshToken,
-        },
-        session.user,
-      );
+      await complete(null, session.user);
     } catch (error) {
       haptics.notify("error");
-      if (error instanceof AppleAuthRequestError && error.status === 429) {
-        onNotice({
-          tone: "danger",
-          message: authCopy.rateLimited(
-            error.message || authCopy.rateLimitedDefault,
-            formatClock(error.retryAfterMs ?? 60_000),
-          ),
-        });
-      } else if (
-        error instanceof AppleAuthRequestError &&
-        error.status === 403
-      ) {
+      const view = authErrorView(error);
+      if (view.status === 429) {
+        onNotice(rateLimitNotice(error));
+      } else if (view.status === 403) {
         onNotice({ tone: "danger", message: authCopy.appleUnverified });
       } else {
         onNotice({ tone: "danger", message: authCopy.appleFailed });
