@@ -30,6 +30,8 @@ export interface ThreadControllerOptions {
   onRestoreDraft?: (body: string) => void;
 }
 
+const ignoreRealtimeRead = (): void => undefined;
+
 function rejectedMessage(error: unknown): string {
   if (isApiError(error) && error.message.trim().length > 0) {
     return error.message;
@@ -69,28 +71,20 @@ export function useThreadController({
     if (!visible) return;
     setRealtimeContext({
       focusedThread: { listingId, otherId },
-      onMarkThreadRead: (thread) => markThreadRead(thread),
+      onMarkThreadRead: ignoreRealtimeRead,
     });
     return () =>
       setRealtimeContext({ focusedThread: null, onMarkThreadRead: undefined });
-  }, [visible, listingId, otherId, setRealtimeContext, markThreadRead]);
+  }, [visible, listingId, otherId, setRealtimeContext]);
 
   const incomingId = latestIncomingId(query.data, otherId);
   const markedFor = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    if (!visible || !signedIn || query.data === undefined) return;
+    if (!visible || !signedIn || incomingId === null) return;
     if (markedFor.current === incomingId) return;
     markedFor.current = incomingId;
     markThreadRead({ listingId, otherId });
-  }, [
-    visible,
-    signedIn,
-    query.data,
-    incomingId,
-    listingId,
-    otherId,
-    markThreadRead,
-  ]);
+  }, [visible, signedIn, incomingId, listingId, otherId, markThreadRead]);
 
   const blockedIds = useBlockedUserIds();
   const [blockedByServer, setBlockedByServer] = useState(false);
@@ -102,19 +96,20 @@ export function useThreadController({
       const trimmed = body.trim();
       if (trimmed.length === 0) return;
       haptics.impact("light");
+      const id = clientId ?? createClientMessageId();
       sendMutate(
-        {
-          listingId,
-          otherId,
-          body: trimmed,
-          clientId: clientId ?? createClientMessageId(),
-        },
+        { listingId, otherId, body: trimmed, clientId: id },
         {
           onSuccess: () => haptics.notify("success"),
           onError: (error) => {
             haptics.notify("error");
             if (hasErrorCode(error, ERROR_CODES.USER_BLOCKED)) {
               setBlockedByServer(true);
+              discardFailedMessage(client, {
+                listingId,
+                otherId,
+                clientId: id,
+              });
               return;
             }
             if (hasErrorCode(error, ERROR_CODES.CONTENT_REJECTED)) {
@@ -125,7 +120,7 @@ export function useThreadController({
         },
       );
     },
-    [sendMutate, listingId, otherId, onRestoreDraft],
+    [sendMutate, client, listingId, otherId, onRestoreDraft],
   );
 
   const retry = useCallback(
