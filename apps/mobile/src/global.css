@@ -14,3 +14,8 @@ input:-webkit-autofill {
     background-color 600000s 0s,
     color 600000s 0s;
 }
+
+textarea {
+  resize: none;
+  field-sizing: content;
+}
