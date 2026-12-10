@@ -100,7 +100,7 @@ export const overlayStore = {
 
 export const DEFAULT_CONFIRM_LABEL = "OK";
 export const DEFAULT_CANCEL_LABEL = "Cancel";
-export const DEFAULT_TOAST_MS = 4000;
+export const DEFAULT_TOAST_MS = 5000;
 
 export function showToast(options: ToastOptions): number {
   const id = overlayStore.nextId();

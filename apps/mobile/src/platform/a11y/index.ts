@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, Platform, useWindowDimensions } from "react-native";
 
 function useAccessibilityFlag(
   read: () => Promise<boolean>,
@@ -29,7 +29,10 @@ function useAccessibilityFlag(
 
 const readReduceTransparency = () =>
   AccessibilityInfo.isReduceTransparencyEnabled();
-const readScreenReader = () => AccessibilityInfo.isScreenReaderEnabled();
+const readScreenReader = () =>
+  Platform.OS === "web"
+    ? Promise.resolve(false)
+    : AccessibilityInfo.isScreenReaderEnabled();
 const readReduceMotion = () => AccessibilityInfo.isReduceMotionEnabled();
 
 export function useReduceMotion(): boolean {
