@@ -9,6 +9,7 @@ export const copy = {
   browse: "Browse listings",
   unknownUser: "Unknown user",
   listingUnavailable: "Listing unavailable",
+  you: "You",
   youPrefix: "You: ",
   now: "Now",
   today: "Today",

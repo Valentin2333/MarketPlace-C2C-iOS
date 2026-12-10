@@ -15,7 +15,7 @@ export function bubbleLabel(input: {
   body: string;
   status: BubbleStatus | null;
 }): string {
-  const who = input.mine ? "You" : input.senderName;
+  const who = input.mine ? copy.you : input.senderName;
   const base = `${who}, ${input.time}: ${input.body}`;
   return input.status ? `${base}, ${statusText[input.status]}` : base;
 }

@@ -17,13 +17,7 @@ export function useIsOnline(): boolean {
 
 export function useAppActive(): boolean {
   const [state, setState] = useState<AppLifecycleState>(currentAppState);
-  useEffect(
-    () =>
-      subscribeToAppState((next) => {
-        if (next !== "inactive") setState(next);
-      }),
-    [],
-  );
+  useEffect(() => subscribeToAppState(setState), []);
   return state === "active";
 }
 
