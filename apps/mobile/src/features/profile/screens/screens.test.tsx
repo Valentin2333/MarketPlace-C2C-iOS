@@ -211,6 +211,28 @@ describe("ProfileScreen", () => {
   });
 });
 
+describe("sign out failure", () => {
+  it("still leaves, tells the user and doesn't reject", async () => {
+    signIn();
+    mockActions.signOut.mockRejectedValueOnce(new Error("offline"));
+    await show(<ProfileScreen />);
+    await fireEvent.press(screen.getByText("Log out"));
+    const [options] = jest.mocked(showActionMenu).mock.calls[0] ?? [];
+    await act(async () => {
+      options?.actions[0]?.onPress();
+    });
+
+    await waitFor(() =>
+      expect(mockRouter.replace).toHaveBeenCalledWith("/listings"),
+    );
+    expect(showToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringMatching(/logged out on this device/),
+      }),
+    );
+  });
+});
+
 describe("EditProfileScreen", () => {
   const saved = {
     id: testUser.id,

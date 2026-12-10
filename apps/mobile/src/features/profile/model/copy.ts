@@ -6,6 +6,8 @@ export const profileCopy = {
   unnamed: "Unnamed user",
   noCity: "No location set",
   loggedOut: "You're logged out.",
+  loggedOutOffline:
+    "You're logged out on this device. We couldn't reach the server, so other sessions may stay signed in.",
   logOutConfirm: "Log out?",
   logOutMessage: "You can log back in anytime.",
   profileUpdated: "Profile updated.",
