@@ -20,8 +20,16 @@ import {
 
 type Cursor = string | null;
 
-export function threadPagesKey(listingId: string, otherId: string) {
-  return [...queryKeys.messages.thread(listingId, otherId), "pages"] as const;
+interface ThreadHead {
+  nextCursor: Cursor;
+}
+
+export function threadHeadKey(listingId: string, otherId: string) {
+  return [...queryKeys.messages.thread(listingId, otherId), "head"] as const;
+}
+
+export function olderMessagesKey(listingId: string, otherId: string) {
+  return [...queryKeys.messages.all(), "older", listingId, otherId] as const;
 }
 
 export interface ThreadMessagesOptions {
@@ -49,6 +57,7 @@ export function useThreadMessages(
   const api = useApiClient();
   const client = useQueryClient();
   const liveKey = queryKeys.messages.thread(listingId, otherId);
+  const headKey = threadHeadKey(listingId, otherId);
   const valid = isUuid(listingId) && isUuid(otherId);
 
   const live = useQuery<ThreadMessage[]>({
@@ -56,64 +65,79 @@ export function useThreadMessages(
     queryFn: skipToken,
   });
 
-  const pages = useInfiniteQuery<
+  const head = useQuery<ThreadHead>({
+    queryKey: headKey,
+    enabled: enabled && valid,
+    refetchInterval,
+    queryFn: async ({ signal }) => {
+      if (client.getQueryData(liveKey) === undefined) {
+        client.setQueryData<ThreadMessage[]>(liveKey, []);
+      }
+      const response = await api.messages.thread(
+        listingId,
+        otherId,
+        { signal },
+        { limit: THREAD_PAGE_SIZE },
+      );
+      client.setQueryData<ThreadMessage[]>(liveKey, (cached) =>
+        mergeLiveThread(response.messages, cached),
+      );
+      return { nextCursor: response.nextCursor ?? null };
+    },
+  });
+
+  const older = useInfiniteQuery<
     MessagesResponse,
     Error,
     InfiniteData<MessagesResponse, Cursor>,
     readonly unknown[],
     Cursor
   >({
-    queryKey: threadPagesKey(listingId, otherId),
+    queryKey: olderMessagesKey(listingId, otherId),
     initialPageParam: null,
-    enabled: enabled && valid,
-    refetchInterval,
+    enabled: head.isSuccess,
+    staleTime: Number.POSITIVE_INFINITY,
     queryFn: async ({ pageParam, signal }) => {
-      const response = await api.messages.thread(
+      if (pageParam === null) {
+        const cursor = client.getQueryData<ThreadHead>(headKey)?.nextCursor;
+        return { messages: [], nextCursor: cursor ?? null };
+      }
+      return api.messages.thread(
         listingId,
         otherId,
         { signal },
-        {
-          limit: THREAD_PAGE_SIZE,
-          ...(pageParam ? { before: pageParam } : {}),
-        },
+        { limit: THREAD_PAGE_SIZE, before: pageParam },
       );
-      if (pageParam === null) {
-        client.setQueryData<ThreadMessage[]>(liveKey, (cached) =>
-          mergeLiveThread(response.messages, cached),
-        );
-      }
-      return response;
     },
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 
   const data = useMemo(
     () =>
-      pages.data
+      head.data
         ? combineThread(
-            pages.data.pages.map((page) => page.messages),
+            older.data?.pages.map((page) => page.messages) ?? [],
             live.data,
           )
         : undefined,
-    [pages.data, live.data],
+    [head.data, older.data, live.data],
   );
 
-  const { fetchNextPage, hasNextPage, isFetchingNextPage } = pages;
-  const olderFailed = pages.isFetchNextPageError;
+  const { fetchNextPage, hasNextPage, isFetchingNextPage } = older;
   const loadOlder = useCallback(() => {
     if (!hasNextPage || isFetchingNextPage) return;
     void fetchNextPage();
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
 
   return {
-    status: pages.status,
+    status: head.status,
     data,
-    error: pages.error,
-    fetchStatus: pages.fetchStatus,
-    refetch: pages.refetch,
+    error: head.error,
+    fetchStatus: head.fetchStatus,
+    refetch: head.refetch,
     hasOlder: hasNextPage,
     loadingOlder: isFetchingNextPage,
-    olderFailed,
+    olderFailed: older.isFetchNextPageError,
     loadOlder,
   };
 }

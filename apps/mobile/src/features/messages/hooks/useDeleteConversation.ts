@@ -5,6 +5,7 @@ import { describeApiError } from "@/data";
 import { haptics } from "@/platform/haptics";
 import { confirm, showToast } from "@/ui";
 import { copy, deleteConfirmMessage } from "../copy";
+import { olderMessagesKey } from "./useThreadMessages";
 
 export function useDeleteConversation() {
   const client = useQueryClient();
@@ -29,6 +30,9 @@ export function useDeleteConversation() {
         });
         client.removeQueries({
           queryKey: queryKeys.messages.thread(input.listingId, input.otherId),
+        });
+        client.removeQueries({
+          queryKey: olderMessagesKey(input.listingId, input.otherId),
         });
         haptics.notify("success");
         showToast({ message: copy.chatDeleted, tone: "success" });
