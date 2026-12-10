@@ -5,6 +5,11 @@ import { type ReactNode, useEffect } from "react";
 import { View } from "react-native";
 import { describeApiError } from "@/data";
 import { useIsOnline } from "@/features/favorites";
+import {
+  AdminBanControl,
+  reportUserHref,
+  useBlockUser,
+} from "@/features/moderation";
 import { useRequireAuth, useSession } from "@/features/session";
 import {
   Avatar,
@@ -48,9 +53,18 @@ function ProfileContent({
 }) {
   const router = useRouter();
   const requireAuth = useRequireAuth();
+  const { user } = useSession();
+  const blocking = useBlockUser();
   const name = profile.name?.trim() || listingsCopy.unnamed;
   const city = profile.city?.trim() || listingsCopy.noCity;
   const share = () => shareUrl(`/profile/${profile.id}`, name);
+  const isSelf = user?.id === profile.id;
+  const target = {
+    id: profile.id,
+    name: profile.name,
+    avatarUrl: profile.avatarUrl,
+  };
+  const blocked = blocking.isBlocked(profile.id);
   const menu: MenuAction[] = [
     {
       key: "report",
@@ -60,9 +74,33 @@ function ProfileContent({
         if (!(await requireAuth({ returnTo: `/profile/${profile.id}` }))) {
           return;
         }
-        router.push(routes.reportUser(profile.id));
+        router.push(reportUserHref(profile.id));
       },
     },
+    ...(blocking.enabled
+      ? [
+          blocked
+            ? {
+                key: "unblock",
+                label: listingsCopy.unblock,
+                icon: "block" as const,
+                disabled: blocking.pending,
+                onPress: () => {
+                  void blocking.unblock(target, { confirm: true });
+                },
+              }
+            : {
+                key: "block",
+                label: listingsCopy.block,
+                icon: "block" as const,
+                destructive: true,
+                disabled: blocking.pending,
+                onPress: () => {
+                  void blocking.block(target);
+                },
+              },
+        ]
+      : []),
   ];
 
   return (
@@ -77,11 +115,14 @@ function ProfileContent({
                 accessibilityLabel={listingsCopy.shareProfile}
                 onPress={share}
               />
-              <MoreButton
-                actions={menu}
-                title={name}
-                accessibilityLabel={listingsCopy.more}
-              />
+              {isSelf ? null : (
+                <MoreButton
+                  testID="profile-more"
+                  actions={menu}
+                  title={name}
+                  accessibilityLabel={listingsCopy.more}
+                />
+              )}
             </View>
           ),
         }}
@@ -164,5 +205,15 @@ export function PublicProfileScreen({
 
 export function PublicProfileRoute() {
   const params = useLocalSearchParams<{ id: string }>();
-  return <PublicProfileScreen id={idParam(params.id)} />;
+  return (
+    <PublicProfileScreen
+      id={idParam(params.id)}
+      renderAdminActions={(profile) => (
+        <AdminBanControl
+          userId={profile.id}
+          name={profile.name?.trim() || listingsCopy.unnamed}
+        />
+      )}
+    />
+  );
 }

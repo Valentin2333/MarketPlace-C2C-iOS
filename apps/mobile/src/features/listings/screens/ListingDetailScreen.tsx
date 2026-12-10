@@ -10,6 +10,7 @@ import {
   useFavoriteToggle,
   useIsOnline,
 } from "@/features/favorites";
+import { useBlockUser } from "@/features/moderation";
 import { useSession } from "@/features/session";
 import {
   Button,
@@ -58,6 +59,34 @@ function ListingContent({ listing }: { listing: ListingDetail }) {
   const canDelete = isOwner || isAdmin;
   const sellerName = seller?.name?.trim() || listingsCopy.unnamed;
 
+  const blocking = useBlockUser();
+  const sellerBlocked = seller ? blocking.isBlocked(seller.id) : false;
+  const blockActions: MenuAction[] =
+    seller && !isOwner && blocking.enabled
+      ? [
+          sellerBlocked
+            ? {
+                key: "unblock",
+                label: listingsCopy.unblockSeller,
+                icon: "block",
+                disabled: blocking.pending,
+                onPress: () => {
+                  void blocking.unblock(seller, { confirm: true });
+                },
+              }
+            : {
+                key: "block",
+                label: listingsCopy.blockSeller,
+                icon: "block",
+                destructive: true,
+                disabled: blocking.pending,
+                onPress: () => {
+                  void blocking.block(seller);
+                },
+              },
+        ]
+      : [];
+
   const leave = () => {
     if (router.canGoBack()) router.back();
     else router.replace(routes.browse);
@@ -88,6 +117,7 @@ function ListingContent({ listing }: { listing: ListingDetail }) {
               actions.report(listing.id);
             },
           },
+          ...blockActions,
         ]),
     ...(canDelete
       ? [

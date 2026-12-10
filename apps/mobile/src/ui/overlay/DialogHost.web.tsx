@@ -110,7 +110,8 @@ export function DialogHost() {
     >
       <View className="flex-1 items-center justify-end bg-overlay p-4 min-[600px]:justify-center">
         <Pressable
-          accessibilityLabel={dialog.cancelLabel}
+          aria-hidden
+          focusable={false}
           className="absolute inset-0"
           onPress={() => close(dialog, false)}
         />

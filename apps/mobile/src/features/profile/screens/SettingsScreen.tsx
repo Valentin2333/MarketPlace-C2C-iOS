@@ -2,6 +2,11 @@ import { useApiClient, useMe } from "@marketplace/api-client/query";
 import { type Href, useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
+import {
+  BLOCKED_USERS_HREF,
+  moderationCopy,
+  useBlockingEnabled,
+} from "@/features/moderation";
 import { useSession } from "@/features/session";
 import { appVersion } from "@/platform/app-info";
 import { haptics } from "@/platform/haptics";
@@ -25,7 +30,18 @@ import { profileErrorView } from "../model/errors";
 export const DELETE_ACCOUNT_PATH = "/settings/delete-account";
 
 export function BlockedUsersRowSlot() {
-  return null;
+  const router = useRouter();
+  const enabled = useBlockingEnabled();
+  if (!enabled) return null;
+  return (
+    <ListRow
+      title={moderationCopy.block.title}
+      icon="block"
+      accessory="chevron"
+      onPress={() => router.push(BLOCKED_USERS_HREF)}
+      testID="blocked-users-row"
+    />
+  );
 }
 
 function AccountSection() {

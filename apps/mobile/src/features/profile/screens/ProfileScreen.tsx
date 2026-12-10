@@ -1,6 +1,10 @@
 import { useMe } from "@marketplace/api-client/query";
 import { type Href, useRouter } from "expo-router";
 import { View } from "react-native";
+import {
+  MODERATION_HREF,
+  useModerationBadgeCount,
+} from "@/features/moderation";
 import { useSession } from "@/features/session";
 import { useIsOnline } from "@/platform/network";
 import {
@@ -21,12 +25,10 @@ import {
 } from "@/ui";
 import { AppearancePicker } from "../components/AppearancePicker";
 import { HelpSection } from "../components/HelpSection";
-import { useAdminUnseenCount } from "../hooks/useAdminUnseenCount";
 import { useSignOut } from "../hooks/useSignOut";
 import { useUpdateBanner } from "../hooks/useUpdateBanner";
 import { profileCopy } from "../model/copy";
 
-export const MODERATION_PATH = "/admin";
 export const EDIT_PROFILE_PATH = "/profile/edit";
 export const SETTINGS_PATH = "/settings";
 
@@ -88,7 +90,7 @@ export function ProfileScreen() {
   const { status, user, isAdmin } = useSession();
   const signedIn = status === "signedIn";
   const me = useMe({ enabled: signedIn });
-  const unseen = useAdminUnseenCount(isAdmin);
+  const openReports = useModerationBadgeCount();
   const { confirmSignOut, busy } = useSignOut();
   const update = useUpdateBanner();
 
@@ -189,16 +191,16 @@ export function ProfileScreen() {
           />
           {isAdmin ? (
             <ListRow
-              title="Moderation"
+              title={profileCopy.moderation}
               icon="shield"
               accessibilityLabel={
-                unseen > 0
-                  ? `Moderation, ${formatCount(unseen)} unseen reports`
-                  : "Moderation"
+                openReports > 0
+                  ? profileCopy.moderationOpen(formatCount(openReports))
+                  : profileCopy.moderation
               }
-              trailing={unseen > 0 ? <Badge count={unseen} /> : null}
+              trailing={openReports > 0 ? <Badge count={openReports} /> : null}
               accessory="chevron"
-              onPress={() => router.push(MODERATION_PATH as Href)}
+              onPress={() => router.push(MODERATION_HREF)}
               testID="moderation-row"
             />
           ) : null}

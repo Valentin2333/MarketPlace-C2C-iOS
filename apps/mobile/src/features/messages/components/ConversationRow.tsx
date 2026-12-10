@@ -26,6 +26,8 @@ export type ConversationRowProps = {
   onViewListing: (conversation: Conversation) => void;
   onViewProfile: (conversation: Conversation) => void;
   onReportUser: (conversation: Conversation) => void;
+  blocked?: boolean;
+  onToggleBlock?: (conversation: Conversation) => void;
 };
 
 const THUMB = 56;
@@ -40,6 +42,8 @@ function ConversationRowBase({
   onViewListing,
   onViewProfile,
   onReportUser,
+  blocked = false,
+  onToggleBlock,
 }: ConversationRowProps) {
   const name = conversation.other?.name || copy.unknownUser;
   const listingTitle = conversation.listing?.title || copy.listingUnavailable;
@@ -74,6 +78,26 @@ function ConversationRowBase({
           onPress: () => onReportUser(conversation),
         },
       );
+      if (onToggleBlock) {
+        list.push(
+          blocked
+            ? {
+                key: "unblock",
+                label: copy.unblock,
+                icon: "block",
+                disabled: actionsDisabled,
+                onPress: () => onToggleBlock(conversation),
+              }
+            : {
+                key: "block",
+                label: copy.block,
+                icon: "block",
+                destructive: true,
+                disabled: actionsDisabled,
+                onPress: () => onToggleBlock(conversation),
+              },
+        );
+      }
     }
     list.push({
       key: "delete",
@@ -91,6 +115,8 @@ function ConversationRowBase({
     onViewListing,
     onViewProfile,
     onReportUser,
+    blocked,
+    onToggleBlock,
   ]);
 
   return (
