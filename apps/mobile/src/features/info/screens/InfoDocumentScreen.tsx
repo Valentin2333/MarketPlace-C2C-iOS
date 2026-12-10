@@ -18,7 +18,7 @@ function Block({ block }: { block: InfoBlock }) {
     return <Text selectable>{block.text}</Text>;
   }
   return (
-    <View className="gap-2" accessibilityRole="list">
+    <View className="gap-2">
       {block.items.map((item) => (
         <View key={item.lead ?? item.text} className="flex-row gap-2">
           <Text tone="secondary" importantForAccessibility="no">

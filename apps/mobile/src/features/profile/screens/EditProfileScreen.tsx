@@ -157,11 +157,12 @@ function EditProfileForm() {
         ) : null}
         <View className="items-center gap-2">
           <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Change profile photo"
+            accessible={false}
+            focusable={false}
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
             onPress={avatar.choose}
-            className="min-h-11 min-w-11 items-center justify-center rounded-full"
-            testID="avatar-button"
+            className="items-center justify-center rounded-full"
           >
             <Avatar
               name={displayName}
@@ -173,8 +174,8 @@ function EditProfileForm() {
           <Button
             label={avatar.picked ? "Choose a different photo" : "Change photo"}
             variant="plain"
-            size="small"
             onPress={avatar.choose}
+            testID="avatar-button"
           />
         </View>
         <Controller
@@ -209,7 +210,6 @@ function EditProfileForm() {
                 onBlur={field.onBlur}
                 error={fieldMessage(fieldState.error?.message)}
                 helper={profileCopy.cityHelper}
-                autoComplete="postal-address-locality"
                 textContentType="addressCity"
                 autoCapitalize="words"
                 clearable

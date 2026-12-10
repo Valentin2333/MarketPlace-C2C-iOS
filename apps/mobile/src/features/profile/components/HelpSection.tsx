@@ -15,7 +15,7 @@ export function HelpSection({ header, footer }: HelpSectionProps) {
     <ListSection header={header} footer={footer}>
       <ListRow
         title="Contact support"
-        value={SUPPORT_EMAIL}
+        accessibilityHint={`Emails ${SUPPORT_EMAIL}`}
         icon="mail"
         accessory="chevron"
         onPress={() => void openUrl(SUPPORT_MAILTO)}
