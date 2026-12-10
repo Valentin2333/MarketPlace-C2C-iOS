@@ -50,6 +50,10 @@ jest.mock("@/platform/haptics", () => ({
   haptics: { selection: jest.fn(), impact: jest.fn(), notify: jest.fn() },
 }));
 
+jest.mock("../components/ZoomableImage", () => ({
+  ZoomableImage: () => null,
+}));
+
 jest.mock("@/platform/share", () => ({
   shareLink: jest.fn(async () => "shared"),
 }));
