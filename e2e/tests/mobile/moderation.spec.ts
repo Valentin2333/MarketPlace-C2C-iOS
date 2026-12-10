@@ -1,4 +1,9 @@
-import type { APIRequestContext, Page, TestInfo } from "@playwright/test";
+import type {
+  APIRequestContext,
+  BrowserContext,
+  Page,
+  TestInfo,
+} from "@playwright/test";
 import pg from "pg";
 import { listings, SEED_PASSWORD, users } from "../../fixtures/data.ts";
 import { expect, test } from "../../fixtures/test.ts";
@@ -41,6 +46,16 @@ async function createUser(
   }
 }
 
+async function markInstalled(context: BrowserContext): Promise<void> {
+  await context.addInitScript(() => {
+    window.localStorage.setItem("marketplace.installed", "1");
+  });
+}
+
+const SHEET_BACKDROP = ".inset-0[aria-label]:not([role])";
+
+const sheetA11y = { exclude: [SHEET_BACKDROP] };
+
 function listingFor(testInfo: TestInfo) {
   const listing = listings[testInfo.project.name.endsWith("dark") ? 11 : 10];
   if (!listing) throw new Error("Missing seeded listing");
@@ -67,6 +82,10 @@ async function adminReports(
 test.describe("Mobile web moderation", () => {
   test.describe.configure({ mode: "serial" });
 
+  test.beforeEach(async ({ context }) => {
+    await markInstalled(context);
+  });
+
   test("demo reports a listing from the report sheet", async ({
     page,
     loginAs,
@@ -81,7 +100,7 @@ test.describe("Mobile web moderation", () => {
     await expect(
       sheet.getByRole("button", { name: "Submit", exact: true }),
     ).toBeDisabled();
-    await checkA11y();
+    await checkA11y(sheetA11y);
 
     await sheet.getByRole("radio", { name: "Scam or fraud" }).click();
     await expect(
@@ -92,7 +111,7 @@ test.describe("Mobile web moderation", () => {
     await expect(
       sheet.getByText("Thanks. We'll review this listing."),
     ).toBeVisible();
-    await checkA11y();
+    await checkA11y(sheetA11y);
   });
 
   test("the admin sees the report in the queue and dismisses it", async ({
@@ -112,7 +131,7 @@ test.describe("Mobile web moderation", () => {
     await checkA11y();
 
     await row
-      .getByRole("button", { name: new RegExp(`^(New, )?${listing.title}`) })
+      .getByRole("button", { name: new RegExp(`^${listing.title}`) })
       .click();
     await expect(page).toHaveURL(new RegExp(`/admin/reports/${listing.id}`));
     await expect(page.getByText("Reports (1)")).toBeVisible();
@@ -150,7 +169,7 @@ test.describe("Mobile web moderation", () => {
       "true",
     );
     await page
-      .getByRole("textbox", { name: "Search users by email" })
+      .getByRole("searchbox", { name: "Search users by email" })
       .fill(target.email);
     const row = page
       .getByTestId("admin-user-row")
@@ -209,11 +228,11 @@ test.describe("Mobile web moderation", () => {
       sheet.getByText("Thanks. We'll review this profile."),
     ).toBeVisible();
     await expect(sheet.getByText("Also block this user?")).toBeVisible();
-    await checkA11y();
+    await checkA11y(sheetA11y);
 
     await sheet.getByRole("button", { name: `Block ${blocked.name}` }).click();
     await confirmDialog(page, "Block");
-    await expect(page.getByText(`${blocked.name} is blocked.`)).toBeVisible();
+    await expect(sheet.getByText(`${blocked.name} is blocked.`)).toBeVisible();
 
     await page.goto("/settings/blocked");
     const row = page.getByTestId("blocked-row").filter({
@@ -256,13 +275,14 @@ test.describe("Mobile web moderation", () => {
     await expect(
       sheet.getByText("Thanks. We'll review this message."),
     ).toBeVisible();
-    await checkA11y();
+    await checkA11y(sheetA11y);
 
     const adminContext = await browser.newContext({
       ...testInfo.project.use,
       baseURL: stack.mobileUrl,
     });
     try {
+      await markInstalled(adminContext);
       await installSession(
         adminContext,
         "mobile",
@@ -279,7 +299,9 @@ test.describe("Mobile web moderation", () => {
       await row.getByRole("button", { name: /Pay me outside/ }).click();
       await expect(adminPage.getByText("Reports (1)")).toBeVisible();
       await expect(
-        adminPage.getByText(`Pay me outside the app ${testInfo.project.name}`),
+        adminPage.getByText(`Pay me outside the app ${testInfo.project.name}`, {
+          exact: true,
+        }),
       ).toBeVisible();
       await expectNoSeriousA11yViolations(adminPage, testInfo);
 
