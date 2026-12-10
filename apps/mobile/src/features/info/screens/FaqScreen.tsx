@@ -2,9 +2,8 @@ import { type Href, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { haptics } from "@/platform/haptics";
-import { openUrl } from "@/platform/linking";
 import { Button, Icon, ScreenScroll, Text } from "@/ui";
-import { faqs, SUPPORT_EMAIL } from "../model/content";
+import { faqs } from "../model/content";
 
 export function FaqScreen() {
   const router = useRouter();
@@ -59,16 +58,8 @@ export function FaqScreen() {
       </View>
       <View className="gap-2">
         <Text variant="headline" accessibilityRole="header">
-          Still need help?
+          Selling rules
         </Text>
-        <Button
-          label="Contact support"
-          variant="tinted"
-          icon="mail"
-          fullWidth
-          accessibilityLabel={`Contact support at ${SUPPORT_EMAIL}`}
-          onPress={() => void openUrl(`mailto:${SUPPORT_EMAIL}`)}
-        />
         <Button
           label="What you can't sell"
           variant="plain"

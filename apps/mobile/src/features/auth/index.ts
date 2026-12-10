@@ -1,4 +1,4 @@
-export { authCopy, SUPPORT_EMAIL } from "./model/copy";
+export { authCopy } from "./model/copy";
 export {
   type CheckEmailReason,
   parseCheckEmailReason,

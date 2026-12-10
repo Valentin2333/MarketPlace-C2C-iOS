@@ -180,8 +180,8 @@ describe("SessionGate", () => {
 
     expect(screen.getByText("Your account is suspended.")).toBeOnTheScreen();
     expect(
-      screen.getByRole("button", { name: "Contact support" }),
-    ).toBeOnTheScreen();
+      screen.queryByRole("button", { name: "Contact support" }),
+    ).toBeNull();
     expect(screen.getByRole("button", { name: "Log out" })).toBeOnTheScreen();
   });
 

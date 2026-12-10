@@ -2,10 +2,6 @@ import type { Href } from "expo-router";
 
 export type ReportKind = "listing" | "user" | "message";
 
-export const SUPPORT_EMAIL = "support@marketplace.bg";
-
-export const REPORT_PROBLEM_HREF = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Report a problem")}`;
-
 export const BLOCKED_USERS_HREF = "/settings/blocked" as Href;
 
 export const MODERATION_HREF = "/admin" as Href;
