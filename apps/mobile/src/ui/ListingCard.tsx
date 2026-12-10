@@ -1,64 +1,53 @@
-import { formatPrice } from "@marketplace/shared";
 import { Image } from "expo-image";
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import { View } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withSequence,
-  withSpring,
-  withTiming,
-} from "react-native-reanimated";
-import { durations, hitSlopFor, springs } from "@/theme";
+import { durations } from "@/theme";
+import { Badge, type BadgeTone } from "./Badge";
 import { contextMenuProps, type MenuAction } from "./ContextMenu";
 import { cx, placeholderKeys } from "./cx";
 import { Icon } from "./Icon";
-import { deviceLocale } from "./locale";
 import { PressableScale } from "./PressableScale";
 import { Skeleton, SkeletonGroup } from "./Skeleton";
 import { Text } from "./Text";
 
 export type ListingCardProps = {
   title: string;
-  price: number | null;
+  priceText: string;
   city?: string | null;
   imageUrl?: string | null;
-  locale?: string;
-  priceOnRequestLabel?: string;
   onPress?: () => void;
   accessory?: ReactNode;
   menuActions?: readonly MenuAction[];
   accessibilityHint?: string;
-  badge?: ReactNode;
+  badgeLabel?: string;
+  badgeTone?: BadgeTone;
   className?: string;
   testID?: string;
 };
 
 export function listingCardLabel(
   title: string,
-  price: string,
+  priceText: string,
   city?: string | null,
+  badgeLabel?: string,
 ): string {
-  return [title, price, city].filter(Boolean).join(", ");
+  return [title, priceText, city, badgeLabel].filter(Boolean).join(", ");
 }
 
-export function ListingCard({
+function ListingCardView({
   title,
-  price,
+  priceText,
   city,
   imageUrl,
-  locale = deviceLocale(),
-  priceOnRequestLabel,
   onPress,
   accessory,
   menuActions,
   accessibilityHint = "Opens the listing",
-  badge,
+  badgeLabel,
+  badgeTone = "tint",
   className,
   testID,
 }: ListingCardProps) {
-  const priceText = formatPrice(price, locale, priceOnRequestLabel);
   return (
     <View className={cx("flex-1", className)}>
       <PressableScale
@@ -66,7 +55,12 @@ export function ListingCard({
         haptic="none"
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={listingCardLabel(title, priceText, city)}
+        accessibilityLabel={listingCardLabel(
+          title,
+          priceText,
+          city,
+          badgeLabel,
+        )}
         accessibilityHint={accessibilityHint}
         {...contextMenuProps(menuActions, title)}
         className="gap-2"
@@ -90,8 +84,10 @@ export function ListingCard({
               <Icon name="photo" size={32} color="labelTertiary" />
             </View>
           )}
-          {badge ? (
-            <View className="absolute top-2 left-2">{badge}</View>
+          {badgeLabel ? (
+            <View className="absolute top-2 left-2">
+              <Badge label={badgeLabel} tone={badgeTone} />
+            </View>
           ) : null}
         </View>
         <View className="gap-0.5 px-0.5">
@@ -123,71 +119,7 @@ export function ListingCard({
   );
 }
 
-export type HeartButtonProps = {
-  favorited: boolean;
-  onToggle: (next: boolean) => void;
-  addLabel?: string;
-  removeLabel?: string;
-  disabled?: boolean;
-  variant?: "glass" | "plain";
-};
-
-export function HeartButton({
-  favorited,
-  onToggle,
-  addLabel = "Add to favorites",
-  removeLabel = "Remove from favorites",
-  disabled = false,
-  variant = "glass",
-}: HeartButtonProps) {
-  const reduceMotion = useReducedMotion();
-  const pulse = useSharedValue(1);
-  const animatedStyle = useAnimatedStyle(() =>
-    reduceMotion
-      ? { opacity: pulse.value }
-      : { transform: [{ scale: pulse.value }] },
-  );
-
-  const toggle = () => {
-    const next = !favorited;
-    if (reduceMotion) {
-      pulse.value = withSequence(
-        withTiming(0.5, { duration: durations.fast / 2 }),
-        withTiming(1, { duration: durations.fast / 2 }),
-      );
-    } else if (next) {
-      pulse.value = withSequence(
-        withTiming(1.25, { duration: durations.fast / 2 }),
-        withSpring(1, springs.bouncy),
-      );
-    }
-    onToggle(next);
-  };
-
-  return (
-    <PressableScale
-      haptic={favorited ? "light" : "medium"}
-      disabled={disabled}
-      onPress={toggle}
-      hitSlop={hitSlopFor(32)}
-      accessibilityRole="button"
-      accessibilityLabel={favorited ? removeLabel : addLabel}
-      accessibilityState={{ selected: favorited, disabled }}
-      className={cx(
-        "h-8 w-8 items-center justify-center rounded-full",
-        variant === "glass" && "border border-separator bg-glass",
-      )}
-    >
-      <Animated.View style={animatedStyle}>
-        <Icon
-          name={favorited ? "heart.fill" : "heart"}
-          size={18}
-          color={favorited ? "danger" : "label"}
-        />
-      </Animated.View>
-    </PressableScale>
-  );
-}
+export const ListingCard = memo(ListingCardView);
 
 export function ListingCardSkeleton() {
   return (

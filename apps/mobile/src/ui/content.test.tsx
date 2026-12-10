@@ -5,8 +5,9 @@ import { Badge, formatCount } from "./Badge";
 import { Card } from "./Card";
 import { MoreButton } from "./ContextMenu";
 import { GlassSurface } from "./GlassSurface";
+import { HeartButton } from "./HeartButton";
 import { Icon } from "./Icon";
-import { HeartButton, ListingCard, listingCardLabel } from "./ListingCard";
+import { ListingCard, listingCardLabel } from "./ListingCard";
 import { Skeleton, SkeletonList } from "./Skeleton";
 import { Text } from "./Text";
 import { expectMinTarget } from "./testing";
@@ -16,27 +17,27 @@ jest.mock("@/platform/haptics", () => ({
 }));
 
 describe("ListingCard", () => {
-  it("announces title, formatted price and city as one button", async () => {
+  it("announces title, price, city and badge as one button", async () => {
     const onPress = jest.fn();
     await render(
       <ListingCard
         title="Road bike"
-        price={1200}
+        priceText="€1,200.00"
         city="Sofia"
-        locale="en-US"
+        badgeLabel="New"
         onPress={onPress}
       />,
     );
     const card = screen.getByRole("button", {
-      name: "Road bike, €1,200.00, Sofia",
+      name: "Road bike, €1,200.00, Sofia, New",
     });
     expect(card.props.accessibilityHint).toBe("Opens the listing");
     await fireEvent.press(card);
     expect(onPress).toHaveBeenCalled();
   });
 
-  it("shows the price-on-request copy when the price is missing", async () => {
-    await render(<ListingCard title="Lamp" price={null} locale="en-US" />);
+  it("renders the price text it is given", async () => {
+    await render(<ListingCard title="Lamp" priceText="Price on request" />);
     expect(screen.getByText("Price on request")).toBeOnTheScreen();
   });
 
@@ -45,8 +46,7 @@ describe("ListingCard", () => {
     await render(
       <ListingCard
         title="Lamp"
-        price={10}
-        locale="en-US"
+        priceText="€10.00"
         menuActions={[{ key: "share", label: "Share", onPress: onShare }]}
       />,
     );
@@ -64,8 +64,7 @@ describe("ListingCard", () => {
     await render(
       <ListingCard
         title="Lamp"
-        price={10}
-        locale="en-US"
+        priceText="€10.00"
         accessory={<HeartButton favorited={false} onToggle={jest.fn()} />}
       />,
     );

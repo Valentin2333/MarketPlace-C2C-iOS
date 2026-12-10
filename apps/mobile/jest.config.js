@@ -9,6 +9,7 @@ const transformedPackages = [
   "react-navigation",
   "@react-navigation",
   "@sentry/react-native",
+  "@shopify/flash-list",
   "uniwind",
 ];
 
