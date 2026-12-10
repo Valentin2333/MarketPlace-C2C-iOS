@@ -5,6 +5,7 @@ import { Pressable, View } from "react-native";
 import {
   Badge,
   contextMenuProps,
+  formatCount,
   Icon,
   type MenuAction,
   MoreButton,
@@ -104,12 +105,13 @@ function ConversationRowBase({
           listingTitle,
           preview,
           time,
-          unread,
+          unread: unread > 0 ? formatCount(unread) : null,
         })}
         onPress={() => onOpen(conversation)}
         className="min-h-[76px] flex-1 flex-row items-center gap-3 py-3 pl-4 active:bg-fill web:hover:bg-fill web:focus-visible:bg-fill web:outline-none"
       >
         <View
+          aria-hidden
           className="items-center justify-center overflow-hidden rounded-md bg-fill"
           style={{ width: THUMB, height: THUMB }}
         >
@@ -121,12 +123,13 @@ function ConversationRowBase({
               cachePolicy="memory-disk"
               recyclingKey={imageUrl}
               accessible={false}
+              alt=""
             />
           ) : (
             <Icon name="box" size={24} color="labelTertiary" />
           )}
         </View>
-        <View className="flex-1 gap-0.5">
+        <View aria-hidden className="flex-1 gap-0.5">
           <View className="flex-row items-center gap-2">
             {isUnread ? <Badge dot tone="tint" /> : null}
             <Text
@@ -135,18 +138,18 @@ function ConversationRowBase({
               numberOfLines={1}
               className="flex-1"
             >
-              {name}
+              {`${name} `}
             </Text>
             <Text
               variant="footnote"
               tone={isUnread ? "tint" : "secondary"}
               weight={isUnread ? "semibold" : "regular"}
             >
-              {time}
+              {`${time} `}
             </Text>
           </View>
           <Text variant="subheadline" tone="secondary" numberOfLines={1}>
-            {listingTitle}
+            {`${listingTitle} `}
           </Text>
           <View className="flex-row items-center gap-2">
             <Text
@@ -156,7 +159,7 @@ function ConversationRowBase({
               numberOfLines={1}
               className="flex-1"
             >
-              {preview}
+              {`${preview} `}
             </Text>
             <Badge count={unread} />
           </View>

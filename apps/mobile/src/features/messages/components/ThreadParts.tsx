@@ -64,6 +64,7 @@ export function ListingContextCard({
       className="mx-4 my-2 min-h-14 flex-row items-center gap-3 rounded-lg border border-separator bg-surface px-3 py-2 active:bg-fill web:hover:bg-fill web:outline-none web:focus-visible:ring-2 web:focus-visible:ring-tint"
     >
       <View
+        aria-hidden
         className="items-center justify-center overflow-hidden rounded-sm bg-fill"
         style={{ width: THUMB, height: THUMB }}
       >
@@ -74,6 +75,7 @@ export function ListingContextCard({
             contentFit="cover"
             cachePolicy="memory-disk"
             accessible={false}
+            alt=""
           />
         ) : (
           <Icon name="box" size={18} color="labelTertiary" />

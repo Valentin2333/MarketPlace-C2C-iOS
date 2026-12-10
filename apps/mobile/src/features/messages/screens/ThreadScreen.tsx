@@ -8,7 +8,14 @@ import type { Conversation } from "@marketplace/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { Stack, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -93,19 +100,22 @@ function HeaderTitle({
   onPress?: () => void;
 }) {
   return (
-    <Pressable
-      accessibilityRole={onPress ? "link" : "header"}
-      accessibilityLabel={name}
-      accessibilityHint={onPress ? copy.viewProfile : undefined}
-      disabled={!onPress}
-      onPress={onPress}
-      className="max-w-[240px] flex-row items-center gap-2 web:outline-none web:focus-visible:ring-2 web:focus-visible:ring-tint rounded-full"
-    >
+    <View className="max-w-[240px] flex-row items-center gap-2">
       <Avatar name={name} uri={avatarUrl} size="small" decorative />
-      <Text variant="headline" numberOfLines={1} className="shrink">
-        {name}
-      </Text>
-    </Pressable>
+      <Pressable
+        accessibilityRole={onPress ? "link" : "header"}
+        accessibilityLabel={name}
+        accessibilityHint={onPress ? copy.viewProfile : undefined}
+        disabled={!onPress}
+        onPress={onPress}
+        hitSlop={8}
+        className="shrink rounded-sm web:outline-none web:focus-visible:ring-2 web:focus-visible:ring-tint"
+      >
+        <Text variant="headline" numberOfLines={1}>
+          {name}
+        </Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -415,6 +425,17 @@ function GuestThread() {
   );
 }
 
+function PlainThreadState({ children }: { children: ReactNode }) {
+  return (
+    <View className="flex-1 bg-bg">
+      <Stack.Screen
+        options={{ headerLargeTitle: false, title: copy.chatTitle }}
+      />
+      {children}
+    </View>
+  );
+}
+
 export type ThreadScreenProps = { params: unknown };
 
 export function ThreadScreen({ params }: ThreadScreenProps) {
@@ -430,20 +451,33 @@ export function ThreadScreen({ params }: ThreadScreenProps) {
 
   if (!parsed.success || !valid) {
     return (
-      <ErrorState
-        kind="not_found"
-        copy={{
-          not_found: {
-            title: "Chat not found",
-            body: "This conversation doesn't exist.",
-          },
-        }}
-      />
+      <PlainThreadState>
+        <ErrorState
+          kind="not_found"
+          copy={{
+            not_found: {
+              title: copy.chatNotFoundTitle,
+              body: copy.chatNotFoundBody,
+            },
+          }}
+        />
+      </PlainThreadState>
     );
   }
-  if (status === "restoring") return <ThreadSkeleton />;
-  if (status !== "signedIn") return <GuestThread />;
-  if (self) return <ThreadSkeleton />;
+  if (status === "restoring" || self) {
+    return (
+      <PlainThreadState>
+        <ThreadSkeleton />
+      </PlainThreadState>
+    );
+  }
+  if (status !== "signedIn") {
+    return (
+      <PlainThreadState>
+        <GuestThread />
+      </PlainThreadState>
+    );
+  }
   return (
     <ThreadView
       listingId={parsed.data.listingId}

@@ -151,9 +151,9 @@ describe("labels", () => {
         listingTitle: "Bike",
         preview: "Hi",
         time: "5m",
-        unread: 2,
+        unread: "2",
       }),
-    ).toBe("Maria, Bike, Hi, 5m, unread, 2");
+    ).toBe("Maria, 5m, Bike, Hi, 2 unread");
   });
 });
 
