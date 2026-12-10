@@ -1,4 +1,4 @@
-import { queryKeys } from "@marketplace/api-client/query";
+import { applyRealtimeEvent, queryKeys } from "@marketplace/api-client/query";
 import {
   act,
   fireEvent,
@@ -6,6 +6,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
+import type { RealtimeContextPatch } from "@/data";
 import type { TestAppData } from "@/data/testing";
 import {
   conversation,
@@ -55,6 +56,14 @@ jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => ({
 
 jest.mock("expo-clipboard", () => ({
   setStringAsync: jest.fn(async () => true),
+}));
+
+let mockFallback = { polling: false, reconnecting: false };
+
+jest.mock("../hooks/useEnvironment", () => ({
+  ...jest.requireActual("../hooks/useEnvironment"),
+  THREAD_POLL_MS: 150,
+  useRealtimeFallback: () => mockFallback,
 }));
 
 jest.mock("@/platform/haptics", () => ({
@@ -120,6 +129,7 @@ function signIn() {
 }
 
 beforeEach(() => {
+  mockFallback = { polling: false, reconnecting: false };
   mockPush.mockClear();
   mockReplace.mockClear();
   mockRequireAuth.mockClear();
@@ -137,8 +147,12 @@ async function renderInbox(routes: Routes) {
   );
 }
 
-async function renderThread(routes: Routes) {
+async function renderThread(
+  routes: Routes,
+  prepare?: (app: TestAppData) => void,
+) {
   app = createMessagesApp({ ...baseThreadRoutes, ...routes });
+  prepare?.(app);
   await render(
     <TestProviders app={app}>
       <ThreadScreen params={{ listingId, otherId }} />
@@ -390,6 +404,8 @@ describe("ThreadScreen", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Send" }));
     expect(await screen.findByTestId("blocked-banner")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+    expect(screen.queryByText("Hi")).toBeNull();
+    expect(screen.queryByRole("button", { name: /retry/i })).toBeNull();
   });
 
   it("loads older messages when scrolling to the top", async () => {
@@ -414,6 +430,145 @@ describe("ThreadScreen", () => {
     await fireEvent(screen.getByTestId("thread-list"), "endReached");
     expect(await screen.findByText("Hello there")).toBeOnTheScreen();
     expect(screen.getByText("Yes, it is.")).toBeOnTheScreen();
+  });
+
+  it("keeps the composer disabled until the thread has loaded", async () => {
+    await renderThread({
+      [`GET ${threadPath}`]: () => new Promise(() => undefined),
+    });
+    await fireEvent.changeText(screen.getByLabelText("Message"), "Hello");
+    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+  });
+
+  it("marks read once per incoming message, also when it arrives live", async () => {
+    const contexts: RealtimeContextPatch[] = [];
+    await renderThread(
+      { [`GET ${threadPath}`]: { status: 200, body: { messages: history } } },
+      (created) => {
+        const original = created.data.realtime.setContext;
+        jest
+          .spyOn(created.data.realtime, "setContext")
+          .mockImplementation((patch) => {
+            contexts.push(patch);
+            original(patch);
+          });
+      },
+    );
+    const patches = () =>
+      app.fetch.calls.filter((call) => call === `PATCH ${threadPath}/read`)
+        .length;
+    await screen.findByText("Yes, it is.");
+    await waitFor(() => expect(patches()).toBe(1));
+
+    const focused = contexts.findLast((patch) => patch.focusedThread);
+    expect(focused?.focusedThread).toEqual({ listingId, otherId });
+    await act(async () => {
+      applyRealtimeEvent(
+        app.data.queryClient,
+        {
+          event: "message:new",
+          payload: {
+            listingId,
+            message: message(
+              5,
+              "other",
+              "Still there?",
+              new Date().toISOString(),
+            ),
+          },
+        },
+        { ...focused, meId: me.id, isAdmin: false },
+      );
+    });
+    expect(await screen.findByText("Still there?")).toBeOnTheScreen();
+    await waitFor(() => expect(patches()).toBe(2));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(patches()).toBe(2);
+  });
+
+  it("does not mark read when nothing came from the other person", async () => {
+    await renderThread({
+      [`GET ${threadPath}`]: {
+        status: 200,
+        body: { messages: [history[1]] },
+      },
+    });
+    await screen.findByText("Yes, it is.");
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(app.fetch.calls).not.toContain(`PATCH ${threadPath}/read`);
+  });
+
+  it("keeps a live message that arrives during the first load", async () => {
+    let answer: (() => void) | undefined;
+    await renderThread({
+      [`GET ${threadPath}`]: () =>
+        new Promise((resolve) => {
+          answer = () => resolve({ status: 200, body: { messages: history } });
+        }),
+    });
+    await waitFor(() => expect(answer).toBeDefined());
+    await act(async () => {
+      applyRealtimeEvent(
+        app.data.queryClient,
+        {
+          event: "message:new",
+          payload: {
+            listingId,
+            message: message(
+              6,
+              "other",
+              "Are you there?",
+              "2026-12-09T10:07:00.000Z",
+            ),
+          },
+        },
+        { meId: me.id, isAdmin: false },
+      );
+    });
+    await act(async () => answer?.());
+    expect(await screen.findByText("Are you there?")).toBeOnTheScreen();
+    expect(screen.getByText("Yes, it is.")).toBeOnTheScreen();
+  });
+
+  it("polls only the newest page, once per tick, after older pages load", async () => {
+    const older = message(
+      0,
+      "other",
+      "Hello there",
+      "2026-12-08T09:00:00.000Z",
+    );
+    let calls = 0;
+    await renderThread({
+      [`GET ${threadPath}`]: () => {
+        calls += 1;
+        return calls === 2
+          ? { status: 200, body: { messages: [older], nextCursor: null } }
+          : { status: 200, body: { messages: history, nextCursor: "c1" } };
+      },
+    });
+    await screen.findByText("Yes, it is.");
+    await fireEvent(screen.getByTestId("thread-list"), "endReached");
+    await screen.findByText("Hello there");
+    expect(calls).toBe(2);
+
+    mockFallback = { polling: true, reconnecting: false };
+    await screen.rerender(
+      <TestProviders app={app}>
+        <ThreadScreen params={{ listingId, otherId }} />
+      </TestProviders>,
+    );
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    });
+    mockFallback = { polling: false, reconnecting: false };
+    const ticks = calls - 2;
+    expect(ticks).toBeGreaterThanOrEqual(2);
+    expect(ticks).toBeLessThanOrEqual(4);
+    expect(screen.getByText("Hello there")).toBeOnTheScreen();
   });
 
   it("rejects malformed ids with a not-found state", async () => {
