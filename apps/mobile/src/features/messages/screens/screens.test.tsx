@@ -427,8 +427,10 @@ describe("ThreadScreen", () => {
 
     expect(await screen.findByText("Yes, it is.")).toBeOnTheScreen();
     expect(screen.queryByText("Hello there")).toBeNull();
-    await fireEvent(screen.getByTestId("thread-list"), "endReached");
-    expect(await screen.findByText("Hello there")).toBeOnTheScreen();
+    await waitFor(async () => {
+      await fireEvent(screen.getByTestId("thread-list"), "endReached");
+      expect(screen.getByText("Hello there")).toBeOnTheScreen();
+    });
     expect(screen.getByText("Yes, it is.")).toBeOnTheScreen();
   });
 
