@@ -110,7 +110,7 @@ sequenceDiagram
 | Environment | `EMAIL_LINK_BASE_URL` (BC-02) | Link opens | Result |
 |---|---|---|---|
 | Production | unset → `FRONTEND_ORIGIN` (this project's production web app; domain TBD, owner decision) | The web app's `/verify-email` page | Verified and signed in **on the web**; the iOS user logs in on AUT-03 |
-| Demo | `https://marketplace-mobile.vercel.app` | The Expo web preview's AUT-06 route | Verified and signed in in the browser preview; the iOS user logs in |
+| Demo | `https://marketplace-c2c-ios-mobile.vercel.app` | The Expo web preview's AUT-06 route | Verified and signed in in the browser preview; the iOS user logs in |
 | Later (R-02, paid account) | same host + AASA + Associated Domains | The app (AUT-06 in the auth sheet) | Signed in on the device |
 
 - Confirm signs in **wherever the link opens** (`backend.md` gap #11). A login-less confirm (`{ login: false }`) is roadmap R-06.
@@ -263,7 +263,7 @@ sequenceDiagram
         API-->>App: error
         App->>App: clear session, guest, toast You were logged out
     else network error or Render waking
-        App->>App: keep cached session read-only, Waking up the server caption
+        App->>App: keep cached session read-only, "Starting the server" banner
     end
 ```
 

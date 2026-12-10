@@ -119,7 +119,7 @@ flowchart LR
 | Inbox row | `button` | "{name}, {listing title}, {last message}, {time}" + ", unread" | — | "Delete chat", "Report user", "Block" (**Proposed**). Swipe actions are also exposed as custom actions. |
 | Tab with badge | native tab | "Inbox" + badge value | The native tab bar reads the badge | — |
 | Filters button | `button` | "Filters, 2 active" (`copy-and-tone.md` §2) | — | — |
-| Toast | live region | The toast text | Announced with `AccessibilityInfo.announceForAccessibility`. Toasts with an action (Undo) **stay until dismissed while VoiceOver is on**, instead of 4 s (WCAG 2.2.1). | Action button |
+| Toast | live region | The toast text | Announced with `AccessibilityInfo.announceForAccessibility`. A toast hides after 5 s or when swiped away, and has no close button. Toasts with an action (Undo) **stay until dismissed while VoiceOver is on** (WCAG 2.2.1); only then does a close button appear. | Action button |
 | Sheets and modals | — | Title gets focus on open | `accessibilityViewIsModal` on custom sheets; focus returns to the opener on close | Escape / two-finger Z-scrub closes |
 | Form field | — | "{label}" + error text when invalid | The first invalid field gets focus on submit (`flows.md` §10) | — |
 | Section titles | `header` | Title | Rotor navigation by headings | — |

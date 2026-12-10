@@ -290,7 +290,7 @@ flowchart TD
 
 ## 12. Render cold start
 
-The demo API runs on Render free. It spins down after 15 idle minutes and takes "about one minute" to wake. Neon suspends compute after 5 idle minutes (`stack-and-hosting.md` §7; [ADR 0013](../adr/0013-demo-hosting.md)).
+The demo API (https://marketplace-c2c-ios.onrender.com) runs on Render free. It spins down after 15 idle minutes, so the first request after a pause can take about 30–60 s. Neon suspends compute after 5 idle minutes; the database is shared with the original website, so the website's traffic can keep it awake (`stack-and-hosting.md` §7; [ADR 0013](../adr/0013-demo-hosting.md)).
 
 ```mermaid
 sequenceDiagram
@@ -317,7 +317,7 @@ sequenceDiagram
 | Splash (SYS-01) | Held for **at most 3 s** (lead decision 4). The app starts from the cached user (the SecureStore session snapshot `{ id, role, name, avatarUrl }`, §11) and revalidates `GET /auth/me` in the background, so a 30–60 s Render wake never freezes the splash. A `banned` role in the snapshot renders SYS-02 at once; a ban found by the background check swaps to SYS-02 then. |
 | Default request timeout | 15 s (`AbortController` in api-client). `flows.md` §23 and `journeys.md` E9 use the same values. |
 | Timeout while `serverWaking` | 60 s, for every request. These timeouts don't use up retries. |
-| Caption | `copy:coldStart` ("Waking up the server") once any request has been pending for 4 s (`screen-inventory.md` §1), shown over skeletons after the splash has gone |
+| Caption | `copy:coldStart` ("Starting the server, this can take up to a minute…") once any request has been pending for 3 s (`screen-inventory.md` §1), shown over skeletons after the splash has gone |
 | Give up | 60 s → `ErrorState` (E9) with Try again, which re-runs the warm-up |
 | Warm-up triggers | App launch; foreground after > 10 min since the last successful response (*tune*) |
 | `deep=1` | Wakes Neon as well as Render (BC-16). A 503 `degraded` keeps `serverWaking` on and polls every 5 s until 60 s have passed. |

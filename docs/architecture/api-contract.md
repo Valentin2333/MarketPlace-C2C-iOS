@@ -7,7 +7,7 @@
 
 | Topic | Contract today | Mobile rule |
 |---|---|---|
-| Base URL | No prefix, no version. REST and WS share one host and port (`backend.md` §0) | `EXPO_PUBLIC_API_URL` (demo `https://marketplace-api-demo.onrender.com`), `EXPO_PUBLIC_WS_URL` (`wss://…/ws`). HTTPS/WSS only ([security.md](security.md)) |
+| Base URL | No prefix, no version. REST and WS share one host and port (`backend.md` §0) | `EXPO_PUBLIC_API_URL` (demo `https://marketplace-c2c-ios.onrender.com`), `EXPO_PUBLIC_WS_URL` (`wss://…/ws`). HTTPS/WSS only ([security.md](security.md)) |
 | Bodies | JSON only (`express.json()`, 100 kB, top level object/array). Without `Content-Type: application/json` the body is `undefined` and the call fails with 400 | api-client always sets the header when it sends a body. Only `POST /uploads` is multipart (field `file`) |
 | Auth | `Authorization: Bearer <access JWT>`, HS256, **15 min**, payload `{ sub, role }` (`backend.md` §3.1). Prefix is case-sensitive | Token from the token store ([auth.md](auth.md)). Refresh proactively when < 120 s remain |
 | Refresh token | Opaque 96 hex chars, 30 days sliding, rotated on every refresh, sent in the **JSON body** of `/auth/refresh` and `/auth/logout`. **No cookies** (`backend.md` §3.2) | Single-flight refresh, retry the original request once ([auth.md](auth.md)) |
@@ -25,9 +25,9 @@
 | `code` | Status | Where | Since | Client treatment |
 |---|---|---|---|---|
 | `EMAIL_NOT_VERIFIED` | 403 | `POST /auth/login` after a correct password (`backend.md` §1.2) | **Today** | "Verify your email" banner with Resend (AUT-01) |
-| `ACCOUNT_BANNED` | 403 | Every write behind `requireAuth` | BC-19 (**Proposed**) | Suspended screen SYS-02 |
-| `USER_BLOCKED` | 403 | `POST /messages/:l/:o` between a blocked pair | BC-22 (**Proposed**) | Inline in INB-02, composer disabled |
-| `CONTENT_REJECTED` | 400 (+ `field`) | `POST /listings`, `PUT /listings/:id`, `POST /messages/:l/:o` | BC-24 (**Proposed**, flag off) | Inline error on `field` |
+| `ACCOUNT_BANNED` | 403 | Every write behind `requireAuth` | BC-19 (built) | Suspended screen SYS-02 |
+| `USER_BLOCKED` | 403 | `POST /messages/:l/:o` between a blocked pair | BC-22 (built) | Inline in INB-02, composer disabled |
+| `CONTENT_REJECTED` | 400 (+ `field`) | `POST /listings`, `PUT /listings/:id`, `POST /messages/:l/:o` | BC-24 (built, flag off by default) | Inline error on `field` |
 | (none) | 401 | `requireAuth`: `"Authentication required"` / `"Invalid or expired token"` | Today | Refresh once, then the re-auth sheet |
 | (none) | 403 | `requireAdmin`: `"Admin access required"` | Today | Leave the admin area, refetch `/auth/me` (`flows.md` §23) |
 

@@ -130,11 +130,12 @@ Mapped to **MASVS v2.1.0**, the latest release per the GitHub releases API (tag 
 | Upgrade path | HttpOnly `Secure` `SameSite` refresh cookie through a Vercel rewrite proxy to the API (roadmap R-03) |
 | Desktop presentation | CSS phone frame / 480 px column around the app, never an iframe, so `frame-ancestors 'none'` holds |
 
-Headers in `apps/mobile/vercel.json` (all routes):
+Headers configured in `apps/mobile/vercel.json` for the web demo at https://marketplace-c2c-ios-mobile.vercel.app (2026-12-10). The CSP allows any `*.onrender.com` host for the API, and one R2 public host for images:
 
 | Header | Value |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://accounts.google.com/gsi/client; connect-src 'self' https://marketplace-api-demo.onrender.com wss://marketplace-api-demo.onrender.com https://*.ingest.sentry.io https://accounts.google.com/gsi/; img-src 'self' data: blob: https://<r2-public-host> https://lh3.googleusercontent.com; frame-src https://challenges.cloudflare.com https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'` |
+| `Content-Security-Policy` (every path except `/turnstile`) | `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://*.onrender.com wss://*.onrender.com; img-src 'self' data: blob: https://<r2-public-host> https://lh3.googleusercontent.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'` |
+| `Content-Security-Policy` (`/turnstile`) | `default-src 'none'`, the page script by hash plus `https://challenges.cloudflare.com`, `frame-ancestors 'none'`, `form-action 'none'` |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
@@ -144,8 +145,8 @@ Headers in `apps/mobile/vercel.json` (all routes):
 |---|---|
 | `'unsafe-inline'` for styles | react-native-web and the styling library inject `<style>` rules and inline `style` attributes at runtime |
 | No `'unsafe-inline'` for scripts | Expo's single-page export loads scripts by `src`; the §3.1 check fails the build if an inline script appears |
-| Google paths | Google Identity Services script, iframe, XHR and stylesheet paths; confirm against Google's current CSP guidance when Google sign-in is wired up |
-| Sentry host | Adjust to the project's ingest host (EU projects use a regional host) |
+| Google paths | None needed. The app signs in with Google through `expo-auth-session` (a Google sign-in window that returns an ID token), not the Google Identity Services script. Only `lh3.googleusercontent.com` is allowed, for avatars |
+| Sentry host | Not in `connect-src` yet. Add the project's ingest host (EU projects use a regional host) when a Sentry DSN is set |
 
 ## 5. Pre-submission security checklist
 
