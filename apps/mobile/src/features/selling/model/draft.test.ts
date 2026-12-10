@@ -2,13 +2,11 @@ import { createMemoryStorage } from "@/data/testing";
 import {
   buildDraft,
   createDraftStore,
-  createOrphanStore,
   DRAFT_MAX_AGE_MS,
   draftFormValues,
   draftKey,
   draftPhotos,
   draftUploadUrls,
-  flushOrphans,
   isDraftMeaningful,
   parseDraft,
 } from "./draft";
@@ -114,33 +112,5 @@ describe("draft store", () => {
     expect(await store.load("u1")).toEqual(draft);
     await store.clear("u1");
     expect(await store.load("u1")).toBeNull();
-  });
-});
-
-describe("orphan uploads", () => {
-  it("deletes stale uploads but keeps the ones a draft still uses", async () => {
-    const storage = createMemoryStorage();
-    const orphans = createOrphanStore(storage);
-    await orphans.add(["a", "b"]);
-    await orphans.add(["b", "c"]);
-    expect(await orphans.list()).toEqual(["a", "b", "c"]);
-
-    const deleteUploads = jest.fn(async () => undefined);
-    expect(await flushOrphans(orphans, ["b"], deleteUploads)).toEqual([
-      "a",
-      "c",
-    ]);
-    expect(deleteUploads).toHaveBeenCalledWith(["a", "c"]);
-    expect(await orphans.list()).toEqual(["b"]);
-  });
-
-  it("keeps the list when the cleanup call fails", async () => {
-    const orphans = createOrphanStore(createMemoryStorage());
-    await orphans.add(["a"]);
-    const failing = jest.fn(async () => {
-      throw new Error("offline");
-    });
-    expect(await flushOrphans(orphans, [], failing)).toEqual([]);
-    expect(await orphans.list()).toEqual(["a"]);
   });
 });

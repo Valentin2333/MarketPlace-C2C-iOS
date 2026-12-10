@@ -5,6 +5,7 @@ import { type ReactElement, useCallback, useEffect, useMemo } from "react";
 import { FlatList, Platform, View } from "react-native";
 import { usePaginationOptions } from "@/data";
 import { useRequireAuth, useSession } from "@/features/session";
+import { useIsOnline } from "@/platform/network";
 import {
   Button,
   bottomBarClearance,
@@ -19,11 +20,17 @@ import {
   Text,
 } from "@/ui";
 import { MyListingRow } from "../components/MyListingRow";
-import { draftStore, orphanStore } from "../hooks/stores";
-import { useIsOnline } from "../hooks/useIsOnline";
+import { userListingImageUrls } from "../hooks/serverImages";
+import {
+  claimLaunchFlush,
+  draftStore,
+  LAUNCH_ID,
+  orphanStore,
+} from "../hooks/stores";
 import { useListingActions } from "../hooks/useListingActions";
 import { sellCopy } from "../model/copy";
-import { draftUploadUrls, flushOrphans } from "../model/draft";
+import { draftUploadUrls } from "../model/draft";
+import { flushOrphans } from "../model/orphans";
 import { listingHref, NEW_LISTING_PATH } from "./CreateListingScreen";
 
 const SELL_PATH = "/sell";
@@ -91,17 +98,20 @@ function SignedInSell({ userId }: { userId: string }) {
   );
 
   useEffect(() => {
-    if (!online) return;
-    let active = true;
-    draftStore.load(userId).then((draft) => {
-      if (!active) return;
-      flushOrphans(orphanStore, draftUploadUrls(draft), (urls) =>
-        api.uploads.delete(urls),
-      );
-    });
-    return () => {
-      active = false;
-    };
+    if (!online || !claimLaunchFlush(userId)) return;
+    draftStore
+      .load(userId)
+      .then((draft) =>
+        flushOrphans({
+          store: orphanStore,
+          userId,
+          sessionId: LAUNCH_ID,
+          keep: draftUploadUrls(draft),
+          usedUrls: () => userListingImageUrls(api, userId),
+          deleteUploads: (urls) => api.uploads.delete(urls),
+        }),
+      )
+      .catch(() => undefined);
   }, [api, online, userId]);
 
   const openNew = useCallback(() => router.push(NEW_LISTING_PATH), [router]);

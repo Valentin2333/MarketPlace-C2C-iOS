@@ -1,8 +1,21 @@
 import { keyValueStorage } from "@/platform/storage";
-import { createDraftStore, createOrphanStore } from "../model/draft";
+import { createDraftStore } from "../model/draft";
+import { createOrphanStore } from "../model/orphans";
 
 export const draftStore = createDraftStore(keyValueStorage);
 export const orphanStore = createOrphanStore(keyValueStorage);
+
+export const LAUNCH_ID = `launch-${Date.now().toString(36)}-${Math.random()
+  .toString(36)
+  .slice(2, 10)}`;
+
+const flushedUsers = new Set<string>();
+
+export function claimLaunchFlush(userId: string): boolean {
+  if (flushedUsers.has(userId)) return false;
+  flushedUsers.add(userId);
+  return true;
+}
 
 let keySeed = 0;
 
