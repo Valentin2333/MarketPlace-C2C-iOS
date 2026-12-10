@@ -9,6 +9,8 @@ const EAS_PROJECT_ID = "00000000-0000-0000-0000-000000000000";
 
 const appEnv = process.env.EXPO_PUBLIC_APP_ENV?.trim() ?? "";
 
+const appleSignIn = process.env.EXPO_PUBLIC_APPLE_SIGN_IN === "true";
+
 if (variant !== "development" && (appEnv === "" || appEnv === "local")) {
   throw new Error(
     `APP_VARIANT=${variant} needs EXPO_PUBLIC_APP_ENV set to demo, staging or production, not "${appEnv || "unset"}"`,
@@ -56,6 +58,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     bundleIdentifier: identity[variant].bundleIdentifier,
     supportsTablet: false,
+    ...(appleSignIn ? { usesAppleSignIn: true } : {}),
     config: { usesNonExemptEncryption: false },
     privacyManifests: {
       NSPrivacyTracking: false,
@@ -90,6 +93,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     ["@sentry/react-native/expo", { url: "https://sentry.io/" }],
+    ...(appleSignIn ? ["expo-apple-authentication"] : []),
   ],
   experiments: { typedRoutes: true, reactCompiler: true },
   runtimeVersion: { policy: "fingerprint" },

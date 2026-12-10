@@ -66,6 +66,26 @@ describe("resolveSocialButtons", () => {
   });
 });
 
+describe("Apple build flag", () => {
+  const mockedEnv = (
+    jest.requireMock("@/config/env") as { env: { appleSignIn: boolean } }
+  ).env;
+
+  afterEach(() => {
+    mockedEnv.appleSignIn = true;
+  });
+
+  it("hides Apple and, on iOS, Google when the build flag is off", async () => {
+    mockedEnv.appleSignIn = false;
+    const { result } = await renderHook(() => useSocialButtons());
+    expect(result.current).toEqual({
+      ready: true,
+      apple: false,
+      google: false,
+    });
+  });
+});
+
 describe("useSocialButtons on iOS", () => {
   it("stays hidden until isAvailable resolves, then shows both", async () => {
     const { result } = await renderHook(() => useSocialButtons());
