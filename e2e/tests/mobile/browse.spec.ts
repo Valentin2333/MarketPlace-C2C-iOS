@@ -7,7 +7,6 @@ import {
   users,
 } from "../../fixtures/data.ts";
 import { expect, test } from "../../fixtures/test.ts";
-import type { AxeCheckOptions } from "../../helpers/axe.ts";
 import {
   loginViaApi,
   MOBILE_REFRESH_TOKEN_KEY,
@@ -36,16 +35,6 @@ const journeyByProject: Record<
   },
 };
 
-const designSystemGaps: AxeCheckOptions = {
-  exclude: ['[data-expoimage="true"]'],
-  disableRules: ["label-content-name-mismatch"],
-};
-
-const sheetGaps: AxeCheckOptions = {
-  ...designSystemGaps,
-  disableRules: ["label-content-name-mismatch", "aria-prohibited-attr"],
-};
-
 function card(page: Page, listing: SeedListing) {
   return page.getByTestId(`listing-card-${listing.id}`);
 }
@@ -54,7 +43,7 @@ async function completeLogin(
   page: Page,
   user: SeedUserKey,
   api: Parameters<typeof loginViaApi>[0],
-): Promise<void> {
+): Promise<"form" | "reload"> {
   await expect(page).toHaveURL(/\/login\?/);
   const returnTo = new URL(page.url()).searchParams.get("returnTo");
   expect(returnTo).toBeTruthy();
@@ -63,7 +52,7 @@ async function completeLogin(
     await email.fill(users[user].email);
     await page.getByLabel("Password", { exact: true }).fill(SEED_PASSWORD);
     await page.getByRole("button", { name: "Log in", exact: true }).click();
-    return;
+    return "form";
   }
   const session = await loginViaApi(api, users[user]);
   await page.evaluate(
@@ -71,6 +60,7 @@ async function completeLogin(
     [MOBILE_REFRESH_TOKEN_KEY, session.refreshToken] as const,
   );
   await page.goto(returnTo ?? "/listings");
+  return "reload";
 }
 
 test.describe("Browse and favorites", () => {
@@ -84,7 +74,7 @@ test.describe("Browse and favorites", () => {
     );
     await expect(card(page, seeded("City bike, 28 inch"))).toBeVisible();
     await expect(page.getByRole("button", { name: /^Filters/ })).toBeVisible();
-    await checkA11y(designSystemGaps);
+    await checkA11y();
   });
 
   test("search narrows the feed and keeps the query in the URL", async ({
@@ -108,7 +98,7 @@ test.describe("Browse and favorites", () => {
     await page.getByRole("button", { name: /^Filters/ }).click();
     const sheet = page.getByRole("dialog", { name: "Filters" });
     await expect(sheet).toBeVisible();
-    await checkA11y(sheetGaps);
+    await checkA11y();
     await sheet.getByRole("button", { name: "Furniture", exact: true }).click();
     await sheet.getByLabel("Minimum price").fill("100");
     await sheet.getByTestId("filters-apply").click();
@@ -141,14 +131,23 @@ test.describe("Browse and favorites", () => {
     await expect(
       page.getByRole("button", { name: "Message seller" }),
     ).toBeVisible();
-    await checkA11y(designSystemGaps);
+    await checkA11y();
 
     await page
       .getByRole("button", { name: `Photo 1 of 3, ${bike.title}` })
       .click();
     await expect(page).toHaveURL(new RegExp(`/listings/${bike.id}/photos`));
     await expect(page.getByText("1 / 3")).toBeVisible();
-    await checkA11y(designSystemGaps);
+    await checkA11y();
+    await page.getByRole("button", { name: "Next photo" }).click();
+    await expect(page.getByText("2 / 3")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByText("3 / 3")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Next photo" }),
+    ).toBeDisabled();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page.getByText("2 / 3")).toBeVisible();
     await page.getByRole("button", { name: "Close photos" }).click();
     await expect(page).toHaveURL(new RegExp(`/listings/${bike.id}$`));
 
@@ -159,7 +158,7 @@ test.describe("Browse and favorites", () => {
         .getByTestId("public-profile")
         .getByRole("heading", { name: users.seller.name }),
     ).toBeVisible();
-    await checkA11y(designSystemGaps);
+    await checkA11y();
     await page.getByRole("button", { name: "See all listings" }).click();
     await expect(page).toHaveURL(
       new RegExp(`/profile/${users.seller.id}/listings$`),
@@ -167,7 +166,7 @@ test.describe("Browse and favorites", () => {
     await expect(
       page.getByTestId("user-listings").getByTestId(`listing-card-${bike.id}`),
     ).toBeVisible();
-    await checkA11y(designSystemGaps);
+    await checkA11y();
   });
 
   test("an unknown listing shows the gone state", async ({ page }) => {
@@ -185,7 +184,7 @@ test.describe("Browse and favorites", () => {
     await new MobileShell(page).open("/favorites");
     await expect(page.getByTestId("favorites-guest")).toBeVisible();
     await expect(page.getByRole("button", { name: "Log in" })).toBeVisible();
-    await checkA11y(designSystemGaps);
+    await checkA11y();
   });
 
   test("favorite while signed out, log in, see it in Favorites, unfavorite", async ({
@@ -211,9 +210,15 @@ test.describe("Browse and favorites", () => {
     await expect(page).toHaveURL(new RegExp(`/listings/${listing.id}$`));
 
     await page.getByRole("button", { name: heartAdd }).click();
-    await completeLogin(page, user, api);
+    const login = await completeLogin(page, user, api);
 
-    await expect(page).toHaveURL(new RegExp(`/listings/${listing.id}`));
+    await expect(page).toHaveURL(new RegExp(`/listings/${listing.id}$`));
+    if (login === "reload") {
+      await expect(page.getByRole("button", { name: heartAdd })).toBeVisible({
+        timeout: 15_000,
+      });
+      await page.getByRole("button", { name: heartAdd }).click();
+    }
     await expect(page.getByRole("button", { name: heartRemove })).toBeVisible({
       timeout: 15_000,
     });
@@ -222,7 +227,7 @@ test.describe("Browse and favorites", () => {
     await expect(page).toHaveURL(/\/favorites$/);
     const favoriteCard = page.getByTestId(`favorite-card-${listing.id}`);
     await expect(favoriteCard).toBeVisible();
-    await checkA11y(designSystemGaps);
+    await checkA11y();
 
     await page.getByRole("button", { name: heartRemove }).click();
     await expect(favoriteCard).toHaveCount(0);
