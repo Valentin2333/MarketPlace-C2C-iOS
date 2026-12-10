@@ -1,0 +1,263 @@
+import { useApiClient, useUserListings } from "@marketplace/api-client/query";
+import type { ListingSummary } from "@marketplace/shared";
+import { Stack, useFocusEffect, useRouter } from "expo-router";
+import { type ReactElement, useCallback, useEffect, useMemo } from "react";
+import { FlatList, Platform, View } from "react-native";
+import { usePaginationOptions } from "@/data";
+import { useRequireAuth, useSession } from "@/features/session";
+import {
+  Button,
+  bottomBarClearance,
+  Card,
+  EmptyState,
+  Icon,
+  IconButton,
+  PullToRefresh,
+  QueryState,
+  SectionHeader,
+  SkeletonList,
+  Text,
+} from "@/ui";
+import { MyListingRow } from "../components/MyListingRow";
+import { draftStore, orphanStore } from "../hooks/stores";
+import { useIsOnline } from "../hooks/useIsOnline";
+import { useListingActions } from "../hooks/useListingActions";
+import { sellCopy } from "../model/copy";
+import { draftUploadUrls, flushOrphans } from "../model/draft";
+import { listingHref, NEW_LISTING_PATH } from "./CreateListingScreen";
+
+const SELL_PATH = "/sell";
+
+function SellCta({
+  online,
+  onPress,
+}: {
+  online: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Card className="mx-4 mt-4 gap-3">
+      <View className="flex-row items-center gap-3">
+        <Icon name="tag.fill" size={28} color="tint" />
+        <Text variant="title3" accessibilityRole="header" className="flex-1">
+          {sellCopy.ctaTitle}
+        </Text>
+      </View>
+      <Button
+        label={sellCopy.listAnItem}
+        icon="plus"
+        size="large"
+        fullWidth
+        disabled={!online}
+        accessibilityHint={online ? undefined : sellCopy.offlineAction}
+        testID="list-an-item"
+        onPress={onPress}
+      />
+      {online ? null : (
+        <Text variant="footnote" tone="secondary">
+          {sellCopy.offlineAction}
+        </Text>
+      )}
+    </Card>
+  );
+}
+
+function GuestSell({ onLogIn }: { onLogIn: () => void }) {
+  return (
+    <EmptyState
+      icon="tag.fill"
+      iconColor="tint"
+      title={sellCopy.guestTitle}
+      body={sellCopy.guest}
+      action={{ label: sellCopy.logIn, onPress: onLogIn }}
+      testID="sell-guest"
+    />
+  );
+}
+
+function SignedInSell({ userId }: { userId: string }) {
+  const router = useRouter();
+  const api = useApiClient();
+  const online = useIsOnline();
+  const pagination = usePaginationOptions();
+  const query = useUserListings(userId, pagination);
+  const actions = useListingActions();
+  const { refetch } = query;
+
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch]),
+  );
+
+  useEffect(() => {
+    if (!online) return;
+    let active = true;
+    draftStore.load(userId).then((draft) => {
+      if (!active) return;
+      flushOrphans(orphanStore, draftUploadUrls(draft), (urls) =>
+        api.uploads.delete(urls),
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, [api, online, userId]);
+
+  const openNew = useCallback(() => router.push(NEW_LISTING_PATH), [router]);
+  const open = useCallback(
+    (id: string) => router.push(listingHref(id)),
+    [router],
+  );
+  const refresh = useCallback(() => refetch(), [refetch]);
+
+  const cta = <SellCta online={online} onPress={openNew} />;
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <View className="flex-row items-center">
+              {Platform.OS === "web" ? (
+                <IconButton
+                  icon="refresh"
+                  accessibilityLabel="Refresh"
+                  onPress={refresh}
+                />
+              ) : null}
+              <IconButton
+                icon="plus"
+                accessibilityLabel={sellCopy.listAnItem}
+                disabled={!online}
+                onPress={openNew}
+              />
+            </View>
+          ),
+        }}
+      />
+      <QueryState
+        query={query}
+        offline={!online}
+        loading={
+          <View className="flex-1 bg-bg">
+            {cta}
+            <SkeletonList rows={5} label="Loading your listings" />
+          </View>
+        }
+      >
+        {(data) => (
+          <ListingList
+            listings={data.listings}
+            total={data.pages[0]?.total ?? null}
+            header={cta}
+            online={online}
+            actions={actions}
+            onOpen={open}
+            onRefresh={refresh}
+            onEndReached={() => {
+              if (query.hasNextPage && !query.isFetchingNextPage) {
+                query.fetchNextPage();
+              }
+            }}
+            loadingMore={query.isFetchingNextPage}
+          />
+        )}
+      </QueryState>
+    </>
+  );
+}
+
+type ListingListProps = {
+  listings: ListingSummary[];
+  total: number | null;
+  header: ReactElement;
+  online: boolean;
+  actions: ReturnType<typeof useListingActions>;
+  onOpen: (id: string) => void;
+  onRefresh: () => unknown;
+  onEndReached: () => void;
+  loadingMore: boolean;
+};
+
+function ListingList({
+  listings,
+  total,
+  header,
+  online,
+  actions,
+  onOpen,
+  onRefresh,
+  onEndReached,
+  loadingMore,
+}: ListingListProps) {
+  const count = total ?? listings.length;
+  const listHeader = useMemo(
+    () => (
+      <View className="gap-6 pb-2">
+        {header}
+        {listings.length > 0 ? (
+          <SectionHeader
+            title={`${sellCopy.yourListings} (${count})`}
+            className="mx-4"
+          />
+        ) : null}
+      </View>
+    ),
+    [header, listings.length, count],
+  );
+  return (
+    <FlatList
+      data={listings}
+      keyExtractor={(item) => item.id}
+      contentInsetAdjustmentBehavior="automatic"
+      className="flex-1 bg-bg"
+      contentContainerStyle={{ paddingBottom: bottomBarClearance }}
+      ListHeaderComponent={listHeader}
+      ListEmptyComponent={
+        <EmptyState
+          icon="tag"
+          title={sellCopy.emptyTitle}
+          body={sellCopy.empty}
+          testID="sell-empty"
+        />
+      }
+      ListFooterComponent={
+        loadingMore ? <SkeletonList rows={2} label="Loading more" /> : undefined
+      }
+      renderItem={({ item }) => (
+        <MyListingRow
+          listing={item}
+          actions={actions.menuFor(item, online)}
+          deleting={actions.deletingId === item.id}
+          onOpen={onOpen}
+        />
+      )}
+      onEndReached={onEndReached}
+      onEndReachedThreshold={0.5}
+      refreshControl={<PullToRefresh onRefresh={onRefresh} />}
+    />
+  );
+}
+
+export function SellScreen() {
+  const { status, user } = useSession();
+  const requireAuth = useRequireAuth();
+  const onLogIn = useCallback(() => {
+    requireAuth({ returnTo: SELL_PATH });
+  }, [requireAuth]);
+
+  if (status === "signedIn" && user) return <SignedInSell userId={user.id} />;
+  if (status === "restoring") {
+    return (
+      <View className="flex-1 bg-bg">
+        <SkeletonList rows={5} label="Loading your listings" />
+      </View>
+    );
+  }
+  return (
+    <View className="flex-1 bg-bg">
+      <GuestSell onLogIn={onLogIn} />
+    </View>
+  );
+}
