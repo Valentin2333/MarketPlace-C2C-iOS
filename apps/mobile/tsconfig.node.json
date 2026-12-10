@@ -10,6 +10,7 @@
   "include": [
     "app.config.ts",
     "metro.config.ts",
+    "metro",
     "jest/resolver.ts",
     "jest/uniwind.global-setup.ts",
     "scripts"
