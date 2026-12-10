@@ -58,18 +58,27 @@ export function createMemoryStorage(
 
 export type FakeRoute = { status: number; body?: unknown };
 
+export interface FakeRequest {
+  key: string;
+  authorization: string | null;
+}
+
 export interface FakeFetch extends FetchLike {
   calls: string[];
+  requests: FakeRequest[];
 }
 
 export function createFakeFetch(
   routes: Record<string, FakeRoute | (() => FakeRoute | Promise<FakeRoute>)>,
 ): FakeFetch {
   const calls: string[] = [];
+  const requests: FakeRequest[] = [];
   const fetch = (async (input: string, init: RequestInit) => {
     const path = new URL(input).pathname;
     const key = `${init.method ?? "GET"} ${path}`;
     calls.push(key);
+    const headers = (init.headers ?? {}) as Record<string, string>;
+    requests.push({ key, authorization: headers.Authorization ?? null });
     const entry = routes[key];
     const route = typeof entry === "function" ? await entry() : entry;
     const resolved = route ?? { status: 404, body: { error: "Not found" } };
@@ -81,6 +90,7 @@ export function createFakeFetch(
     } as unknown as Response;
   }) as FakeFetch;
   fetch.calls = calls;
+  fetch.requests = requests;
   return fetch;
 }
 

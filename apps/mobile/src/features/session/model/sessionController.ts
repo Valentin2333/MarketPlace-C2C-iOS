@@ -1,9 +1,16 @@
 import { applySignedInUser, queryKeys } from "@marketplace/api-client/query";
-import type { AuthUser, TokenPair } from "@marketplace/shared";
-import { type AppData, snapshotOf } from "@/data";
-import type { SessionStore, SessionUser } from "./sessionStore";
+import {
+  type AuthUser,
+  ERROR_CODES,
+  type TokenPair,
+} from "@marketplace/shared";
+import { type AppData, type SessionSnapshot, snapshotOf } from "@/data";
+import type { SessionStatus, SessionStore, SessionUser } from "./sessionStore";
+import { withTimeout } from "./timeout";
 
 export const RESTORE_SPLASH_LIMIT_MS = 3_000;
+export const RESTORE_STEP_LIMIT_MS = 2_000;
+export const LOGOUT_WAIT_MS = 6_000;
 export const FOREGROUND_RECHECK_MS = 60_000;
 export const INSTALL_MARKER_KEY = "marketplace.installed";
 
@@ -15,12 +22,15 @@ export type SessionControllerData = Pick<
   | "sessionSnapshot"
   | "tokenStore"
   | "storage"
+  | "realtime"
 >;
 
 export interface SessionControllerDeps {
   data: SessionControllerData;
   store: SessionStore;
   restoreLimitMs?: number;
+  stepLimitMs?: number;
+  logoutWaitMs?: number;
   now?: () => number;
 }
 
@@ -34,29 +44,65 @@ export interface SessionController {
   onForeground(): Promise<void>;
 }
 
+const TIMED_OUT = Symbol("timed-out");
+
+function isActive(status: SessionStatus): boolean {
+  return status === "signedIn" || status === "banned";
+}
+
+function isBanError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { code?: unknown }).code === ERROR_CODES.ACCOUNT_BANNED
+  );
+}
+
 export function createSessionController(
   deps: SessionControllerDeps,
 ): SessionController {
   const { data, store } = deps;
   const now = deps.now ?? Date.now;
   const restoreLimitMs = deps.restoreLimitMs ?? RESTORE_SPLASH_LIMIT_MS;
+  const stepLimitMs = deps.stepLimitMs ?? RESTORE_STEP_LIMIT_MS;
+  const logoutWaitMs = deps.logoutWaitMs ?? LOGOUT_WAIT_MS;
   let lastCheckAt = 0;
   let retryPending = false;
+  let pendingBan = false;
+  let epoch = 0;
+  let endedEpoch = -1;
+  let endedExpired = false;
   let revalidating: Promise<void> | null = null;
+  let restoring: Promise<void> | null = null;
 
   function showUser(user: SessionUser): void {
-    store.setState({
-      status: user.role === "banned" ? "banned" : "signedIn",
-      user,
-    });
+    if (!isActive(store.getState().status)) epoch += 1;
+    const banned = user.role === "banned" || pendingBan;
+    pendingBan = false;
+    const shown: SessionUser =
+      banned && user.role !== "banned" ? { ...user, role: "banned" } : user;
+    store.setState({ status: banned ? "banned" : "signedIn", user: shown });
+    if (shown !== user) void data.sessionSnapshot.write(snapshotOf(shown));
+  }
+
+  function showBannedWithoutUser(): void {
+    if (!isActive(store.getState().status)) epoch += 1;
+    pendingBan = false;
+    store.setState({ status: "banned", user: null });
   }
 
   async function clearLocalSession(): Promise<void> {
+    await data.api.clearSession().catch(() => undefined);
     await Promise.allSettled([
       data.clearCaches(),
       data.sessionSnapshot.clear(),
       data.tokenStore.setRefreshToken(null),
     ]);
+  }
+
+  function removeUserScopedQueries(): void {
+    data.queryClient.removeQueries({ queryKey: queryKeys.favorites.all() });
+    data.queryClient.removeQueries({ queryKey: queryKeys.auth.all() });
   }
 
   async function applyServerUser(user: AuthUser): Promise<void> {
@@ -70,13 +116,37 @@ export function createSessionController(
   }
 
   async function endSession(expired: boolean): Promise<void> {
+    const sessionEpoch = epoch;
+    if (endedEpoch === sessionEpoch) {
+      if (expired && !endedExpired) {
+        endedExpired = true;
+        store.setState({ notice: "expired" });
+      }
+      return;
+    }
+    endedEpoch = sessionEpoch;
+    endedExpired = expired;
     retryPending = false;
-    await clearLocalSession();
+    pendingBan = false;
+    data.realtime.client.disconnect();
     store.setState({
       status: "signedOut",
       user: null,
-      notice: expired ? "expired" : null,
+      ...(expired ? { notice: "expired" as const } : {}),
     });
+    await clearLocalSession();
+  }
+
+  async function applyServerBan(): Promise<void> {
+    lastCheckAt = now();
+    retryPending = false;
+    const user = store.getState().user ?? (await data.sessionSnapshot.read());
+    if (user) {
+      pendingBan = true;
+      showUser(user);
+    } else {
+      showBannedWithoutUser();
+    }
   }
 
   async function runRevalidate(): Promise<void> {
@@ -85,12 +155,19 @@ export function createSessionController(
       const user = await data.api.restoreSession();
       if (user) await applyServerUser(user);
       else await endSession(!wasRestoring && store.getState().user !== null);
-    } catch {
+    } catch (error) {
+      if (isBanError(error)) {
+        await applyServerBan();
+        return;
+      }
       retryPending = true;
       if (store.getState().status !== "restoring") return;
       const cached = await data.sessionSnapshot.read();
       if (cached) showUser(cached);
-      else store.setState({ status: "signedOut", user: null });
+      else {
+        pendingBan = false;
+        store.setState({ status: "signedOut", user: null });
+      }
     }
   }
 
@@ -114,28 +191,43 @@ export function createSessionController(
     }
   }
 
-  let restoring: Promise<void> | null = null;
+  function settleSignedOut(): void {
+    pendingBan = false;
+    if (store.getState().status === "restoring") {
+      store.setState({ status: "signedOut", user: null });
+    }
+  }
 
   async function runRestore(): Promise<void> {
-    await firstLaunchCleanup();
-    const [cached, refreshToken] = await Promise.all([
-      data.sessionSnapshot.read(),
-      data.tokenStore.getRefreshToken().catch(() => null),
-    ]);
-    if (refreshToken === null) {
-      if (cached) await data.sessionSnapshot.clear();
-      store.setState({ status: "signedOut", user: null, ready: true });
-      return;
-    }
+    let cached: SessionSnapshot | null = null;
     let settled = false;
     const timer = setTimeout(() => {
       if (settled) return;
-      if (cached && store.getState().status === "restoring") {
-        showUser(cached);
-      }
+      if (cached && store.getState().status === "restoring") showUser(cached);
       store.setState({ ready: true });
     }, restoreLimitMs);
     try {
+      await withTimeout(firstLaunchCleanup(), stepLimitMs, undefined);
+      const [snapshot, refreshToken] = await Promise.all([
+        withTimeout(data.sessionSnapshot.read(), stepLimitMs, null),
+        withTimeout(
+          data.tokenStore.getRefreshToken().catch(() => null),
+          stepLimitMs,
+          TIMED_OUT,
+        ),
+      ]);
+      cached = snapshot;
+      if (refreshToken === TIMED_OUT) {
+        retryPending = true;
+        settleSignedOut();
+        return;
+      }
+      if (refreshToken === null) {
+        removeUserScopedQueries();
+        if (cached) await data.sessionSnapshot.clear();
+        settleSignedOut();
+        return;
+      }
       await revalidate();
     } finally {
       settled = true;
@@ -159,22 +251,30 @@ export function createSessionController(
     },
 
     async signOut() {
+      data.realtime.client.disconnect();
+      await data.queryClient.cancelQueries();
+      endedEpoch = epoch;
+      endedExpired = false;
       retryPending = false;
+      pendingBan = false;
       store.setState({ status: "signedOut", user: null, notice: null });
-      try {
-        await data.api.auth.logout();
-      } finally {
-        await clearLocalSession();
-      }
+      await withTimeout(
+        data.api.auth.logout().catch(() => undefined),
+        logoutWaitMs,
+        undefined,
+      );
+      await clearLocalSession();
     },
 
     markBanned() {
       const { status, user } = store.getState();
-      if (status === "signedOut" || status === "banned") return;
-      if (!user) return;
-      const banned = { ...user, role: "banned" as const };
-      store.setState({ status: "banned", user: banned });
-      void data.sessionSnapshot.write(snapshotOf(banned));
+      if (status === "restoring") {
+        pendingBan = true;
+        return;
+      }
+      if (status !== "signedIn" || !user) return;
+      pendingBan = true;
+      showUser(user);
     },
 
     async updateUser(patch) {
@@ -189,16 +289,17 @@ export function createSessionController(
     },
 
     async handleSessionExpired() {
-      const { status } = store.getState();
-      if (status !== "signedIn" && status !== "banned") return;
+      if (!isActive(store.getState().status)) return;
       await endSession(true);
     },
 
     async onForeground() {
       const { status } = store.getState();
-      const signedIn = status === "signedIn" || status === "banned";
       const due = now() - lastCheckAt > FOREGROUND_RECHECK_MS;
-      if ((signedIn && due) || (status === "signedOut" && retryPending)) {
+      if (
+        (isActive(status) && due) ||
+        (status === "signedOut" && retryPending)
+      ) {
         await revalidate();
       }
     },
