@@ -15,6 +15,8 @@ export const profileCopy = {
   meFailed: "Couldn't refresh your profile. Showing what was loaded before.",
   offlineBanner: "You're offline. Showing what was loaded before.",
   offlineAction: "You're offline. Try again when you're connected.",
+  moderation: "Moderation",
+  moderationOpen: (count: string) => `Moderation, ${count} open`,
   updateAvailable: "A new version of MarketPlace is available.",
   changePasswordTitle: "Change password",
   changePasswordConfirm: (email: string) =>

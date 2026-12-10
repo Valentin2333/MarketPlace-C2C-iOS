@@ -1,3 +1,8 @@
+import { queryKeys } from "@marketplace/api-client/query";
+import {
+  type ConfigFeatures,
+  createDefaultConfig,
+} from "@marketplace/shared/planned";
 import {
   act,
   fireEvent,
@@ -98,8 +103,13 @@ let app: TestAppData;
 async function show(
   ui: ReactElement,
   routes: Parameters<typeof createTestAppData>[0] = {},
+  features: Partial<ConfigFeatures> = {},
 ) {
   app = createTestAppData(routes);
+  app.data.queryClient.setQueryData(
+    queryKeys.config(),
+    createDefaultConfig({ features }),
+  );
   const defaults = app.data.queryClient.getDefaultOptions();
   app.data.queryClient.setDefaultOptions({
     ...defaults,
@@ -156,7 +166,7 @@ describe("ProfileScreen", () => {
     expect(screen.getByText("Ana")).toBeTruthy();
   });
 
-  it("shows the moderation entry with unseen counts for admins", async () => {
+  it("shows the moderation entry with open counts for admins", async () => {
     signIn("admin");
     await show(<ProfileScreen />, {
       routes: {
@@ -185,7 +195,7 @@ describe("ProfileScreen", () => {
     const row = await screen.findByTestId("moderation-row");
     await waitFor(() =>
       expect(
-        screen.getByLabelText(/Moderation, 2 unseen reports/),
+        screen.getByRole("button", { name: "Moderation, 2 open" }),
       ).toBeTruthy(),
     );
     await fireEvent.press(row);
@@ -362,6 +372,21 @@ describe("SettingsScreen", () => {
         }),
       ),
     );
+  });
+
+  it("hides Blocked users while blocking is off", async () => {
+    signIn();
+    await show(<SettingsScreen />, {}, { userBlocking: false });
+    expect(screen.getByTestId("delete-account-row")).toBeTruthy();
+    expect(screen.queryByTestId("blocked-users-row")).toBeNull();
+  });
+
+  it("opens Blocked users when blocking is on", async () => {
+    signIn();
+    await show(<SettingsScreen />, {}, { userBlocking: true });
+    const row = await screen.findByRole("button", { name: "Blocked users" });
+    await fireEvent.press(row);
+    expect(mockRouter.push).toHaveBeenCalledWith("/settings/blocked");
   });
 
   it("opens delete account", async () => {
