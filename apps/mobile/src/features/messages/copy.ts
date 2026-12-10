@@ -1,0 +1,58 @@
+export const copy = {
+  inboxTitle: "Inbox",
+  guestTitle: "Your messages",
+  guestBody: "Log in to see your messages.",
+  logIn: "Log in",
+  createAccount: "Create account",
+  emptyTitle: "No conversations yet",
+  emptyBody: "You don't have any conversations yet.",
+  browse: "Browse listings",
+  unknownUser: "Unknown user",
+  listingUnavailable: "Listing unavailable",
+  youPrefix: "You: ",
+  now: "Now",
+  today: "Today",
+  yesterday: "Yesterday",
+  priceOnRequest: "Price on request",
+  chatEmptyTitle: "No messages yet",
+  chatEmptyBody: "No messages yet. Say hello 👋",
+  composerPlaceholder: "Message…",
+  composerLabel: "Message",
+  send: "Send",
+  sent: "Sent",
+  seen: "Seen",
+  sending: "Sending…",
+  notSent: "Not sent. Tap to retry.",
+  notDelivered: "Not delivered",
+  retryHint: "Double-tap to retry",
+  listingGone: "This listing was removed, so you can't send new messages here.",
+  userGone: "This person's account no longer exists.",
+  cantMessage: "You can't message this person.",
+  offlineAction: "You're offline. Try again when you're connected.",
+  reconnecting: "Reconnecting…",
+  deleteChat: "Delete chat",
+  deleteConfirmLabel: "Delete",
+  chatDeleted: "Chat deleted.",
+  deleteFailed: "Couldn't delete the chat. Please try again.",
+  viewListing: "View listing",
+  viewProfile: "View profile",
+  reportUser: "Report user",
+  reportMessage: "Report",
+  copy: "Copy",
+  copied: "Copied.",
+  retry: "Retry",
+  delete: "Delete",
+  moreActions: "More actions",
+  conversationActions: "Conversation actions",
+  messageActions: "Message actions",
+  contentRejected: "This can't be posted. Please edit it and try again.",
+  unread: "unread",
+} as const;
+
+export function deleteConfirmMessage(name: string | null): string {
+  return `Delete your chat with ${name ?? "this user"}? It will stay in their inbox unless they delete it too.`;
+}
+
+export function unreadLabel(count: number): string {
+  return count === 1 ? "Unread, 1 message" : `Unread, ${count} messages`;
+}
