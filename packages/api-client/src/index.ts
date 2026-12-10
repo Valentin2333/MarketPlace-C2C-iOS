@@ -8,6 +8,7 @@ export {
   type ListingsQuery,
   LOGOUT_TIMEOUT_MS,
   type SessionUser,
+  type ThreadQuery,
   type UploadOptions,
 } from "./client.ts";
 export {

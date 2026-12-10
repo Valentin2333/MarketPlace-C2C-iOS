@@ -237,6 +237,19 @@ const cases: EndpointCase[] = [
     response: json(200, { messages: [message()] }),
   },
   {
+    name: "messages.thread paged",
+    call: (api) =>
+      api.messages.thread(IDS.listing, IDS.other, undefined, {
+        limit: 30,
+        before: "c1",
+      }),
+    method: "GET",
+    path: `/messages/${IDS.listing}/${IDS.other}`,
+    query: "?limit=30&before=c1",
+    auth: true,
+    response: json(200, { messages: [message()], nextCursor: null }),
+  },
+  {
     name: "messages.send",
     call: (api) => api.messages.send(IDS.listing, IDS.other, "Hello"),
     method: "POST",

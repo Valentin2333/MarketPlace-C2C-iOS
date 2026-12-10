@@ -3,6 +3,7 @@ import { createDefaultConfig } from "@marketplace/shared/planned";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
+  fireEvent,
   render,
   renderHook,
   screen,
@@ -13,19 +14,24 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppDataContext } from "@/data/context";
 import { createTestAppData, type TestAppData } from "@/data/testing";
 import { Text } from "@/ui";
+import { AdminOnly } from "./components/AdminOnly";
+import { RootErrorBoundary } from "./components/RootErrorBoundary";
 import { SessionGate } from "./components/SessionGate";
 import { SessionProvider } from "./components/SessionProvider";
 import { SignedInOnly } from "./components/SignedInOnly";
 import { useRequireAuth } from "./hooks/useRequireAuth";
-import { useSession } from "./hooks/useSession";
+import { useSession, useSessionReady } from "./hooks/useSession";
 import { resetSessionStore, sessionStore } from "./model/sessionStore";
 
 const mockPush = jest.fn();
 let mockPathname = "/listings/abc";
 
+const mockHideSplash = jest.fn(() => Promise.resolve());
+
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
   usePathname: () => mockPathname,
+  SplashScreen: { hideAsync: () => mockHideSplash() },
 }));
 
 jest.mock("@/platform/haptics", () => ({
@@ -220,5 +226,44 @@ describe("SessionProvider", () => {
       status: "signedOut",
       notice: null,
     });
+  });
+});
+
+describe("AdminOnly and useSessionReady", () => {
+  it("shows admin content only to signed-in admins", async () => {
+    sessionStore.setState({ status: "signedIn", user });
+    await render(
+      <AdminOnly fallback={<Text>member</Text>}>
+        <Text>moderation</Text>
+      </AdminOnly>,
+    );
+    expect(screen.getByText("member")).toBeOnTheScreen();
+
+    await act(async () => {
+      sessionStore.setState({ user: { ...user, role: "admin" } });
+    });
+    expect(screen.getByText("moderation")).toBeOnTheScreen();
+  });
+
+  it("follows the ready flag", async () => {
+    const { result } = await renderHook(() => useSessionReady());
+    expect(result.current).toBe(false);
+
+    await act(async () => {
+      sessionStore.setState({ ready: true });
+    });
+    expect(result.current).toBe(true);
+  });
+});
+
+describe("RootErrorBoundary", () => {
+  it("hides the splash and offers a retry", async () => {
+    const retry = jest.fn(() => Promise.resolve());
+    await render(<RootErrorBoundary error={new Error("boom")} retry={retry} />);
+
+    expect(mockHideSplash).toHaveBeenCalled();
+    expect(screen.getByText("Something went wrong")).toBeOnTheScreen();
+    fireEvent.press(screen.getByRole("button", { name: "Try again" }));
+    expect(retry).toHaveBeenCalled();
   });
 });

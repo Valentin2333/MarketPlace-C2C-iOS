@@ -43,7 +43,8 @@ export function SheetScreen({
   return (
     <View className="flex-1 items-center justify-end bg-overlay min-[600px]:justify-center min-[600px]:p-6">
       <Pressable
-        aria-label={closeLabel}
+        aria-hidden
+        focusable={false}
         className="absolute inset-0"
         onPress={onDismiss}
       />

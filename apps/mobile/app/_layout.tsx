@@ -10,6 +10,10 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { AppProviders, describeApiError } from "@/data/providers";
 import { SessionGate, SessionProvider } from "@/features/session";
+
+export { RootErrorBoundary as ErrorBoundary } from "@/features/session";
+
+import { GestureRoot } from "@/platform/gestures";
 import { initMonitoring, withMonitoring } from "@/platform/monitoring";
 import {
   type ColorScheme,
@@ -20,6 +24,12 @@ import { UIProvider, useAppFonts } from "@/ui";
 
 initMonitoring();
 SplashScreen.preventAutoHideAsync();
+
+const SPLASH_MAX_MS = 6_000;
+
+function hideSplash() {
+  void SplashScreen.hideAsync().catch(() => undefined);
+}
 
 export const unstable_settings = {
   initialRouteName: "(tabs)",
@@ -40,33 +50,40 @@ function RootLayout() {
   const onSessionReady = useCallback(() => setSessionReady(true), []);
 
   useEffect(() => {
-    if (fontsReady && sessionReady) SplashScreen.hideAsync();
+    if (fontsReady && sessionReady) hideSplash();
   }, [fontsReady, sessionReady]);
+
+  useEffect(() => {
+    const timer = setTimeout(hideSplash, SPLASH_MAX_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   if (!fontsReady) return null;
 
   return (
-    <AppProviders>
-      <ThemeProvider value={navigationTheme(scheme)}>
-        <UIProvider describeError={describeApiError}>
-          <SessionProvider onReady={onSessionReady}>
-            <SessionGate>
-              <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen
-                  name="(auth)"
-                  options={{ presentation: "modal" }}
-                />
-                <Stack.Screen
-                  name="+not-found"
-                  options={{ headerShown: true, title: "Not found" }}
-                />
-              </Stack>
-            </SessionGate>
-          </SessionProvider>
-        </UIProvider>
-      </ThemeProvider>
-    </AppProviders>
+    <GestureRoot>
+      <AppProviders>
+        <ThemeProvider value={navigationTheme(scheme)}>
+          <UIProvider describeError={describeApiError}>
+            <SessionProvider onReady={onSessionReady}>
+              <SessionGate>
+                <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen
+                    name="(auth)"
+                    options={{ presentation: "modal" }}
+                  />
+                  <Stack.Screen
+                    name="+not-found"
+                    options={{ headerShown: true, title: "Not found" }}
+                  />
+                </Stack>
+              </SessionGate>
+            </SessionProvider>
+          </UIProvider>
+        </ThemeProvider>
+      </AppProviders>
+    </GestureRoot>
   );
 }
 
