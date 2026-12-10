@@ -321,6 +321,7 @@ describe("Google auto-link pre-account-hijack fix (B12)", () => {
       .send({ email, password: "attacker-pass" });
     expect(attackerLogin.status).toBe(401);
     expect((await refresh(attackerSession)).status).toBe(401);
+    expect(await reasonOf(attackerSession)).toBe("account_linked");
     expect((await refresh(google.body.refreshToken)).status).toBe(200);
   });
 

@@ -172,7 +172,7 @@ export async function linkGoogleIdToUnverifiedAccount(
        RETURNING *`,
       [googleId, userId],
     );
-    await revokeAllRefreshTokensForUser(userId, null, client);
+    await revokeAllRefreshTokensForUser(userId, "account_linked", client);
     await client.query("COMMIT");
     return result.rows[0];
   } catch (error) {

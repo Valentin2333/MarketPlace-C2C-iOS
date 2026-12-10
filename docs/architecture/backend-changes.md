@@ -424,7 +424,7 @@ To roll one back, run its SQL by hand and then `DELETE FROM schema_migrations WH
 | `0008_message_reports.sql` | New `message_reports` table, with a reason CHECK, a body snapshot, `SET NULL` on message, listing and sender delete, a unique `(message_id, reporter_id)`, and indexes on reporter and on open reports | Keep `MESSAGE_REPORTS_ENABLED` off; the code then never queries the table | `DROP TABLE IF EXISTS message_reports;` (discards the stored reports) | **Awaiting owner review** |
 | `0009_sign_in_with_apple.sql` | Nullable `users.apple_id text UNIQUE`, plus a new `apple_credentials` table (AES-256-GCM ciphertext of Apple's refresh token, cascades on user delete) | `POST /auth/apple` returns 404, because it is gated on the flag **and** on the column existing | `DROP TABLE IF EXISTS apple_credentials; ALTER TABLE users DROP COLUMN IF EXISTS apple_id;` Apple-only users have no password, so they can no longer sign in afterwards | **Awaiting owner review** |
 | `0010_pagination_indexes.sql` | Three btree indexes: partial `(created_at, id)` and `(price, id)` on active listings, and `(listing_id, created_at, id)` on messages | Works without it; it only affects performance | `DROP INDEX IF EXISTS listings_active_created_id_idx, listings_active_price_id_idx, messages_listing_created_id_idx;` | **Awaiting owner review** |
-| `0011_refresh_token_revoked_reason.sql` | Nullable `refresh_tokens.revoked_reason` with a CHECK on the 5 reasons; existing rows stay NULL | Refresh falls back to today's behaviour: SELECT then UPDATE, with no grace window (detected through `information_schema`) | `ALTER TABLE refresh_tokens DROP COLUMN IF EXISTS revoked_reason;` | **Awaiting owner review** |
+| `0011_refresh_token_revoked_reason.sql` | Nullable `refresh_tokens.revoked_reason` with a CHECK on the 6 reasons (including `account_linked`); existing rows stay NULL | Refresh falls back to today's behaviour: SELECT then UPDATE, with no grace window (detected through `information_schema`) | `ALTER TABLE refresh_tokens DROP COLUMN IF EXISTS revoked_reason;` | **Awaiting owner review** |
 
 ### `0007_user_blocks.sql` (BC-22)
 
@@ -502,7 +502,7 @@ CREATE INDEX IF NOT EXISTS messages_listing_created_id_idx
 -- Nullable column: existing rows and today's code are unaffected.
 ALTER TABLE refresh_tokens
   ADD COLUMN IF NOT EXISTS revoked_reason text
-  CHECK (revoked_reason IN ('rotated', 'logout', 'password_reset', 'account_deleted', 'banned'));
+  CHECK (revoked_reason IN ('rotated', 'logout', 'password_reset', 'account_deleted', 'banned', 'account_linked'));
 ```
 
 **Roadmap only (no SQL here):** `device_tokens` for push (R-01), idempotency table (R-10), refresh-token `family_id` (R-08).

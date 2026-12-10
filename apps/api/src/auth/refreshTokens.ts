@@ -12,7 +12,8 @@ export type RevokeReason =
   | "logout"
   | "password_reset"
   | "account_deleted"
-  | "banned";
+  | "banned"
+  | "account_linked";
 
 type Queryable = Pick<PoolClient, "query">;
 
