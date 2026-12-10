@@ -10,7 +10,6 @@ import {
   EmptyState,
   QueryState,
   ScreenScroll,
-  SkeletonList,
   Text,
 } from "@/ui";
 import { NotFoundState } from "../components/NotFoundState";
@@ -52,7 +51,6 @@ export function BlockedUsersScreen() {
         query={query}
         offline={!online}
         isEmpty={(users) => users.length === 0}
-        loading={<SkeletonList rows={4} avatar />}
         empty={{ icon: "block", title: copy.empty, body: copy.emptyBody }}
       >
         {(users) => (

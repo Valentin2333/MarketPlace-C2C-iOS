@@ -26,7 +26,6 @@ import {
 import { GoneState } from "../components/GoneState";
 import { PhotoCarousel } from "../components/PhotoCarousel";
 import { SellerCard } from "../components/SellerCard";
-import { ListingDetailSkeleton } from "../components/Skeletons";
 import { useListingActions } from "../hooks/useListingActions";
 import { listingsCopy } from "../model/copy";
 import { postedDate, priceText } from "../model/format";
@@ -44,7 +43,6 @@ function goneState() {
 function ListingContent({ listing }: { listing: ListingDetail }) {
   const router = useRouter();
   const { user, isAdmin } = useSession();
-  const online = useIsOnline();
   const { actions, deleting } = useListingActions();
   const favorited = useFavoriteIdSet().has(listing.id);
   const toggle = useFavoriteToggle(listing.id);
@@ -191,17 +189,7 @@ function ListingContent({ listing }: { listing: ListingDetail }) {
           <Text variant="subheadline" tone="secondary">
             {date ? `${location} · ${date}` : location}
           </Text>
-          {isOwner ? (
-            <Button
-              testID="listing-edit"
-              label={listingsCopy.editListing}
-              icon="edit"
-              variant="tinted"
-              fullWidth
-              disabled={!online}
-              onPress={() => actions.edit(listing.id)}
-            />
-          ) : seller ? (
+          {!isOwner && seller ? (
             <Button
               testID="listing-message"
               label={listingsCopy.messageSeller}
@@ -254,7 +242,6 @@ function ListingDetailLoaded({ id }: { id: string }) {
       <QueryState
         query={query}
         offline={!online}
-        loading={<ListingDetailSkeleton />}
         renderError={(error, retry) => {
           const { kind, serverMessage } = describeApiError(error);
           if (kind === "not_found") return goneState();

@@ -5,7 +5,7 @@ import {
   ErrorState,
   ListRow,
   ListSection,
-  SkeletonList,
+  LoadingState,
   useErrorDescriber,
 } from "@/ui";
 import { sellCopy } from "../model/copy";
@@ -68,7 +68,7 @@ export function CategoryPickerSheet({
           retrying={retrying}
         />
       ) : (
-        <SkeletonList rows={8} />
+        <LoadingState />
       )}
     </SheetModal>
   );

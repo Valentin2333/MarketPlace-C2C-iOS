@@ -2,7 +2,7 @@ import { type Href, useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useSession } from "@/features/session";
-import { EmptyState, SkeletonList } from "@/ui";
+import { EmptyState, LoadingState } from "@/ui";
 import { profileCopy } from "../model/copy";
 
 export type SignedInGateProps = {
@@ -16,7 +16,7 @@ export function SignedInGate({ returnTo, children }: SignedInGateProps) {
   if (status === "restoring") {
     return (
       <View className="flex-1 bg-bg py-4">
-        <SkeletonList rows={4} label="Loading your account" />
+        <LoadingState label="Loading your account…" />
       </View>
     );
   }

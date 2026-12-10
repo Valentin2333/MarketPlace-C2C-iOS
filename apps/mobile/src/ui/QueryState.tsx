@@ -9,7 +9,7 @@ import {
   type ErrorKind,
   useErrorDescriber,
 } from "./errorKinds";
-import { SkeletonList } from "./Skeleton";
+import { LoadingState } from "./LoadingState";
 
 export type QueryLike<TData> = {
   status: "pending" | "error" | "success";
@@ -121,7 +121,7 @@ export function QueryState<TData>({
 
   switch (view) {
     case "loading":
-      return <>{loading ?? <SkeletonList />}</>;
+      return <>{loading ?? <LoadingState />}</>;
     case "offline":
       return (
         <ErrorState

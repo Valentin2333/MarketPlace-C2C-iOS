@@ -19,7 +19,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useIsOnline } from "@/features/favorites";
 import { useReduceMotion } from "@/platform/a11y";
-import { IconButton, QueryState, Skeleton, Text } from "@/ui";
+import { IconButton, QueryState, Text } from "@/ui";
 import { GoneState } from "../components/GoneState";
 import { ZoomableImage } from "../components/ZoomableImage";
 import { listingsCopy } from "../model/copy";
@@ -209,7 +209,6 @@ export function PhotoViewerScreen({
         <QueryState
           query={query}
           offline={!online}
-          loading={<Skeleton height="100%" className="rounded-none" />}
           errorCopy={{
             not_found: {
               title: listingsCopy.goneTitle,

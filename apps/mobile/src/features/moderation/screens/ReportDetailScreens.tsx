@@ -17,7 +17,6 @@ import {
   ListSection,
   QueryState,
   ScreenScroll,
-  SkeletonList,
   Text,
 } from "@/ui";
 import { AdminOnly } from "../components/AdminOnly";
@@ -72,11 +71,7 @@ function ListingReport({ listingId }: { listingId: string }) {
 
   return (
     <ScreenScroll onRefresh={() => query.refetch()}>
-      <QueryState
-        query={query}
-        offline={!online}
-        loading={<SkeletonList rows={4} />}
-      >
+      <QueryState query={query} offline={!online}>
         {(detail) => (
           <View className="gap-6 py-4">
             <ListSection header={copy.reportedListing}>
@@ -133,7 +128,15 @@ function ListingReport({ listingId }: { listingId: string }) {
   );
 }
 
-function BanControl({ userId, label }: { userId: string; label: string }) {
+function BanControl({
+  userId,
+  label,
+  centered = false,
+}: {
+  userId: string;
+  label: string;
+  centered?: boolean;
+}) {
   const profile = usePublicUser(userId);
   const actions = useAdminActions();
   const { user: me } = useSession();
@@ -142,7 +145,13 @@ function BanControl({ userId, label }: { userId: string; label: string }) {
   const banned = role === "banned";
   return (
     <View className="gap-2">
-      <View className="flex-row items-center gap-2">
+      <View
+        className={
+          centered
+            ? "flex-row items-center justify-center gap-2"
+            : "flex-row items-center gap-2"
+        }
+      >
         <Text tone="secondary">{copy.accountStatus}</Text>
         <Badge
           label={
@@ -173,13 +182,15 @@ function BanControl({ userId, label }: { userId: string; label: string }) {
 export function AdminBanControl({
   userId,
   name,
+  centered = false,
 }: {
   userId: string;
   name: string;
+  centered?: boolean;
 }) {
   const { isAdmin } = useSession();
   if (!isAdmin) return null;
-  return <BanControl userId={userId} label={name} />;
+  return <BanControl userId={userId} label={name} centered={centered} />;
 }
 
 export function UserReportScreen({ userId }: { userId: string | null }) {
@@ -200,11 +211,7 @@ function UserReport({ userId }: { userId: string }) {
 
   return (
     <ScreenScroll onRefresh={() => query.refetch()}>
-      <QueryState
-        query={query}
-        offline={!online}
-        loading={<SkeletonList rows={4} />}
-      >
+      <QueryState query={query} offline={!online}>
         {(detail) => {
           const label = detail.user?.name ?? moderationCopy.block.unknown;
           return (
@@ -276,11 +283,7 @@ function MessageReport({ reportId }: { reportId: string }) {
 
   return (
     <ScreenScroll onRefresh={() => query.refetch()}>
-      <QueryState
-        query={query}
-        offline={!online}
-        loading={<SkeletonList rows={4} />}
-      >
+      <QueryState query={query} offline={!online}>
         {(detail) => {
           const sender = detail.sender;
           const senderName =

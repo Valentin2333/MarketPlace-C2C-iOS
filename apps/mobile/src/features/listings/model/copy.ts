@@ -39,7 +39,6 @@ export const listingsCopy = {
   goneAlready: "This listing was already removed.",
   browseListings: "Browse listings",
   messageSeller: "Message seller",
-  editListing: "Edit listing",
   description: "Description",
   seller: "Seller",
   unknownSeller: "Unknown seller",

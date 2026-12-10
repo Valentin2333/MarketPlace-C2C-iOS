@@ -12,6 +12,7 @@ import {
   EmptyState,
   Icon,
   IconButton,
+  LoadingState,
   PullToRefresh,
   QueryState,
   SectionHeader,
@@ -152,7 +153,7 @@ function SignedInSell({ userId }: { userId: string }) {
         loading={
           <View className="flex-1 bg-bg">
             {cta}
-            <SkeletonList rows={5} label="Loading your listings" />
+            <LoadingState label="Loading your listings…" />
           </View>
         }
       >
@@ -262,7 +263,7 @@ export function SellScreen() {
   if (status === "restoring") {
     return (
       <View className="flex-1 bg-bg">
-        <SkeletonList rows={5} label="Loading your listings" />
+        <LoadingState label="Loading your listings…" />
       </View>
     );
   }

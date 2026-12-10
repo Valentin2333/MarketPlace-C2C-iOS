@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { View } from "react-native";
 import { useIsOnline } from "@/features/favorites";
 import { useSession } from "@/features/session";
-import { ListingGrid, ListingGridLoading, QueryState } from "@/ui";
+import { ListingGrid, QueryState } from "@/ui";
 import { GoneState } from "../components/GoneState";
 import { listingKey, useBrowseCards } from "../hooks/useBrowseCards";
 import { useUserFeed } from "../hooks/useFeed";
@@ -41,7 +41,6 @@ function UserListings({ id }: { id: string }) {
         query={query}
         offline={!online}
         isEmpty={(data) => data.listings.length === 0}
-        loading={<ListingGridLoading />}
         empty={{
           icon: "box",
           title: listingsCopy.userListingsEmpty,

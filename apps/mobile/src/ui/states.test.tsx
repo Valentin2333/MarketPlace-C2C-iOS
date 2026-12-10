@@ -69,13 +69,16 @@ describe("resolveQueryView", () => {
 });
 
 describe("QueryState", () => {
-  it("renders a loading skeleton while pending", async () => {
+  it("renders a spinner with Loading text while pending", async () => {
     await render(
       <QueryState query={query<string>({})}>
         {(data) => <Text>{data}</Text>}
       </QueryState>,
     );
-    expect(screen.getByRole("progressbar")).toBeOnTheScreen();
+    expect(
+      screen.getByRole("progressbar", { name: "Loading…" }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Loading…")).toBeOnTheScreen();
   });
 
   it("renders the error state with a working retry", async () => {
