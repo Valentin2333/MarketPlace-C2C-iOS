@@ -114,7 +114,7 @@ flowchart TB
 | **Sheets, not pop-ups** | Filters, report and the camera explainer are sheets with a grabber and a medium height; New listing is a full-height sheet that asks before discarding changes |
 | **No search tab in v1** | Search lives at the top of Browse |
 | **Sell is a section, not an action tab** | Apple's guidance says tabs are for navigation, not actions [S37](99-sources.md#s37). The Sell tab shows "Your listings" and a **List an item** button. |
-| **Badges** | Inbox shows the number of unread conversations; Profile shows a dot for admins with unseen reports |
+| **Badges** | Inbox shows the number of unread conversations; for admins, the Moderation row inside Profile shows the number of unseen reports (there is no badge on the Profile tab) |
 
 ## 2.4 Key flows
 

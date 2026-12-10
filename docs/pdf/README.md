@@ -68,7 +68,7 @@ Headings inside a chapter are already numbered (`## 3.4 Authentication`). The bu
 
 ### 2.3 Mermaid
 
-The diagrams were written for **mermaid-cli 12** and an **A4 portrait** page. They were checked by hand, not rendered, because installing tools was out of scope for this phase. Render every diagram once when T6 starts.
+The diagrams were written for **mermaid-cli 12** and an **A4 portrait** page. `pnpm docs:pdf:check` checks each diagram's type and caption, and `pnpm docs:pdf` renders them all; the build switches a diagram's direction or shrinks it when it is too wide for the page.
 
 | Rule | Why |
 |---|---|

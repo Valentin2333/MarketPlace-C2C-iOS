@@ -175,7 +175,7 @@ A **privacy manifest** (`PrivacyInfo.xcprivacy`) is a file inside the app listin
 
 - `NSPrivacyTracking: false`.
 - Required-reason APIs, for example UserDefaults with reason `CA92.1`, plus any Apple reports by email after the first upload.
-- Third-party SDKs on Apple's list (for example Google Sign-In and Hermes) ship their own manifests and signatures; keep them up to date [S14](99-sources.md#s14).
+- Third-party SDKs on Apple's list (for example Hermes; Google sign-in uses a browser session, not Google's SDK) ship their own manifests and signatures; keep them up to date [S14](99-sources.md#s14).
 - Do an early TestFlight upload to surface missing reasons.
 
 ### Age rating
@@ -193,7 +193,7 @@ A **privacy manifest** (`PrivacyInfo.xcprivacy`) is a file inside the app listin
 
 Apps must declare whether they use encryption. Using only the encryption built into iOS (for example HTTPS) is typically exempt from export documentation [S58](99-sources.md#s58).
 
-- `app.config.ts` sets `ITSAppUsesNonExemptEncryption: false`, so App Store Connect stops asking at every submission [S59](99-sources.md#s59).
+- `app.config.ts` sets `ios.config.usesNonExemptEncryption: false`, which Expo writes as `ITSAppUsesNonExemptEncryption: false`, so App Store Connect stops asking at every submission [S59](99-sources.md#s59).
 - Apple notes that apps using exempt encryption "might alternatively be required to submit a year-end self-classification report to the U.S. government" [S58](99-sources.md#s58). Whether this applies to MarketPlace is a legal question (**unconfirmed**).
 
 ### EU Digital Services Act (DSA) trader status
@@ -322,7 +322,7 @@ Apple lists the issues it sees most; over 40 % of unresolved issues relate to Gu
 | 9 | App Privacy answers entered | Developer and owner | Open |
 | 10 | Privacy manifest reasons complete after first upload | Developer | Open |
 | 11 | Age rating questionnaire answered (by 12 Jan 2027 for existing apps) | Owner | Open |
-| 12 | Export compliance key set (`ITSAppUsesNonExemptEncryption: false`) | Developer | Planned in config |
+| 12 | Export compliance key set (`ITSAppUsesNonExemptEncryption: false`) | Developer | Done in `app.config.ts` (`ios.config.usesNonExemptEncryption: false`) |
 | 13 | EU trader status declared | Owner | Open |
 | 14 | Screenshots (Dynamic Island medium; Duo from April 2027) | Designer | Open |
 | 15 | Name, subtitle, description, keywords, support and privacy URLs | Owner | Open |

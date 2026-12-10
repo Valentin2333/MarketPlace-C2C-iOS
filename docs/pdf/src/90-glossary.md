@@ -111,6 +111,7 @@ flowchart TB
 | **FCM (Firebase Cloud Messaging)** | Google's system for delivering push notifications to Android phones. |
 | **Feature switch** | A setting that turns a feature on or off without changing the code. Never used to hide features from App Review. |
 | **Fingerprint (runtime policy)** | A hash of everything native in the app; when it changes, older builds stop receiving incompatible OTA updates. |
+| **Full jitter** | A retry rule: before each retry, wait a random time between zero and a limit that doubles after every failure, so many phones do not retry at the same moment. |
 | **Gmail API** | Google's interface for sending email from a Gmail account; used for verify and reset emails. |
 | **Grabber** | The short bar at the top of a resizable sheet that shows it can be dragged. |
 | **Haptics** | Small vibrations that confirm an action, such as tapping the favourite heart. |

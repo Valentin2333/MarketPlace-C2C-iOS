@@ -81,7 +81,7 @@ gantt
 |---|---|---|
 | **M0 Plan approved** | Done, 2026-12-09 | The owner accepted decisions D1–D14, and decided the same day to move the work to a separate repository (D15) |
 | **M1 Foundation** | Done, 2026-12-09 | One repository (monorepo) in the new MarketPlace-C2C-iOS project, with copies of the web app and API moved in and still green. The iPhone app type-checks. CI is green. Team standards are in place. |
-| **M2 Features** | Done, 2026-12-10 | Every screen built with its loading, empty, error, offline and success states. Backend changes merged with tests. Design system done. All test layers pass. |
+| **M2 Features** | Done, 2026-12-10 | Every screen built with its loading, empty, error, offline and success states. Backend changes merged with tests. Design system done. All test layers pass. VoiceOver checks on a device are still pending. |
 | **M3 Demo live** | Done, 2026-12-10 | The web demo is online at https://marketplace-c2c-ios-mobile.vercel.app and talks to the API on Render. The API uses the original website's database, so the app and the website show the same listings and accounts. The web-app copy is not deployed: it is not needed to show shared data. |
 | **M4 Hardened** | Partly done | Done in the browser: automatic accessibility checks in the end-to-end tests, layouts checked at three phone widths (320, 375 and 430 points), screenshots captured. Offline states are covered by unit tests. Not done: performance and VoiceOver checks on a real iPhone, which need a Mac. |
 | **M5 Delivered** | In progress | Work merged into this project's `main` through pull requests with green CI. This PDF rebuilt on 2026-12-10 and reviewed. |
@@ -151,7 +151,7 @@ flowchart TB
 
 | Phase | Status | What it produced |
 |---|---|---|
-| **Phase 0: Discovery and plan** | Done (2026-12-09) | A map of the existing web app and API; research on the tech stack and Apple's rules; personas, journeys, 42 screens, 29 flow diagrams; 15 architecture documents and 18 decision records; the migration plan |
+| **Phase 0: Discovery and plan** | Done (2026-12-09) | A map of the existing web app and API; research on the tech stack and Apple's rules; personas, journeys, 42 screens, 29 flow diagrams; 15 architecture documents and 18 decision records, plus ADR 0019 (a separate repository, added the same day with decision D15); the migration plan |
 | **Approval** | Done (2026-12-09) | All 14 decisions (D1–D14) approved as recommended |
 | **Separate repository (D15)** | Done (2026-12-09) | The work moved to the new MarketPlace-C2C-iOS repository; the original stays untouched |
 | **Phase 1: Foundation** | Done (2026-12-09) | Monorepo, shared packages, CI, team standards, the Expo app shell |

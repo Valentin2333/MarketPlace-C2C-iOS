@@ -66,7 +66,7 @@ flowchart TB
 |---|---|---|
 | 1 | Timeline and executive summary | When things happen, what the app is, what "done" means |
 | 2 | User flows and screens | Who uses the app, the journeys they take, all 42 screens, permissions |
-| 3 | Architecture | How the parts fit together, security, performance, the 18 recorded decisions |
+| 3 | Architecture | How the parts fit together, security, performance, the 19 recorded decisions |
 | 4 | Design system | Colours, type, spacing, components, accessibility, how Apple's design rules were applied |
 | 5 | iOS vs Android | What would change for an Android version and how long it would take |
 | 6 | Testing strategy | The test pyramid, devices, beta testing, release checklist |
