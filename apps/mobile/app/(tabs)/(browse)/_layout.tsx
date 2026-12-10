@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { sheetOptions } from "@/ui";
 
 export const unstable_settings = {
   initialRouteName: "listings/index",
@@ -13,6 +14,10 @@ export default function BrowseLayout() {
       }}
     >
       <Stack.Screen name="listings/index" options={{ title: "Browse" }} />
+      <Stack.Screen
+        name="listings/filters"
+        options={sheetOptions({ detents: [0.6, 1] })}
+      />
     </Stack>
   );
 }
