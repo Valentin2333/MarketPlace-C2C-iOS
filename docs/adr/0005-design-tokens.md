@@ -43,13 +43,34 @@ flowchart LR
 
 | Group | Values |
 |---|---|
-| Colour (semantic, light + dark) | `bg`, `surface`, `surfaceSolid`, `border`, `primary`, `primaryText`, `onPrimary`, `text`, `textMuted`, `textFaint`, `success`, `warning`, `error`, `onError`. Dark comes from web §9.2. Light uses the AA fixes: `primaryText` and button fill `#0369a1`, `textMuted` `#4a5b6b`, success `#047857`, warning `#b45309`. Faint is decorative only, or `#5d6d7b` for text. Brand sky `#38bdf8` (dark) and `#0284c7` (light) stay for large text, icons and accents |
+| Colour (semantic, light + dark) | `bg`, `surface`, `elevated`, `glass`, `fill`, `skeleton`, `overlay`, `label`, `labelSecondary`, `labelTertiary`, `separator`, `border`, `brand`, `tint`, `onTint`, `tintMuted`, and `success` / `warning` / `danger` / `info` with `on*` and `*Muted`. Dark comes from web §9.2. Light uses the AA fixes: `tint` (text and button fill) `#0369a1`, `labelSecondary` `#4a5b6b`, success `#047857`, warning `#b45309`. `brand` sky `#38bdf8` (dark) and `#0284c7` (light) stays for large text, icons and accents. Names follow iOS (label, fill, separator, tint); see the rename table below |
 | Type (iOS text styles, default size) | largeTitle 34, title1 28, title2 22, title3 20, headline 17 semibold, body 17, callout 16, subheadline 15, footnote 13, caption1 12, caption2 11. System font (SF Pro); web preview uses the `system-ui` stack |
 | Spacing (4/8-pt) | 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 |
 | Radii | 4, 10, 16, 20, 28, full |
 | Elevation | `sm`, `md`, `lg` (from web `--shadow-*`), as RN `boxShadow` strings |
 | Motion | `fast` 150 ms, `base` 220 ms, `slow` 400 ms; spring presets (initial values tuned in the ADR 0004 spike); each has a Reduce Motion fallback (cross-fade or none) |
-| Materials | Liquid Glass (`GlassView`) only on navigation and controls, gated on `isLiquidGlassAvailable()`; solid `surfaceSolid` fallback on web and older iOS |
+| Materials | Liquid Glass (`GlassView`) only on navigation and controls, gated on `isLiquidGlassAvailable()`; solid `surface` fallback on web and older iOS |
+
+### Token renames (proposal → implementation, 2026-12-10)
+
+The proposal used the web app's names. The design system (T3) renamed them to iOS semantic roles:
+
+| Old name (proposal, web) | New name (`tokens.ts`) | Notes |
+|---|---|---|
+| `text` | `label` | iOS label naming |
+| `textMuted` | `labelSecondary` | |
+| `textFaint` | `labelTertiary` | Now AA text (4.5:1 on bg, surface, fill, glass, skeleton) |
+| `surfaceSolid` | `surface` | Opaque card and field background |
+| `surface` (translucent) | `glass` (bars, floating controls) / `fill` (wells, controls) | |
+| — | `elevated`, `skeleton`, `overlay` | New: sheets and menus, loading blocks, scrims |
+| `primary` | `tint` (text, links, prices, button fill) / `brand` (decoration, large text, icons) | `tint` takes the old `primaryText` value |
+| `primaryText` | `tint` | |
+| `onPrimary` | `onTint` | |
+| — | `tintMuted` | Tinted button and chip background |
+| `error` / `onError` | `danger` / `onDanger` | Plus `dangerMuted` |
+| — | `info`, `onInfo`, `infoMuted`; `on*` and `*Muted` for success and warning | |
+| `border` | `separator` (hairlines, decoration) / `border` (3:1 control outlines) | |
+| `borderStrong` | `border` | |
 
 ## Consequences
 

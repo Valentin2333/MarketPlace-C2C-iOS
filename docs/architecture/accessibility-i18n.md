@@ -48,24 +48,43 @@ Ratios use the WCAG 2.x relative-luminance formula and the hex values in `fronte
 
 ### 1.3 Proposed token fixes
 
+The tables above audit the web app, so they keep its names. The fixes below use the implemented names from `apps/mobile/src/theme/tokens.ts`. The proposal's names map as follows:
+
+| Old name (proposal, web) | New name (`tokens.ts`) | Notes |
+|---|---|---|
+| `text` | `label` | iOS label naming |
+| `textMuted` | `labelSecondary` | |
+| `textFaint` | `labelTertiary` | Now AA text (4.5:1 on bg, surface, fill, glass, skeleton) |
+| `surfaceSolid` | `surface` | Opaque card and field background |
+| `surface` (translucent) | `glass` (bars, floating controls) / `fill` (wells, controls) | |
+| — | `elevated`, `skeleton`, `overlay` | New: sheets and menus, loading blocks, scrims |
+| `primary` | `tint` (text, links, prices, button fill) / `brand` (decoration, large text, icons) | `tint` takes the old `primaryText` value |
+| `primaryText` | `tint` | |
+| `onPrimary` | `onTint` | |
+| — | `tintMuted` | Tinted button and chip background |
+| `error` / `onError` | `danger` / `onDanger` | Plus `dangerMuted` |
+| — | `info`, `onInfo`, `infoMuted`; `on*` and `*Muted` for success and warning | |
+| `border` | `separator` (hairlines, decoration) / `border` (3:1 control outlines) | |
+| `borderStrong` | `border` | |
+
 | Token | Theme | Value | Ratio | Use |
 |---|---|---|---|---|
-| `primaryText` (new) | Light | `#0369a1` (the web's light `primary-hover`) | 5.56 on bg, 5.93 on white; white on it 5.93 | Small text, links, prices, and the **primary button fill** in light mode |
-| `primary` | Light | keep `#0284c7` | 3.84 | Large text, icons, decoration only |
+| `tint` (was `primaryText`) | Light | `#0369a1` (the web's light `primary-hover`) | 5.56 on bg, 5.93 on white; white on it 5.93 | Small text, links, prices, and the **primary button fill** in light mode |
+| `brand` (was `primary`) | Light | keep `#0284c7` | 3.84 | Large text, icons, decoration only |
 | `success` | Light | `#047857` | 5.14 on bg, 5.48 on white | |
 | `warning` | Light | `#b45309` | 4.70 on bg, 5.02 on white | |
-| `textFaint` | Light | `#5d6d7b` (only if faint *text* is needed) | 4.99 | |
-| `textFaint` | Dark | `#6b8296` | 4.91 on bg, 4.44 on surface-solid | Secondary/large only on surfaces |
+| `labelTertiary` (was `textFaint`) | Light | `#566676` | AA on bg, surface, fill, glass and skeleton | Tertiary text |
+| `labelTertiary` (was `textFaint`) | Dark | `#8aa0b3` | AA on bg, surface, fill, glass and skeleton | Tertiary text |
 | `bubbleMineMeta` (new) | Dark | `#9fb4c7` | 6.52 on own bubble | Time and status on own bubbles |
-| `borderStrong` (new) | Dark / Light | `#52687c` / `#7d8d9b` | 3.39 on bg, 3.07 on surface-solid / 3.20 on bg, 3.41 on white | Input and selectable-chip outlines |
+| `border` (was `borderStrong`) | Dark / Light | `#52687c` / `#7d8d9b` | 3.39 on bg, 3.07 on surface-solid / 3.20 on bg, 3.41 on white | Input and selectable-chip outlines |
 | Destructive button | Dark | ink `#040d18` on `#f87171` (7.06), **or** white on `#dc2626` (4.83) | | Replaces white on `#f87171` |
 
 Rules:
-- `textFaint` (as on the web) is for decoration only. Placeholders use `textMuted`.
+- `labelTertiary` passes AA, but placeholders use `labelSecondary`. Hairlines use `separator`; control outlines use `border` (3:1).
 - Never put text on the `#0ea5e9` gradient stop. Gradient buttons are judged at their lightest point.
-- Composite `rgba` surfaces over their real background before checking. Example: dark surface `rgba(255,255,255,.04)` over bg gives `#12161b`, where muted is 5.63 and primary is 8.48.
+- Composite `rgba` surfaces over their real background before checking. Example: dark surface `rgba(255,255,255,.04)` over bg gives `#12161b`, where `labelSecondary` is 5.63 and `brand` is 8.48.
 - Light mode never uses dark-sky `#38bdf8` tints (`frontend.md` §9.3). Generate both themes from one token map ([ADR 0005](../adr/0005-design-tokens.md)).
-- Increase Contrast: use `DynamicColorIOS({ light, dark, highContrastLight, highContrastDark })` for `textMuted`, borders and `primaryText` (§5).
+- Increase Contrast: use `DynamicColorIOS({ light, dark, highContrastLight, highContrastDark })` for `labelSecondary`, `border` and `tint` (§5).
 - `tooling/scripts/check-contrast.ts` (tsx) reads `src/theme/tokens.ts`, composites alpha, checks every pair declared in `contrastPairs`, and fails CI below the threshold.
 
 ```mermaid
@@ -125,8 +144,8 @@ Every action reachable by swipe or long-press is also a visible control or menu 
 | Setting | Detection | Behaviour |
 |---|---|---|
 | Reduce Motion | Reanimated `useReducedMotion()`; `ReduceMotion.System` on animations | Crossfades instead of slides and scales; static skeletons (no shimmer); heart toggles with opacity, not a bounce; no parallax |
-| Reduce Transparency | `AccessibilityInfo.isReduceTransparencyEnabled()` + `reduceTransparencyChanged` | `GlassBar`, `BlurView` and glass chips → solid `surfaceSolid`. System bars (NativeTabs, headers) adapt themselves. |
-| Increase Contrast | `DynamicColorIOS` high-contrast variants | Stronger borders (`borderStrong`), `textMuted` → closer to `text`, `primaryText` everywhere |
+| Reduce Transparency | `AccessibilityInfo.isReduceTransparencyEnabled()` + `reduceTransparencyChanged` | `GlassSurface` (Liquid Glass, `BlurView`, web `backdrop-filter`) → solid `surface`. System bars (NativeTabs, headers) adapt themselves. |
+| Increase Contrast | `DynamicColorIOS` high-contrast variants | Stronger `border`, `labelSecondary` → closer to `label`, `tint` everywhere |
 | Bold Text | `AccessibilityInfo.isBoldTextEnabled()` | System font adapts itself. If ADR 0005 keeps Inter, the `Text` primitive raises the weight one step. |
 | Smart Invert | — | `accessibilityIgnoresInvertColors` on listing photos, avatars and BrandMark |
 | Appearance | `useColorScheme` + the PRO-03 override (System / Light / Dark) | Tokens switch; no hard-coded colours (`frontend.md` §9.3) |
@@ -136,7 +155,7 @@ Every action reachable by swipe or long-press is also a visible control or menu 
 
 | Rule | Detail |
 |---|---|
-| Visible focus | `:focus-visible` ring: 2 px `primaryText` (light, 5.56) / `primary` (dark, 9.15) outline + 2 px offset. This fixes the web's `button { outline: none }` (`frontend.md` §12; WCAG 2.4.7). |
+| Visible focus | `:focus-visible` ring: 2 px `tint` outline (light 5.56, dark 9.15) + 2 px offset. This fixes the web's `button { outline: none }` (`frontend.md` §12; WCAG 2.4.7). |
 | Modals and sheets | Initial focus on the title or first field; focus trapped inside; focus returned to the opener on close; **Escape closes** (web parity) |
 | Tab order | Follows visual order; no positive `tabIndex`; a "Skip to content" link at the top of the phone column |
 | Semantics | `expo-router` `Link` renders `<a href>` (open in new tab works); pressables get `role="button"`; headings get `role="heading"` with `aria-level` |
