@@ -1,5 +1,30 @@
 import "@/global.css";
 
+jest.mock("expo-symbols", () => {
+  const { View } = jest.requireActual("react-native");
+  return { SymbolView: View };
+});
+
+jest.mock("expo-image", () => {
+  const { Image } = jest.requireActual("react-native");
+  return { Image };
+});
+
+jest.mock("expo-blur", () => {
+  const { View } = jest.requireActual("react-native");
+  return { BlurView: View };
+});
+
+jest.mock("expo-glass-effect", () => {
+  const { View } = jest.requireActual("react-native");
+  return {
+    GlassView: View,
+    GlassContainer: View,
+    isLiquidGlassAvailable: () => false,
+    isGlassEffectAPIAvailable: () => false,
+  };
+});
+
 jest.mock("expo-haptics", () => ({
   selectionAsync: jest.fn(() => Promise.resolve()),
   impactAsync: jest.fn(() => Promise.resolve()),
