@@ -1,47 +1,14 @@
+import { isHttpStatus } from "@marketplace/api-client";
 import { useDeleteListing } from "@marketplace/api-client/query";
 import { useRouter } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { describeApiError } from "@/data";
-import { useIsOnline } from "@/features/favorites";
-import { useRequireAuth } from "@/features/session";
+import { useAuthGate, useIsOnline } from "@/features/favorites";
 import { haptics } from "@/platform/haptics";
 import { confirm, showToast } from "@/ui";
 import { listingsCopy } from "../model/copy";
 import { routes } from "../model/routes";
 import { shareUrl } from "../model/share";
-
-export function useListingActions() {
-  const router = useRouter();
-  const requireAuth = useRequireAuth();
-
-  const share = useCallback((id: string, title: string) => {
-    shareUrl(`/listings/${id}`, title);
-  }, []);
-
-  const report = useCallback(
-    async (id: string) => {
-      const target = routes.reportListing(id);
-      if (!(await requireAuth({ returnTo: `/listings/${id}` }))) return;
-      router.push(target);
-    },
-    [requireAuth, router],
-  );
-
-  const message = useCallback(
-    async (id: string, sellerId: string) => {
-      if (!(await requireAuth({ returnTo: `/listings/${id}` }))) return;
-      router.push(routes.thread(id, sellerId));
-    },
-    [requireAuth, router],
-  );
-
-  const edit = useCallback(
-    (id: string) => router.push(routes.edit(id)),
-    [router],
-  );
-
-  return { share, report, message, edit };
-}
 
 export function useRemoveListing() {
   const online = useIsOnline();
@@ -49,7 +16,7 @@ export function useRemoveListing() {
     useDeleteListing();
 
   const remove = useCallback(
-    async (id: string, onDeleted: () => void) => {
+    async (id: string, onDeleted?: () => void) => {
       if (!online) {
         showToast({ message: listingsCopy.offlineAction });
         return;
@@ -65,18 +32,17 @@ export function useRemoveListing() {
         await deleteListing(id);
         haptics.notify("success");
         showToast({ message: listingsCopy.deleted, tone: "success" });
-        onDeleted();
+        onDeleted?.();
       } catch (error) {
-        const { kind } = describeApiError(error);
-        if (kind === "not_found") {
+        if (isHttpStatus(error, 404)) {
           showToast({ message: listingsCopy.goneAlready });
-          onDeleted();
+          onDeleted?.();
           return;
         }
         haptics.notify("error");
         showToast({
           message:
-            kind === "forbidden"
+            describeApiError(error).kind === "forbidden"
               ? listingsCopy.noPermission
               : listingsCopy.deleteFailed,
           tone: "danger",
@@ -87,4 +53,44 @@ export function useRemoveListing() {
   );
 
   return { remove, deleting };
+}
+
+export interface ListingActions {
+  open: (id: string) => void;
+  share: (id: string, title: string) => void;
+  report: (id: string) => Promise<void>;
+  message: (id: string, sellerId: string) => Promise<void>;
+  edit: (id: string) => void;
+  remove: (id: string, onDeleted?: () => void) => Promise<void>;
+}
+
+export function useListingActions(): {
+  actions: ListingActions;
+  deleting: boolean;
+} {
+  const router = useRouter();
+  const gate = useAuthGate();
+  const { remove, deleting } = useRemoveListing();
+
+  const actions = useMemo<ListingActions>(
+    () => ({
+      open: (id) => router.push(routes.listing(id)),
+      share: (id, title) => {
+        shareUrl(`/listings/${id}`, title);
+      },
+      report: async (id) => {
+        if (!(await gate.requireAuth(`/listings/${id}`))) return;
+        router.push(routes.reportListing(id));
+      },
+      message: async (id, sellerId) => {
+        if (!(await gate.requireAuth(`/listings/${id}`))) return;
+        router.push(routes.thread(id, sellerId));
+      },
+      edit: (id) => router.push(routes.edit(id)),
+      remove,
+    }),
+    [router, gate, remove],
+  );
+
+  return { actions, deleting };
 }

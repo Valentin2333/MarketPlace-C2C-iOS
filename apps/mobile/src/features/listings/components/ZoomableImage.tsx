@@ -136,6 +136,7 @@ export function ZoomableImage({
           recyclingKey={uri}
           transition={duration}
           accessible={false}
+          accessibilityIgnoresInvertColors
           alt=""
         />
       </Animated.View>

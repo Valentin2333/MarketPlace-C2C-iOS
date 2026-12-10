@@ -67,7 +67,9 @@ export const listingsCopy = {
   unfavorite: "Remove from favorites",
   photo: (index: number, total: number, title: string) =>
     `Photo ${index} of ${total}, ${title}`,
-  photoHint: "Opens the photo viewer",
+  photoHint: "Opens full screen",
+  previousPhoto: "Previous photo",
+  nextPhoto: "Next photo",
   pageIndicator: (index: number, total: number) => `${index} / ${total}`,
   noPhotos: "No photos",
   closePhotos: "Close photos",

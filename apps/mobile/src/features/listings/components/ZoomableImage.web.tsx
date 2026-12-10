@@ -38,6 +38,7 @@ export function ZoomableImage({
           contentFit="contain"
           cachePolicy="memory-disk"
           accessible={false}
+          accessibilityIgnoresInvertColors
           alt=""
         />
       </View>

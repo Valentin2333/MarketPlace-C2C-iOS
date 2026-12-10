@@ -5,7 +5,6 @@ export const routes = {
   filters: "/listings/filters" as Href,
   ownProfile: "/profile" as Href,
   listing: (id: string) => `/listings/${id}` as Href,
-  listingWithFavorite: (id: string) => `/listings/${id}?favorite=1`,
   photos: (id: string, index: number) =>
     `/listings/${id}/photos?index=${index}` as Href,
   edit: (id: string) => `/listings/${id}/edit` as Href,

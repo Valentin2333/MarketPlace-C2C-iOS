@@ -1,29 +1,25 @@
 import { usePublicUser } from "@marketplace/api-client/query";
-import type { ListingSummary } from "@marketplace/shared";
-import { Stack, useRouter } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback } from "react";
 import { View } from "react-native";
 import { useIsOnline } from "@/features/favorites";
 import { useSession } from "@/features/session";
 import { ListingGrid, ListingGridLoading, QueryState } from "@/ui";
-import { BrowseCard } from "../components/BrowseCard";
 import { GoneState } from "../components/GoneState";
+import { listingKey, useBrowseCards } from "../hooks/useBrowseCards";
 import { useUserFeed } from "../hooks/useFeed";
 import { listingsCopy } from "../model/copy";
+import { idParam } from "../model/params";
 import { routes } from "../model/routes";
 
 export type UserListingsScreenProps = { id: string | null };
-
-function listingKey(listing: ListingSummary): string {
-  return listing.id;
-}
 
 function UserListings({ id }: { id: string }) {
   const router = useRouter();
   const { user } = useSession();
   const online = useIsOnline();
   const profile = usePublicUser(id);
-  const { query, reset } = useUserFeed(id);
+  const { query, refresh } = useUserFeed(id);
   const isMe = user?.id === id;
   const name = profile.data?.name?.trim() || listingsCopy.unnamed;
   const title = isMe
@@ -32,16 +28,7 @@ function UserListings({ id }: { id: string }) {
       ? listingsCopy.userListingsTitle(name)
       : "";
 
-  const onOpen = useCallback(
-    (listingId: string) => router.push(routes.listing(listingId)),
-    [router],
-  );
-  const renderItem = useCallback(
-    (listing: ListingSummary) => (
-      <BrowseCard listing={listing} onOpen={onOpen} />
-    ),
-    [onOpen],
-  );
+  const renderItem = useBrowseCards(isMe);
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
   const onEndReached = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) fetchNextPage();
@@ -74,7 +61,7 @@ function UserListings({ id }: { id: string }) {
             loadingMore={isFetchingNextPage}
             loadMoreError={query.isFetchNextPageError}
             onRetryLoadMore={onEndReached}
-            onRefresh={reset}
+            onRefresh={refresh}
           />
         )}
       </QueryState>
@@ -92,4 +79,9 @@ export function UserListingsScreen({ id }: UserListingsScreenProps) {
     );
   }
   return <UserListings id={id} />;
+}
+
+export function UserListingsRoute() {
+  const params = useLocalSearchParams<{ id: string }>();
+  return <UserListingsScreen id={idParam(params.id)} />;
 }

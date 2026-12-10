@@ -16,7 +16,3 @@ export function indexParam(value: RawParam): number {
   const index = raw ? Number.parseInt(raw, 10) : 0;
   return Number.isFinite(index) && index >= 0 ? index : 0;
 }
-
-export function flagParam(value: RawParam): boolean {
-  return first(value) === "1";
-}

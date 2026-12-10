@@ -1,11 +1,11 @@
 import { useCategories } from "@marketplace/api-client/query";
-import type { ListingSummary } from "@marketplace/shared";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import {
   useCallback,
   useEffect,
   useEffectEvent,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { View } from "react-native";
@@ -17,10 +17,10 @@ import {
   ListingGridLoading,
   QueryState,
 } from "@/ui";
-import { BrowseCard } from "../components/BrowseCard";
 import { BrowseHeader } from "../components/BrowseHeader";
 import { FiltersButton } from "../components/FiltersButton";
 import { NewListingsPill } from "../components/NewListingsPill";
+import { listingKey, useBrowseCards } from "../hooks/useBrowseCards";
 import {
   SEARCH_DEBOUNCE_MS,
   useDebouncedValue,
@@ -39,11 +39,6 @@ import {
   withoutFilter,
 } from "../model/filters";
 import { consumeFilters, useSubmittedFilters } from "../model/filtersHandoff";
-import { routes } from "../model/routes";
-
-function listingKey(listing: ListingSummary): string {
-  return listing.id;
-}
 
 export function BrowseScreen() {
   const router = useRouter();
@@ -57,12 +52,23 @@ export function BrowseScreen() {
   const categories = useCategories();
   const newListings = useNewListingsAvailable();
 
+  const appliedQ = useRef(state.q);
   const applyParams = useCallback(
     (next: { q: string } & PanelFilters) => {
+      appliedQ.current = next.q;
       router.setParams(toBrowseParams(next));
     },
     [router],
   );
+
+  const syncSearch = useEffectEvent((q: string) => {
+    if (q.trim() === appliedQ.current.trim()) return;
+    appliedQ.current = q;
+    setSearch(q);
+  });
+  useEffect(() => {
+    syncSearch(state.q);
+  }, [state.q]);
 
   const applySearch = useEffectEvent((q: string) => {
     if (q.trim() === state.q.trim()) return;
@@ -79,23 +85,18 @@ export function BrowseScreen() {
     if (next) applyParams({ ...next, q: search });
   }, [submitted, applyParams, search]);
 
-  const { query, reset } = useFeed(toFeedFilters({ ...panel, q: state.q }));
+  const { query, refresh } = useFeed(toFeedFilters({ ...panel, q: state.q }));
   const locale = deviceLocale();
   const active = useMemo(
     () => activeFilters(panel, categories.data, locale),
     [panel, categories.data, locale],
   );
 
-  const onOpen = useCallback(
-    (id: string) => router.push(routes.listing(id)),
-    [router],
-  );
-  const renderItem = useCallback(
-    (listing: ListingSummary) => (
-      <BrowseCard listing={listing} onOpen={onOpen} />
-    ),
-    [onOpen],
-  );
+  const renderItem = useBrowseCards();
+  const clearNewListings = newListings.clear;
+  const onRefresh = useCallback(async () => {
+    if (await refresh()) clearNewListings();
+  }, [refresh, clearNewListings]);
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
   const onEndReached = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) fetchNextPage();
@@ -115,9 +116,8 @@ export function BrowseScreen() {
       params: toBrowseParams(state),
     });
   const onNewListings = () => {
-    newListings.clear();
     setGridKey((key) => key + 1);
-    reset();
+    onRefresh();
   };
 
   const filtered = state.q.length > 0 || active.length > 0;
@@ -156,7 +156,7 @@ export function BrowseScreen() {
               loadingMore={isFetchingNextPage}
               loadMoreError={query.isFetchNextPageError}
               onRetryLoadMore={onEndReached}
-              onRefresh={reset}
+              onRefresh={onRefresh}
               header={
                 <BrowseHeader
                   search={search}

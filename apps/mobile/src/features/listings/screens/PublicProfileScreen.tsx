@@ -1,7 +1,7 @@
 import { usePublicUser } from "@marketplace/api-client/query";
 import type { PublicUserProfile } from "@marketplace/shared";
-import { Stack, useRouter } from "expo-router";
-import { useEffect } from "react";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { type ReactNode, useEffect } from "react";
 import { View } from "react-native";
 import { describeApiError } from "@/data";
 import { useIsOnline } from "@/features/favorites";
@@ -21,10 +21,14 @@ import {
 import { GoneState } from "../components/GoneState";
 import { ProfileSkeleton } from "../components/Skeletons";
 import { listingsCopy } from "../model/copy";
+import { idParam } from "../model/params";
 import { routes } from "../model/routes";
 import { shareUrl } from "../model/share";
 
-export type PublicProfileScreenProps = { id: string | null };
+export type PublicProfileScreenProps = {
+  id: string | null;
+  renderAdminActions?: (profile: PublicUserProfile) => ReactNode;
+};
 
 function profileGone() {
   return (
@@ -35,7 +39,13 @@ function profileGone() {
   );
 }
 
-function ProfileContent({ profile }: { profile: PublicUserProfile }) {
+function ProfileContent({
+  profile,
+  adminActions,
+}: {
+  profile: PublicUserProfile;
+  adminActions?: ReactNode;
+}) {
   const router = useRouter();
   const requireAuth = useRequireAuth();
   const name = profile.name?.trim() || listingsCopy.unnamed;
@@ -96,15 +106,19 @@ function ProfileContent({ profile }: { profile: PublicUserProfile }) {
             className="mt-4"
             onPress={() => router.push(routes.userListings(profile.id))}
           />
+          {adminActions}
         </View>
       </ScreenScroll>
     </>
   );
 }
 
-export function PublicProfileScreen({ id }: PublicProfileScreenProps) {
+export function PublicProfileScreen({
+  id,
+  renderAdminActions,
+}: PublicProfileScreenProps) {
   const router = useRouter();
-  const { user } = useSession();
+  const { user, isAdmin } = useSession();
   const online = useIsOnline();
   const query = usePublicUser(id ?? "");
   const isMe = id !== null && user?.id === id;
@@ -133,8 +147,22 @@ export function PublicProfileScreen({ id }: PublicProfileScreenProps) {
           );
         }}
       >
-        {(profile) => <ProfileContent profile={profile} />}
+        {(profile) => (
+          <ProfileContent
+            profile={profile}
+            adminActions={
+              isAdmin && renderAdminActions
+                ? renderAdminActions(profile)
+                : undefined
+            }
+          />
+        )}
       </QueryState>
     </View>
   );
+}
+
+export function PublicProfileRoute() {
+  const params = useLocalSearchParams<{ id: string }>();
+  return <PublicProfileScreen id={idParam(params.id)} />;
 }

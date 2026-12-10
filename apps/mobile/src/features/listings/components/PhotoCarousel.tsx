@@ -1,16 +1,18 @@
 import type { ListingDetailImage } from "@marketplace/shared";
 import { Image } from "expo-image";
-import { type ReactNode, useState } from "react";
+import { type ComponentRef, type ReactNode, useRef, useState } from "react";
 import {
+  type AccessibilityActionEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  Platform,
   Pressable,
   ScrollView,
   View,
 } from "react-native";
+import { useReduceMotion } from "@/platform/a11y";
 import { durations } from "@/theme";
 import { Icon } from "@/ui";
-import { useReduceMotion } from "../hooks/useReduceMotion";
 import { listingsCopy } from "../model/copy";
 
 export type PhotoCarouselProps = {
@@ -20,6 +22,12 @@ export type PhotoCarouselProps = {
   overlay?: ReactNode;
 };
 
+const adjustableActions = [
+  { name: "increment" },
+  { name: "decrement" },
+  { name: "activate" },
+] as const;
+
 export function PhotoCarousel({
   title,
   images,
@@ -28,13 +36,31 @@ export function PhotoCarousel({
 }: PhotoCarouselProps) {
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const reduceMotion = useReduceMotion();
   const total = images.length;
+  const adjustable = Platform.OS !== "web" && total > 0;
 
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     if (width === 0) return;
     const next = Math.round(event.nativeEvent.contentOffset.x / width);
     if (next !== index) setIndex(Math.max(0, Math.min(total - 1, next)));
+  };
+
+  const goTo = (next: number) => {
+    const clamped = Math.max(0, Math.min(total - 1, next));
+    setIndex(clamped);
+    scrollRef.current?.scrollTo({
+      x: clamped * width,
+      animated: !reduceMotion,
+    });
+  };
+
+  const onAccessibilityAction = (event: AccessibilityActionEvent) => {
+    const action = event.nativeEvent.actionName;
+    if (action === "increment") goTo(index + 1);
+    else if (action === "decrement") goTo(index - 1);
+    else if (action === "activate") onOpen(index);
   };
 
   return (
@@ -53,41 +79,57 @@ export function PhotoCarousel({
           <Icon name="photo" size={44} color="labelTertiary" />
         </View>
       ) : (
-        <ScrollView
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          onScroll={onScroll}
-          scrollEventThrottle={32}
+        <View
           className="flex-1"
+          testID="photo-carousel-pager"
+          accessible={adjustable}
+          accessibilityRole={adjustable ? "adjustable" : undefined}
+          accessibilityLabel={
+            adjustable ? listingsCopy.photo(index + 1, total, title) : undefined
+          }
+          accessibilityHint={adjustable ? listingsCopy.photoHint : undefined}
+          accessibilityActions={adjustable ? adjustableActions : undefined}
+          onAccessibilityAction={adjustable ? onAccessibilityAction : undefined}
         >
-          {images.map((image, position) => (
-            <Pressable
-              key={image.id}
-              onPress={() => onOpen(position)}
-              accessibilityRole="button"
-              accessibilityLabel={listingsCopy.photo(
-                position + 1,
-                total,
-                title,
-              )}
-              accessibilityHint={listingsCopy.photoHint}
-              style={{ width: width || undefined }}
-              className="h-full"
-            >
-              <Image
-                source={{ uri: image.url }}
-                style={{ width: "100%", height: "100%" }}
-                contentFit="cover"
-                cachePolicy="memory-disk"
-                recyclingKey={image.url}
-                transition={reduceMotion ? 0 : durations.fast}
-                accessible={false}
-                alt=""
-              />
-            </Pressable>
-          ))}
-        </ScrollView>
+          <ScrollView
+            ref={scrollRef}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onScroll={onScroll}
+            scrollEventThrottle={32}
+            className="flex-1"
+          >
+            {images.map((image, position) => (
+              <Pressable
+                key={image.id}
+                onPress={() => onOpen(position)}
+                accessible={!adjustable}
+                accessibilityRole="button"
+                accessibilityLabel={listingsCopy.photo(
+                  position + 1,
+                  total,
+                  title,
+                )}
+                accessibilityHint={listingsCopy.photoHint}
+                style={{ width: width || undefined }}
+                className="h-full"
+              >
+                <Image
+                  source={{ uri: image.url }}
+                  style={{ width: "100%", height: "100%" }}
+                  contentFit="cover"
+                  cachePolicy="memory-disk"
+                  recyclingKey={image.url}
+                  transition={reduceMotion ? 0 : durations.fast}
+                  accessible={false}
+                  accessibilityIgnoresInvertColors
+                  alt=""
+                />
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
       )}
       {total > 1 ? (
         <View

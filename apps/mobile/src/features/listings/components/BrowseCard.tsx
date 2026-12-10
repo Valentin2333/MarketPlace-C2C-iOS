@@ -2,46 +2,88 @@ import type { ListingSummary } from "@marketplace/shared";
 import { memo, useCallback, useMemo } from "react";
 import { FavoriteHeart, useFavoriteToggle } from "@/features/favorites";
 import { ListingCard, type MenuAction } from "@/ui";
-import { useListingActions } from "../hooks/useListingActions";
+import type { ListingActions } from "../hooks/useListingActions";
 import { listingsCopy } from "../model/copy";
 import { isNewListing, priceText } from "../model/format";
 
 export type BrowseCardProps = {
   listing: ListingSummary;
-  onOpen: (id: string) => void;
+  favorited: boolean;
+  own: boolean;
+  actions: ListingActions;
 };
 
-function BrowseCardView({ listing, onOpen }: BrowseCardProps) {
+function ownMenu(
+  actions: ListingActions,
+  id: string,
+  title: string,
+): MenuAction[] {
+  return [
+    {
+      key: "share",
+      label: listingsCopy.share,
+      icon: "share",
+      onPress: () => actions.share(id, title),
+    },
+    {
+      key: "edit",
+      label: listingsCopy.edit,
+      icon: "edit",
+      onPress: () => actions.edit(id),
+    },
+    {
+      key: "delete",
+      label: listingsCopy.delete,
+      icon: "trash",
+      destructive: true,
+      onPress: () => {
+        actions.remove(id);
+      },
+    },
+  ];
+}
+
+function BrowseCardView({ listing, favorited, own, actions }: BrowseCardProps) {
   const { id, title, price, city, images, created_at } = listing;
-  const { favorited, toggle } = useFavoriteToggle(id);
-  const { share, report } = useListingActions();
-  const onPress = useCallback(() => onOpen(id), [onOpen, id]);
+  const toggle = useFavoriteToggle(id);
+  const onToggle = useCallback(
+    (next: boolean) => {
+      toggle(next);
+    },
+    [toggle],
+  );
+  const onPress = useCallback(() => actions.open(id), [actions, id]);
   const menuActions = useMemo<MenuAction[]>(
-    () => [
-      {
-        key: "favorite",
-        label: favorited ? listingsCopy.unfavorite : listingsCopy.favorite,
-        icon: "heart",
-        onPress: () => {
-          toggle(!favorited);
-        },
-      },
-      {
-        key: "share",
-        label: listingsCopy.share,
-        icon: "share",
-        onPress: () => share(id, title),
-      },
-      {
-        key: "report",
-        label: listingsCopy.report,
-        icon: "flag",
-        onPress: () => {
-          report(id);
-        },
-      },
-    ],
-    [favorited, toggle, share, report, id, title],
+    () =>
+      own
+        ? ownMenu(actions, id, title)
+        : [
+            {
+              key: "favorite",
+              label: favorited
+                ? listingsCopy.unfavorite
+                : listingsCopy.favorite,
+              icon: "heart",
+              onPress: () => {
+                toggle(!favorited);
+              },
+            },
+            {
+              key: "share",
+              label: listingsCopy.share,
+              icon: "share",
+              onPress: () => actions.share(id, title),
+            },
+            {
+              key: "report",
+              label: listingsCopy.report,
+              icon: "flag",
+              onPress: () => {
+                actions.report(id);
+              },
+            },
+          ],
+    [own, favorited, toggle, actions, id, title],
   );
   const fresh = isNewListing(created_at);
   return (
@@ -54,7 +96,15 @@ function BrowseCardView({ listing, onOpen }: BrowseCardProps) {
       onPress={onPress}
       menuActions={menuActions}
       badgeLabel={fresh ? listingsCopy.newBadge : undefined}
-      accessory={<FavoriteHeart listingId={id} title={title} />}
+      accessory={
+        own ? undefined : (
+          <FavoriteHeart
+            favorited={favorited}
+            onToggle={onToggle}
+            title={title}
+          />
+        )
+      }
     />
   );
 }

@@ -1,12 +1,13 @@
 import { useListing } from "@marketplace/api-client/query";
 import type { ListingDetail } from "@marketplace/shared";
-import { Stack, useRouter } from "expo-router";
-import { useEffect } from "react";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback } from "react";
 import { View } from "react-native";
 import { describeApiError } from "@/data";
 import {
   FavoriteHeart,
-  queueFavoriteIntent,
+  useFavoriteIdSet,
+  useFavoriteToggle,
   useIsOnline,
 } from "@/features/favorites";
 import { useSession } from "@/features/session";
@@ -25,17 +26,14 @@ import { GoneState } from "../components/GoneState";
 import { PhotoCarousel } from "../components/PhotoCarousel";
 import { SellerCard } from "../components/SellerCard";
 import { ListingDetailSkeleton } from "../components/Skeletons";
-import {
-  useListingActions,
-  useRemoveListing,
-} from "../hooks/useListingActions";
+import { useListingActions } from "../hooks/useListingActions";
 import { listingsCopy } from "../model/copy";
 import { postedDate, priceText } from "../model/format";
+import { idParam } from "../model/params";
 import { routes } from "../model/routes";
 
 export type ListingDetailScreenProps = {
   id: string | null;
-  favoriteIntent?: boolean;
 };
 
 function goneState() {
@@ -46,8 +44,15 @@ function ListingContent({ listing }: { listing: ListingDetail }) {
   const router = useRouter();
   const { user, isAdmin } = useSession();
   const online = useIsOnline();
-  const actions = useListingActions();
-  const { remove, deleting } = useRemoveListing();
+  const { actions, deleting } = useListingActions();
+  const favorited = useFavoriteIdSet().has(listing.id);
+  const toggle = useFavoriteToggle(listing.id);
+  const onToggle = useCallback(
+    (next: boolean) => {
+      toggle(next);
+    },
+    [toggle],
+  );
   const seller = listing.seller;
   const isOwner = user !== null && seller?.id === user.id;
   const canDelete = isOwner || isAdmin;
@@ -61,6 +66,12 @@ function ListingContent({ listing }: { listing: ListingDetail }) {
   const menu: MenuAction[] = [
     ...(isOwner
       ? [
+          {
+            key: "share",
+            label: listingsCopy.share,
+            icon: "share" as const,
+            onPress: () => actions.share(listing.id, listing.title),
+          },
           {
             key: "edit",
             label: listingsCopy.edit,
@@ -87,7 +98,7 @@ function ListingContent({ listing }: { listing: ListingDetail }) {
             destructive: true,
             disabled: deleting,
             onPress: () => {
-              remove(listing.id, leave);
+              actions.remove(listing.id, leave);
             },
           },
         ]
@@ -126,11 +137,13 @@ function ListingContent({ listing }: { listing: ListingDetail }) {
           images={listing.images}
           onOpen={(index) => router.push(routes.photos(listing.id, index))}
           overlay={
-            <FavoriteHeart
-              listingId={listing.id}
-              title={listing.title}
-              returnTo={routes.listingWithFavorite(listing.id)}
-            />
+            isOwner ? undefined : (
+              <FavoriteHeart
+                favorited={favorited}
+                onToggle={onToggle}
+                title={listing.title}
+              />
+            )
           }
         />
         <View className="gap-3 p-4">
@@ -231,19 +244,7 @@ function ListingDetailLoaded({ id }: { id: string }) {
   );
 }
 
-export function ListingDetailScreen({
-  id,
-  favoriteIntent = false,
-}: ListingDetailScreenProps) {
-  const router = useRouter();
-  const { status } = useSession();
-
-  useEffect(() => {
-    if (!id || !favoriteIntent || status !== "signedIn") return;
-    queueFavoriteIntent(id);
-    router.setParams({ favorite: undefined });
-  }, [id, favoriteIntent, status, router]);
-
+export function ListingDetailScreen({ id }: ListingDetailScreenProps) {
   if (!id) {
     return (
       <>
@@ -253,4 +254,9 @@ export function ListingDetailScreen({
     );
   }
   return <ListingDetailLoaded id={id} />;
+}
+
+export function ListingDetailRoute() {
+  const params = useLocalSearchParams<{ id: string }>();
+  return <ListingDetailScreen id={idParam(params.id)} />;
 }
