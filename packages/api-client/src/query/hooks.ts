@@ -28,10 +28,13 @@ import { useApiClient } from "./provider.ts";
 import {
   adminListingReportOptions,
   adminListingReportsOptions,
+  adminMessageReportOptions,
+  adminMessageReportsOptions,
   adminUserReportOptions,
   adminUserReportsOptions,
   adminUserSearchOptions,
   adminUsersOptions,
+  blockedUsersOptions,
   categoriesOptions,
   citiesOptions,
   configOptions,
@@ -225,6 +228,20 @@ export function useAdminUserReports(options?: EnabledOption) {
 
 export function useAdminUserReport(userId: string) {
   return useQuery(adminUserReportOptions(useApiClient(), userId));
+}
+
+export function useAdminMessageReports(options?: EnabledOption) {
+  const api = useApiClient();
+  return useQuery(withEnabled(adminMessageReportsOptions(api), options));
+}
+
+export function useAdminMessageReport(reportId: string) {
+  return useQuery(adminMessageReportOptions(useApiClient(), reportId));
+}
+
+export function useBlockedUsers(options?: EnabledOption) {
+  const api = useApiClient();
+  return useQuery(withEnabled(blockedUsersOptions(api), options));
 }
 
 export function useAdminUsers(

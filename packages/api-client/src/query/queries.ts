@@ -318,6 +318,34 @@ export function adminUserReportOptions(api: ApiClient, userId: string) {
   });
 }
 
+export function adminMessageReportsOptions(api: ApiClient) {
+  return queryOptions({
+    queryKey: queryKeys.admin.messageReports(),
+    queryFn: async ({ signal }) =>
+      (await api.admin.messageReports({ signal })).reports,
+    staleTime: STALE_TIMES.admin,
+    gcTime: GC_TIMES.admin,
+  });
+}
+
+export function adminMessageReportOptions(api: ApiClient, reportId: string) {
+  return queryOptions({
+    queryKey: queryKeys.admin.messageReport(reportId),
+    queryFn: ({ signal }) => api.admin.messageReport(reportId, { signal }),
+    staleTime: STALE_TIMES.admin,
+    gcTime: GC_TIMES.admin,
+    enabled: isUuid(reportId),
+  });
+}
+
+export function blockedUsersOptions(api: ApiClient) {
+  return queryOptions({
+    queryKey: queryKeys.blocks(),
+    queryFn: async ({ signal }) => (await api.blocks.list({ signal })).users,
+    staleTime: STALE_TIMES.blocks,
+  });
+}
+
 export type AdminUsersData = InfiniteData<AdminUser[], number>;
 
 export function getNextAdminUsersOffset(

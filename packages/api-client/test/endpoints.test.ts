@@ -398,6 +398,115 @@ const cases: EndpointCase[] = [
     response: empty(),
   },
   {
+    name: "blocks.list",
+    call: (api) => api.blocks.list(),
+    method: "GET",
+    path: "/users/me/blocks",
+    auth: true,
+    response: json(200, {
+      users: [
+        {
+          id: IDS.other,
+          name: "Ivan",
+          avatarUrl: null,
+          blockedAt: "2026-12-03T12:00:00.000Z",
+        },
+      ],
+    }),
+  },
+  {
+    name: "blocks.block",
+    call: (api) => api.blocks.block(IDS.other),
+    method: "POST",
+    path: `/users/${IDS.other}/block`,
+    auth: true,
+    response: empty(),
+  },
+  {
+    name: "blocks.unblock",
+    call: (api) => api.blocks.unblock(IDS.other),
+    method: "DELETE",
+    path: `/users/${IDS.other}/block`,
+    auth: true,
+    response: empty(),
+  },
+  {
+    name: "messageReports.create",
+    call: (api) =>
+      api.messageReports.create(IDS.message, { reason: "harassment" }),
+    method: "POST",
+    path: `/messages/${IDS.message}/reports`,
+    body: { reason: "harassment" },
+    auth: true,
+    response: empty(201),
+  },
+  {
+    name: "admin.messageReports",
+    call: (api) => api.admin.messageReports(),
+    method: "GET",
+    path: "/admin/message-reports",
+    auth: true,
+    response: json(200, {
+      reports: [
+        {
+          reportId: IDS.message2,
+          messageId: IDS.message,
+          listingId: IDS.listing,
+          listingTitle: "Road bike",
+          senderId: IDS.other,
+          senderName: "Ivan",
+          bodySnapshot: "Hello",
+          count: 1,
+          unseenCount: 1,
+          reasons: ["harassment"],
+          lastReportedAt: "2026-12-03T12:00:00.000Z",
+        },
+      ],
+    }),
+  },
+  {
+    name: "admin.messageReport",
+    call: (api) => api.admin.messageReport(IDS.message2),
+    method: "GET",
+    path: `/admin/message-reports/${IDS.message2}`,
+    auth: true,
+    response: json(200, {
+      message: {
+        id: IDS.message,
+        body: "Hello",
+        sentAt: "2026-12-03T11:00:00.000Z",
+      },
+      sender: { id: IDS.other, name: "Ivan", email: "ivan@example.com" },
+      listing: { id: IDS.listing, title: "Road bike" },
+      reports: [
+        {
+          id: IDS.message2,
+          reason: "harassment",
+          created_at: "2026-12-03T12:00:00.000Z",
+          reporter_id: IDS.me,
+          reporter_email: "maria@example.com",
+          reporter_name: "Maria",
+        },
+      ],
+    }),
+  },
+  {
+    name: "admin.markMessageReportsSeen",
+    call: (api) => api.admin.markMessageReportsSeen(IDS.message2),
+    method: "PATCH",
+    path: `/admin/message-reports/${IDS.message2}/seen`,
+    auth: true,
+    response: empty(),
+  },
+  {
+    name: "admin.dismissMessageReports",
+    call: (api) => api.admin.dismissMessageReports(IDS.message2),
+    method: "DELETE",
+    path: `/admin/message-reports/${IDS.message2}`,
+    auth: true,
+    response: empty(),
+  },
+  {
     name: "system.verifyTurnstile",
     call: (api) => api.system.verifyTurnstile("turnstile-token"),
     method: "POST",
@@ -426,7 +535,7 @@ describe("endpoint map", () => {
     );
   });
 
-  it("covers every route of the existing API", () => {
+  it("covers every route of the existing and planned API", () => {
     const covered = new Set([
       ...cases.map((endpoint) => `${endpoint.method} ${endpoint.path}`),
       "POST /auth/login",
@@ -441,7 +550,7 @@ describe("endpoint map", () => {
       "DELETE /users/me",
       "GET /health",
     ]);
-    expect(covered.size).toBe(46);
+    expect(covered.size).toBe(54);
   });
 });
 
