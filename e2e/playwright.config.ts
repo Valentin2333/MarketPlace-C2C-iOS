@@ -33,12 +33,12 @@ export default defineConfig<TestOptions>({
     },
     {
       name: "mobile-web-light",
-      testMatch: /mobile\/.*\.spec\.ts$/,
+      testMatch: /(mobile|docs)\/.*\.spec\.ts$/,
       use: { ...iPhone15, colorScheme: "light", app: "mobile" },
     },
     {
       name: "mobile-web-dark",
-      testMatch: /mobile\/.*\.spec\.ts$/,
+      testMatch: /(mobile|docs)\/.*\.spec\.ts$/,
       use: { ...iPhone15, colorScheme: "dark", app: "mobile" },
     },
     {
