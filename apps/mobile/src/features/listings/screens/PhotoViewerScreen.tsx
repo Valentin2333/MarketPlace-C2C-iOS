@@ -8,10 +8,10 @@ import {
   ScrollView,
   View,
 } from "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useIsOnline } from "@/features/favorites";
 import { IconButton, QueryState, Skeleton, Text } from "@/ui";
+import { GestureRoot } from "../components/GestureRoot";
 import { GoneState } from "../components/GoneState";
 import { ZoomableImage } from "../components/ZoomableImage";
 import { useReduceMotion } from "../hooks/useReduceMotion";
@@ -140,7 +140,7 @@ export function PhotoViewerScreen({
   }, [router, id]);
 
   return (
-    <GestureHandlerRootView className="flex-1">
+    <GestureRoot>
       <Stack.Screen
         options={{
           presentation: "fullScreenModal",
@@ -171,6 +171,6 @@ export function PhotoViewerScreen({
       ) : (
         <GoneState title={listingsCopy.goneTitle} body={listingsCopy.gone} />
       )}
-    </GestureHandlerRootView>
+    </GestureRoot>
   );
 }
