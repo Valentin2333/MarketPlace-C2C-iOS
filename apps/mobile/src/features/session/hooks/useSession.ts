@@ -26,6 +26,10 @@ export function useSession(): SessionView {
   );
 }
 
+export function useSessionReady(): boolean {
+  return useStore(sessionStore, (state) => state.ready);
+}
+
 export function useAuthActions(): AuthActions {
   return authActions;
 }

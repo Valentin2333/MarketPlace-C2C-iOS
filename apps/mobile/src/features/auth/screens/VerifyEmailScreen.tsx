@@ -13,7 +13,7 @@ import { Controller, useForm } from "react-hook-form";
 import { ActivityIndicator, View } from "react-native";
 import { DEFAULT_RETURN_TO, useAuthActions } from "@/features/session";
 import { haptics } from "@/platform/haptics";
-import { useIsOnline } from "@/platform/network/useIsOnline";
+import { useIsOnline } from "@/platform/network";
 import { useColorTokens } from "@/theme";
 import {
   Button,

@@ -1,7 +1,5 @@
-import { PlaceholderScreen } from "@/ui";
+import { SellScreen } from "@/features/selling";
 
 export default function SellRoute() {
-  return (
-    <PlaceholderScreen description="Your listings and List an item land here." />
-  );
+  return <SellScreen />;
 }

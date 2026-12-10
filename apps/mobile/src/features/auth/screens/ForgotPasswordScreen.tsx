@@ -9,7 +9,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { View } from "react-native";
 import { haptics } from "@/platform/haptics";
-import { useIsOnline } from "@/platform/network/useIsOnline";
+import { useIsOnline } from "@/platform/network";
 import { Button, Icon, KeyboardScreen, Text, TextField } from "@/ui";
 import { AuthHeader } from "../components/AuthHeader";
 import { FormBanner, type FormNotice } from "../components/FormBanner";

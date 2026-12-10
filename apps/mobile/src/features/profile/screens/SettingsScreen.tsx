@@ -5,7 +5,7 @@ import { View } from "react-native";
 import { useSession } from "@/features/session";
 import { appVersion } from "@/platform/app-info";
 import { haptics } from "@/platform/haptics";
-import { useIsOnline } from "@/platform/network/useIsOnline";
+import { useIsOnline } from "@/platform/network";
 import {
   confirm,
   List,

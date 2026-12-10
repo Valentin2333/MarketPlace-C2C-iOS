@@ -45,7 +45,7 @@ jest.mock("@/features/session", () => ({
   useAuthActions: () => mockActions,
 }));
 
-jest.mock("@/platform/network/useIsOnline", () => ({
+jest.mock("@/platform/network", () => ({
   useIsOnline: jest.fn(() => true),
 }));
 
@@ -272,7 +272,7 @@ describe("EditProfileScreen", () => {
 
   it("disables saving while offline", async () => {
     signIn();
-    const online = jest.requireMock("@/platform/network/useIsOnline") as {
+    const online = jest.requireMock("@/platform/network") as {
       useIsOnline: jest.Mock;
     };
     online.useIsOnline.mockReturnValue(false);

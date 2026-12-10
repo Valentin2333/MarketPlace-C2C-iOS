@@ -11,7 +11,7 @@ import { Controller, useForm } from "react-hook-form";
 import type { TextInput } from "react-native";
 import { useAuthActions, useSession } from "@/features/session";
 import { haptics } from "@/platform/haptics";
-import { useIsOnline } from "@/platform/network/useIsOnline";
+import { useIsOnline } from "@/platform/network";
 import { Button, EmptyState, KeyboardScreen, showToast, TextField } from "@/ui";
 import { AuthHeader } from "../components/AuthHeader";
 import { FormBanner, type FormNotice } from "../components/FormBanner";

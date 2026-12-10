@@ -2,7 +2,7 @@ import { useMe } from "@marketplace/api-client/query";
 import { type Href, useRouter } from "expo-router";
 import { View } from "react-native";
 import { useSession } from "@/features/session";
-import { useIsOnline } from "@/platform/network/useIsOnline";
+import { useIsOnline } from "@/platform/network";
 import {
   Avatar,
   Badge,

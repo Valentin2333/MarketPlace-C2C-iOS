@@ -1,13 +1,9 @@
-import { useEffect, useState } from "react";
-import { subscribeToConnectivity } from "./connectivity";
+import { onlineManager } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 
-function initialOnline(): boolean {
-  if (typeof navigator === "undefined") return true;
-  return navigator.onLine !== false;
-}
+const subscribe = (listener: () => void) => onlineManager.subscribe(listener);
+const getSnapshot = () => onlineManager.isOnline();
 
 export function useIsOnline(): boolean {
-  const [online, setOnline] = useState(initialOnline);
-  useEffect(() => subscribeToConnectivity(setOnline), []);
-  return online;
+  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 }

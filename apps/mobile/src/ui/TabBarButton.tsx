@@ -27,7 +27,7 @@ export function TabBarButton({
       {...pressableProps}
       role="tab"
       aria-selected={isFocused}
-      aria-label={badge ? `${label}, ${badge}` : label}
+      aria-label={badge ? `${label}, ${badge} unread` : label}
       className={cx(
         "min-h-11 flex-1 items-center justify-center gap-0.5 rounded-full px-1 py-1.5 outline-none transition-colors hover:bg-fill focus-visible:ring-2 focus-visible:ring-tint",
         isFocused && "bg-tint-muted hover:bg-tint-muted",
@@ -40,7 +40,11 @@ export function TabBarButton({
           color={isFocused ? "tint" : "labelSecondary"}
         />
         {badge ? (
-          <View className="absolute -top-1 -right-2.5">
+          <View
+            aria-hidden
+            importantForAccessibility="no-hide-descendants"
+            className="absolute -top-1 -right-2.5"
+          >
             <Badge count={badge} />
           </View>
         ) : null}

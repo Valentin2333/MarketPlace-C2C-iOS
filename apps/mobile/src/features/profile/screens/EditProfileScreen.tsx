@@ -15,7 +15,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { Pressable, type TextInput, View } from "react-native";
 import { useAuthActions, useSession } from "@/features/session";
 import { haptics } from "@/platform/haptics";
-import { useIsOnline } from "@/platform/network/useIsOnline";
+import { useIsOnline } from "@/platform/network";
 import {
   Avatar,
   Banner,

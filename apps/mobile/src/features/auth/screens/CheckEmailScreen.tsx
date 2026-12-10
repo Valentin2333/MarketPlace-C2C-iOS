@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Platform, View } from "react-native";
 import { haptics } from "@/platform/haptics";
 import { openUrl } from "@/platform/linking";
-import { useIsOnline } from "@/platform/network/useIsOnline";
+import { useIsOnline } from "@/platform/network";
 import { Button, Icon, ScreenScroll, Text } from "@/ui";
 import { FormBanner, type FormNotice } from "../components/FormBanner";
 import { useCountdown } from "../hooks/useCountdown";
