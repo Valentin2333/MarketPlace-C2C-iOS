@@ -43,11 +43,13 @@ export interface AppData {
   tokenStore: TokenStore;
   storage: KeyValueStorage;
   appVersion: string;
+  runtimeVersion: string;
   clearCaches(): Promise<void>;
 }
 
 export interface AppDataOptions {
   appVersion: string;
+  runtimeVersion?: string;
   apiUrl?: string;
   wsUrl?: string;
   fetch?: FetchLike;
@@ -97,7 +99,9 @@ export function createAppData(options: AppDataOptions): AppData {
   });
   registerMutationDefaults(queryClient, api);
 
-  const persister = createQueryPersister(storage);
+  const persister = createQueryPersister(storage, {
+    hasSession: async () => (await tokens.getRefreshToken()) !== null,
+  });
 
   const realtime = createAppRealtime({
     api,
@@ -121,6 +125,7 @@ export function createAppData(options: AppDataOptions): AppData {
     tokenStore: tokens,
     storage,
     appVersion: options.appVersion,
+    runtimeVersion: options.runtimeVersion ?? "dev",
     async clearCaches() {
       await queryClient.cancelQueries();
       queryClient.clear();
