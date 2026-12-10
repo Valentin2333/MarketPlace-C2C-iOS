@@ -75,7 +75,7 @@ Sources: the npm registry (`npm view <pkg> dist-tags/version/time`) and Expo SDK
 | @shopify/flash-list | **~2.3.3** | Installed in `apps/mobile` with `npx expo install` on 2026-12-10 for `ListingGrid` (design system, T3). |
 | expo-image / expo-symbols / expo-haptics / expo-blur / expo-glass-effect | ~58.0.19 / ~58.0.5 / ~58.0.8 / ~58.0.6 / ~58.0.6 | `expo-glass-effect` needs iOS 26+ and falls back to a plain `View`. `expo-haptics` and `expo-blur` installed in `apps/mobile` with `npx expo install` on 2026-12-10 (design system, T3). |
 | expo-secure-store | **~58.0.4** | |
-| expo-image-picker / expo-image-manipulator | ~58.0.10 / ~58.0.16 | |
+| expo-image-picker / expo-image-manipulator | ~58.0.10 / ~58.0.16 | `expo-image-manipulator` installed in `apps/mobile` with `npx expo install` on 2026-12-10 (selling, T4c): HEIC to JPEG and the 1280 px resize before upload. |
 | react-native-webview | **14.0.1** | Used for Turnstile on native. |
 | expo-updates / expo-dev-client | ~58.0.23 / ~58.0.22 | Both installed in `apps/mobile`; `npx expo install` confirmed the `expo-updates` pin on 2026-12-09. |
 | expo-localization / expo-linking / expo-constants / expo-web-browser | ~58.0.5 / ~58.0.17 / ~58.0.16 / ~58.1.0 | |
