@@ -11,7 +11,7 @@ This chapter summarises ADR 0011 and the QA plan. The automated suites are writt
 | Suite | Command | Result |
 |---|---|---|
 | App unit and component tests | `pnpm --filter @marketplace/mobile test` | 537 tests in 53 files, all passing |
-| End-to-end (Playwright) | `npx playwright test --list` in `e2e/` | 99 tests: 47 app scenarios, each run once in light and once in dark, plus 3 API and 2 web-app checks, in 10 files. A separate screenshot spec for this document (32 captures) runs only when asked to. |
+| End-to-end (Playwright) | `npx playwright test --list` in `e2e/` | 99 tests: 47 app scenarios, each run once in light and once in dark, plus 3 API and 2 web-app checks, in 10 files. A separate screenshot spec for this document (20 captures: 16 screens, 4 of them also in dark) runs only when asked to. |
 
 The web and API tests copied from the original (29 and 38 at the time of the copy) must stay green. What still needs a Mac or a real iPhone (Maestro flows, VoiceOver, performance, TestFlight) has not been run.
 
@@ -84,12 +84,12 @@ The Playwright column is the plan for each journey. Today's suite covers sign-in
 
 | Check | How | When |
 |---|---|---|
-| Colour contrast | `check-contrast.ts` fails CI below 4.5 : 1 or 3 : 1 | Every pull request |
+| Colour contrast | `apps/mobile/src/theme/contrast.test.ts` fails the unit tests below 4.5 : 1 or 3 : 1 | Every pull request |
 | Touch targets | Component test asserts ≥ 44 pt for every pressable | Every pull request |
 | Labels and roles | Component tests query by accessible name and role (RNTL) | Every pull request |
 | VoiceOver | Manual pass on every screen: order, labels, custom actions, focus on sheets | Before each store release |
 | Dynamic Type | Every screen at xxxLarge and AX5; nothing clipped | Before each store release |
-| Reduce Motion, Reduce Transparency, Increase Contrast | Manual pass | Before each store release |
+| Reduce Motion, Reduce Transparency, Increase Contrast (once built) | Manual pass | Before each store release |
 | Web preview | Keyboard-only pass; 200 % zoom | Phase 4 and major releases |
 
 App Store Connect has optional **Accessibility Nutrition Labels**; Apple says they will become required later but gives no date [S34](99-sources.md#s34) (**unconfirmed** date).
@@ -100,7 +100,8 @@ App Store Connect has optional **Accessibility Nutrition Labels**; Apple says th
 |---|---|
 | Cold start ≤ 2.5 s (p75) | Sentry app-start measurements on release builds |
 | Frozen frames ≤ 0.5 % | Sentry mobile vitals |
-| iPhone JS bundle ≤ 5 MB; web ≤ 500 kB gzip | `check-bundle-size.ts` in CI |
+| Web initial JS ≤ 650 kB gzip and ≤ 5 % above the baseline | `check-bundle-size.ts` in CI (`pnpm check:bundle`) |
+| iPhone JS bundle ≤ 5 MB | Planned check |
 | Scrolling at 60 / 120 fps | Manual profiling of the Browse grid and chat on a device (needs a Mac for Instruments) |
 | API p95 | Server timing logs on the demo API under a scripted load |
 | Photo size ≤ 350 kB | Unit test on the compression helper; a device check that EXIF and GPS data are removed |

@@ -22,7 +22,7 @@ The senior developer (tech lead) owns the **technical outcome**, not every line 
 | **Quality gates** | Decides what blocks a merge or a release; keeps CI under a reasonable time | Required checks |
 | **Documentation** | Keeps `docs/` and this PDF in step with the code | Docs updated in the same pull request as the change |
 | **ADRs** | Writes or approves an ADR for every significant decision; supersedes, never edits, accepted ADRs | `docs/adr/` |
-| **Security** | Secrets handling, dependency policy, MASVS review, account access (2FA, least privilege) | `security.md`, audit job |
+| **Security** | Secrets handling, dependency policy, MASVS review, account access (2FA, least privilege) | `security.md`; audit job planned |
 | **Releases** | Runs the release train, App Review submissions and replies, phased releases | Release tags, release notes |
 | **On-call and incidents** | First responder for production alerts; leads post-incident reviews | Incident notes |
 | **Tech debt** | Keeps a debt register and reserves time for it in every train | Debt issues with a label |
@@ -79,10 +79,9 @@ flowchart TB
     G1["Pull request opened<br>template filled in"]
     G2["CI: lint, typecheck,<br>unit and component tests"]
     G3["CI: API, contract and web tests<br>on Postgres 16"]
-    G4["CI: web export, secret scan,<br>bundle size, dependency audit"]
+    G4["CI: web export, bundle size,<br>Playwright smoke"]
     G5["Code review<br>CODEOWNERS approval"]
     M["Merge to main"]
-    N["Nightly: Playwright journeys"]
     RC["Release candidate<br>QA checklist and TestFlight"]
     AR["App Review"]
     PH["Phased release<br>crash-free watched"]
@@ -94,13 +93,12 @@ flowchart TB
     G3 --> G5
     G4 --> G5
     G5 --> M
-    M --> N
-    N --> RC
+    M --> RC
     RC --> AR
     AR --> PH
 ```
 
-*Figure 9.1: Quality gates from a developer's machine to the App Store. Every gate above "Merge" blocks the merge.*
+*Figure 9.1: Quality gates from a developer's machine to the App Store. Every gate above "Merge" blocks the merge. A secret scan of the web bundle, a dependency audit and nightly Playwright journeys are planned.*
 
 | Gate | Blocks | Threshold |
 |---|---|---|
@@ -109,11 +107,11 @@ flowchart TB
 | Unit and component tests | Merge | All pass |
 | API and contract tests | Merge | All pass; unknown response fields fail |
 | Web app tests and build | Merge | Unchanged from today |
-| Secret scan of the web bundle | Merge | No matches |
-| Bundle size | Merge | Within budget; at most +5 % per pull request |
+| Secret scan of the web bundle | Planned | No matches |
+| Bundle size | Merge | Within the 650 kB budget; at most 5 % above the baseline |
 | Contrast check | Merge | Every declared colour pair passes |
 | Generated theme file | Merge | Up to date with `tokens.ts` |
-| Dependency audit | Merge | No high-severity issues without a documented exception |
+| Dependency audit | Planned | No high-severity issues without a documented exception |
 | Code review | Merge | One approval, CODEOWNERS for shared packages |
 | Release checklist | Store submission | All items in chapter 6 pass |
 | Crash-free sessions | Widening a phased release | ≥ 99.5 % |
@@ -149,7 +147,7 @@ stateDiagram-v2
 |---|---|
 | Secrets | Never in the repository or in `EXPO_PUBLIC_*` variables; stored in Render, Vercel, EAS and GitHub secret stores; rotation runbook in `environments.md` |
 | Accounts | Two-factor authentication on every vendor account; least privilege (for example App Manager rather than Admin in App Store Connect) |
-| Dependencies | Renovate with a 24-hour minimum release age; `pnpm audit` in CI; pnpm 12 blocks dependency build scripts unless allow-listed [S155](99-sources.md#s155) |
+| Dependencies | Renovate with a 24-hour minimum release age; `pnpm audit` in CI planned; pnpm 12 blocks dependency build scripts unless allow-listed [S155](99-sources.md#s155) |
 | Standard | Annual review against OWASP MASVS [S151](99-sources.md#s151) (chapter 3) |
 | Personal data | No tokens, emails, passwords or message text in logs or crash reports |
 | Production data | Never copied to local machines or the demo |

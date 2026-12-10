@@ -140,7 +140,7 @@ A **monorepo** keeps several apps and packages in one repository so they can sha
 | `packages/shared` | `@marketplace/shared` | zod schemas, types, enums, limits. Its only runtime dependency is zod. |
 | `packages/api-client` | `@marketplace/api-client` | Typed fetch client, single-flight token refresh, WebSocket client; `/query` entry with TanStack Query hooks |
 | `tooling/tsconfig` | `@marketplace/tsconfig` | Shared TypeScript settings |
-| `tooling/scripts` | — | TypeScript checks run with `tsx`: import boundaries, secrets in the web bundle, bundle size |
+| `tooling/scripts` | — | TypeScript checks run with `tsx`: import boundaries, no code comments, web bundle size (a scan of the web bundle for secrets is planned) |
 | `tooling/docs-pdf` | `@marketplace/docs-pdf` | Builds this document from the sources in `docs/pdf/src` |
 
 ```mermaid
@@ -200,7 +200,7 @@ flowchart TB
     P --> SH
 ```
 
-*Figure 3.6: Imports only flow downwards. Biome's `noRestrictedImports` rule flags violations in the editor; a `tsx` script enforces them in CI.*
+*Figure 3.6: Imports only flow downwards. `tooling/scripts/check-boundaries.ts`, run with `tsx`, enforces this in CI.*
 
 | Layer | Must stay |
 |---|---|
@@ -474,7 +474,7 @@ flowchart TB
 
 ### Environment variables (names only)
 
-Values are never written in documents. Variables starting with `EXPO_PUBLIC_` are compiled into the app bundle and are **never secret**; CI checks the web bundle for anything that looks like a secret.
+Values are never written in documents. Variables starting with `EXPO_PUBLIC_` are compiled into the app bundle and are **never secret**. A CI check that scans the web bundle for anything that looks like a secret is planned, not built.
 
 | Group | Variable names |
 |---|---|
@@ -507,11 +507,11 @@ The **OWASP MASVS** (Mobile Application Security Verification Standard, v2.1.0) 
 | Group | Controls | Our approach | How we check |
 |---|---|---|---|
 | STORAGE-1, 2 | Store secrets securely; prevent leaks | Keychain for the refresh token; access token in memory; no tokens, emails or messages in logs | Code review; Sentry scrubbing tests |
-| CRYPTO-1, 2 | Strong crypto; key management | No custom crypto in the app; OS TLS; server keys only in Render environment variables | CI bundle-secret check |
+| CRYPTO-1, 2 | Strong crypto; key management | No custom crypto in the app; OS TLS; server keys only in Render environment variables | Code review; a CI bundle-secret check is planned |
 | AUTH-1, 2, 3 | Secure auth; local auth; sensitive operations | Rotating refresh tokens, single-flight refresh, server checks of Google and Apple tokens; no biometric lock in v1; type-to-confirm before account deletion | Auth flow tests |
 | NETWORK-1, 2 | Secure traffic; pinning | HTTPS and WSS only, App Transport Security on. **No certificate pinning**: the hosts rotate certificates outside our control. | Build config review |
 | PLATFORM-1, 2, 3 | Deep links, WebViews, UI | Every link parameter validated with zod; one WebView (Turnstile) locked to two origins; destructive actions confirmed | Unit tests |
-| CODE-1, 2, 3, 4 | Up-to-date platform; forced updates; dependencies; input validation | iOS 16.4 minimum; SYS-05 update gate driven by `/config`; Renovate and `pnpm audit`; zod on every response, event and parameter | CI `audit` job; contract tests |
+| CODE-1, 2, 3, 4 | Up-to-date platform; forced updates; dependencies; input validation | iOS 16.4 minimum; SYS-05 update gate driven by `/config`; Renovate today, `pnpm audit` in CI planned; zod on every response, event and parameter | Contract tests; audit job planned |
 | RESILIENCE-1 to 4 | Jailbreak, tamper, analysis | **Not applicable** for v1: no payments and nothing secret on the device; the server enforces all permissions | Revisit if payments are added |
 | PRIVACY-1 to 4 | Minimise, anonymise, be transparent, give control | System photo picker; no tracking; in-app privacy policy; edit, delete, block, report, delete account | App Privacy review (chapter 7) |
 
@@ -521,8 +521,8 @@ The **OWASP MASVS** (Mobile Application Security Verification Standard, v2.1.0) 
 |---|---|
 | Cold start (time to first screen, p75) | ≤ 2.5 s; warm start ≤ 1.0 s |
 | Animation | 60 fps (120 fps on ProMotion screens); frozen frames ≤ 0.5 %, slow frames ≤ 5 % |
-| iPhone JS bundle | ≤ 5 MB |
-| Web preview initial JS | ≤ 500 kB gzip; any PR may grow it by at most 5 % |
+| iPhone JS bundle | ≤ 5 MB (target; no CI check yet) |
+| Web preview initial JS | ≤ 650 kB gzip, and at most 5 % above the recorded baseline (`tooling/bundle-baseline.json`) |
 | Web vitals | LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 |
 | Photos | Listing uploads ≤ 1280 px, JPEG quality 0.72 (≤ 350 kB); avatars 1024 px, quality 0.8 |
 | Memory | ≤ 300 MB |
