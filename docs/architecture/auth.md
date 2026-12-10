@@ -34,7 +34,7 @@ stateDiagram-v2
     Guest --> Authenticated: login, verify, Google, Apple
 ```
 
-The state lives in `src/features/session` (a React context over a small reducer; Zustand is not needed, [ADR 0003](../adr/0003-tanstack-query-and-client-state.md)). Route guards (`Stack.Protected`) only shape navigation; the API enforces access ([ADR 0002](../adr/0002-expo-router.md)).
+The state lives in `src/features/session` (a React context over a small reducer; Zustand is not needed, [ADR 0003](../adr/0003-tanstack-query-and-client-state.md)). **Amended 2026-12-10:** the session state is a small Zustand 5.1.0 vanilla store instead. The API client, the realtime client and non-React callers (`signOut()`, the ban and session-expired callbacks) must read and write it outside React, which a context cannot offer; see the ADR 0003 note. Route guards (`Stack.Protected`) only shape navigation; the API enforces access ([ADR 0002](../adr/0002-expo-router.md)).
 
 ## 2. Email login with Turnstile (AUT-01)
 
