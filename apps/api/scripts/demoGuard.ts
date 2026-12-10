@@ -10,6 +10,18 @@ export function databaseHost(databaseUrl: string): string {
   }
 }
 
+function hostOverrideParams(databaseUrl: string): string[] {
+  let params: URLSearchParams;
+  try {
+    params = new URL(databaseUrl).searchParams;
+  } catch {
+    return [];
+  }
+  return [
+    ...new Set([...params.keys()].map((key) => key.toLowerCase())),
+  ].filter((key) => key === "host" || key === "hostaddr");
+}
+
 export function assertDemoDatabase(env: NodeJS.ProcessEnv): string {
   if (env.DEMO_MODE?.trim().toLowerCase() !== "true") {
     throw new DemoGuardError("Refusing to run: DEMO_MODE is not true");
@@ -24,6 +36,19 @@ export function assertDemoDatabase(env: NodeJS.ProcessEnv): string {
     .filter(Boolean);
   if (allowed.length === 0) {
     throw new DemoGuardError("Refusing to run: DEMO_DATABASE_HOSTS is not set");
+  }
+  for (const name of ["PGHOST", "PGHOSTADDR"]) {
+    if (env[name]?.trim()) {
+      throw new DemoGuardError(
+        `Refusing to run: ${name} is set and could redirect the connection`,
+      );
+    }
+  }
+  const overrides = hostOverrideParams(databaseUrl);
+  if (overrides.length > 0) {
+    throw new DemoGuardError(
+      `Refusing to run: DATABASE_URL sets ${overrides.join(", ")} in its query string`,
+    );
   }
   const host = databaseHost(databaseUrl);
   if (!allowed.includes(host)) {

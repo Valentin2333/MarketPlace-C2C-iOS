@@ -59,6 +59,36 @@ describe("demo guard (B10)", () => {
         DEMO_DATABASE_HOSTS: "demo-db.example.net",
       },
     ],
+    [
+      {
+        DEMO_MODE: "true",
+        DATABASE_URL: `${DEMO_URL}?host=prod.example.net`,
+        DEMO_DATABASE_HOSTS: "demo-db.example.net",
+      },
+    ],
+    [
+      {
+        DEMO_MODE: "true",
+        DATABASE_URL: `${DEMO_URL}?sslmode=require&HostAddr=10.0.0.5`,
+        DEMO_DATABASE_HOSTS: "demo-db.example.net",
+      },
+    ],
+    [
+      {
+        DEMO_MODE: "true",
+        DATABASE_URL: DEMO_URL,
+        DEMO_DATABASE_HOSTS: "demo-db.example.net",
+        PGHOST: "prod.example.net",
+      },
+    ],
+    [
+      {
+        DEMO_MODE: "true",
+        DATABASE_URL: DEMO_URL,
+        DEMO_DATABASE_HOSTS: "demo-db.example.net",
+        PGHOSTADDR: "10.0.0.5",
+      },
+    ],
   ])("refuses %o", (env) => {
     expect(() => assertDemoDatabase(env)).toThrow(DemoGuardError);
   });
