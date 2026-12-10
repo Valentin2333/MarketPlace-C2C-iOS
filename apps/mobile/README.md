@@ -53,8 +53,25 @@ Full matrix: [docs/architecture/environments.md](../../docs/architecture/environ
 - **Routes** live in `app/` and follow [navigation-map.md](../../docs/product/navigation-map.md). `app/(tabs)/_layout.tsx` uses NativeTabs; `_layout.web.tsx` replaces it on web.
 - **Styling and components:** `className` only, with tokens from `src/theme/tokens.ts` ([ADR 0005](../../docs/adr/0005-design-tokens.md)). Components, `QueryState` and usage rules are in [src/ui/README.md](src/ui/README.md); the gallery is at `/dev/gallery` outside production.
 - **Icons:** `expo-symbols` draws SF Symbols on iOS. On web, `Icon.web.tsx` renders inline SVG paths from `src/ui/icons.web.paths.ts`, which `pnpm icons` (`scripts/build-web-icons.ts`) extracts from the Material Symbols font (Apache-2.0) for just the glyphs in `icons.ts`. The web build ships no icon font, so nothing blocks on a font download. Alternatives such as `lucide-react-native` would add `react-native-svg` (a native module) and JS weight for no gain on iOS.
-- **Platform services** (`src/platform/*`): Sentry monitoring (no user identification), analytics (no-op unless configured) and the refresh-token store (Keychain on iOS, `sessionStorage` on web).
+- **Platform services** (`src/platform/*`): Sentry monitoring (no user identification), analytics (no-op unless configured), the refresh-token and session-snapshot stores (Keychain on iOS, `sessionStorage` on web), key-value storage (AsyncStorage / `localStorage`), connectivity (NetInfo on iOS, browser events on web), app state, the app version and the update and mailto links.
 - **Jest and Uniwind:** `jest/uniwind.global-setup.ts` compiles `src/global.css` once per run with Uniwind's Metro transformer, and `jest/resolver.ts` swaps `react-native` for `uniwind/components` the way Uniwind's Metro resolver does, so tests see real resolved styles.
+
+## Data wiring
+
+`app/_layout.tsx` mounts `AppProviders` (`src/data/providers.tsx`), then `SessionProvider` and `SessionGate` from `@/features/session`. Features never create clients.
+
+| Need | Use |
+|---|---|
+| Queries and mutations | Hooks from `@marketplace/api-client/query` (`useInfiniteListings`, `useToggleFavorite`, …). They read the one `ApiClient` from `ApiClientProvider`; `useApiClient()` gives it to you for anything else. Keys, freshness and invalidation: [data-flow-and-caching.md](../../docs/architecture/data-flow-and-caching.md). |
+| Who is signed in, auth gating | `useSession()`, `useRequireAuth()`, `<SignedInOnly>`, `signOut()` from `@/features/session` ([README](src/features/session/README.md)). Pass `enabled: status === "signedIn"` to user-only queries. |
+| `/config` and flags | `useAppConfig()`, `useFeatureFlags()` and `useUpdateStatus()` from `@/data`. Fetched after the cache restores, then at most every 15 min on foreground; falls back to `createDefaultConfig()` when it fails or 404s. |
+| Cursor pagination | `useInfiniteListings(filters, usePaginationOptions())`; the same for `useUserListings`. |
+| Realtime | Connected for you while signed in and foregrounded. `useRealtimeStatus()` → `{ status, degraded }` (turn polling on when `degraded`), `useNewListingsAvailable()`, `useSetRealtimeContext()` for the focused thread and mark-read callback. |
+| Cold start | `useServerWaking()`; the root already shows "Waking the demo server…" when a request to a possibly sleeping server is pending for 3 s. |
+
+What `src/data` sets up once: the API client (`env.apiUrl`, the platform `tokenStore`, `X-App-Version`, a 60 s timeout until the server has answered within the last 10 min and 15 s after that, session-expired and ban callbacks wired to the session store); the `QueryClient` with `createQueryClientDefaults()` and `registerMutationDefaults`; NetInfo → `onlineManager` and AppState → `focusManager`; and the persisted cache (AsyncStorage on iOS, `localStorage` on web, key `mp-query-cache`, 24 h `maxAge`, buster `${appVersion}:${CACHE_SCHEMA_VERSION}`). Only successful `config`, `categories`, `listings.cities`, `favorites.ids` and the first page of the default feed are persisted; `auth.*`, messages, users, admin and listing details never are. Bump `CACHE_SCHEMA_VERSION` in `src/data/persistence.ts` when a persisted shape changes.
+
+Tests: `src/data/testing.ts` has `createTestAppData()` (a real `AppData` over a fake `fetch` and in-memory stores); wrap with `AppDataContext` and `QueryClientProvider` as `src/features/session/session.test.tsx` does.
 
 ## Needs macOS, a device or EAS later
 
