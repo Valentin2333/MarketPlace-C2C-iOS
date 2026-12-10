@@ -13,6 +13,7 @@ export const icons = {
   "heart.fill": { ios: "heart.fill", web: "favorite" },
   tag: { ios: "tag", web: "sell" },
   "tag.fill": { ios: "tag.fill", web: "sell" },
+  cart: { ios: "cart.fill", web: "shopping_cart" },
   chat: { ios: "bubble.left.and.bubble.right", web: "forum" },
   "chat.fill": { ios: "bubble.left.and.bubble.right.fill", web: "forum" },
   person: { ios: "person.crop.circle", web: "account_circle" },
