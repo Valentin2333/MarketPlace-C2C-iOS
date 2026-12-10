@@ -301,7 +301,7 @@ describe("ListingDetailScreen", () => {
     expect(mockRouter.push).not.toHaveBeenCalled();
   });
 
-  it("shows the owner Edit listing instead of Message seller", async () => {
+  it("keeps Edit in the owner's menu instead of a separate button", async () => {
     mockSession = {
       status: "signedIn",
       user: { id: sellerId },
@@ -309,8 +309,9 @@ describe("ListingDetailScreen", () => {
     };
     await render(<ListingDetailScreen id={bikeId} />, { wrapper: Providers });
     expect(
-      await screen.findByRole("button", { name: "Edit listing" }),
+      await screen.findByRole("header", { name: "City bike" }),
     ).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Edit listing" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Message seller" })).toBeNull();
     expect(
       screen.queryByRole("button", { name: "Add to favorites, City bike" }),

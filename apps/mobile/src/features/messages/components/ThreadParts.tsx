@@ -1,14 +1,7 @@
 import { Image } from "expo-image";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { useColorTokens } from "@/theme";
-import {
-  Button,
-  Icon,
-  Skeleton,
-  SkeletonGroup,
-  SkeletonList,
-  Text,
-} from "@/ui";
+import { Button, Icon, Text } from "@/ui";
 import { copy } from "../copy";
 
 export function DaySeparator({ label }: { label: string }) {
@@ -104,21 +97,6 @@ export function ListingContextCard({
       ) : null}
     </Pressable>
   );
-}
-
-export function ThreadSkeleton() {
-  return (
-    <SkeletonGroup className="flex-1 justify-end gap-3 px-4 py-4">
-      <Skeleton height={40} width="55%" className="rounded-2xl" />
-      <Skeleton height={56} width="65%" className="self-end rounded-2xl" />
-      <Skeleton height={40} width="45%" className="rounded-2xl" />
-      <Skeleton height={40} width="50%" className="self-end rounded-2xl" />
-    </SkeletonGroup>
-  );
-}
-
-export function InboxSkeleton() {
-  return <SkeletonList rows={6} avatar />;
 }
 
 export function OlderMessagesFooter({

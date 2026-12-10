@@ -399,15 +399,16 @@ describe("Public profile menu", () => {
     expect(app.fetch.calls).not.toContain("GET /users/me/blocks");
   });
 
-  it("hides the menu on your own profile", async () => {
+  it("shows your own public profile without the menu", async () => {
     signIn(sellerId);
     setup({ userBlocking: true });
     await render(<PublicProfileScreen id={sellerId} />, {
       wrapper: Providers,
     });
-    await waitFor(() =>
-      expect(mockRouter.replace).toHaveBeenCalledWith("/profile"),
-    );
+    expect(
+      await screen.findByRole("header", { name: "Maria Seller" }),
+    ).toBeOnTheScreen();
+    expect(mockRouter.replace).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "More actions" })).toBeNull();
   });
 

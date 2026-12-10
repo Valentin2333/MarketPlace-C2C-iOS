@@ -24,7 +24,6 @@ import {
   SearchField,
   type Segment,
   SegmentedControl,
-  SkeletonList,
   Text,
 } from "@/ui";
 import { AdminOnly } from "../components/AdminOnly";
@@ -138,7 +137,6 @@ function ListingReportsTab() {
         query={query}
         offline={!online}
         isEmpty={(rows) => rows.length === 0}
-        loading={<SkeletonList rows={5} />}
         empty={{ icon: "flag", title: copy.noReportedListings }}
       >
         {(rows) => (
@@ -298,7 +296,6 @@ function AllUsers({ filter }: { filter: AdminUserFilter }) {
         query={view}
         offline={!online}
         isEmpty={(rows) => rows.length === 0}
-        loading={<SkeletonList rows={6} />}
         empty={{
           icon: "person",
           title: filter === "banned" ? copy.noBanned : copy.noUsers,
@@ -337,7 +334,6 @@ function UserSearchResults({ q, scope }: { q: string; scope: UserScope }) {
         query={{ ...query, data: users, refetch: () => query.refetch() }}
         offline={!online}
         isEmpty={(rows) => rows.length === 0}
-        loading={<SkeletonList rows={4} />}
         empty={{ icon: "search", title: copy.noUsers }}
       >
         {(rows) => <UserRows users={rows} />}
@@ -358,7 +354,6 @@ function ReportedUsers() {
         query={query}
         offline={!online}
         isEmpty={(rows) => rows.length === 0}
-        loading={<SkeletonList rows={5} />}
         empty={{ icon: "person", title: copy.noReportedUsers }}
       >
         {(rows) => (
@@ -402,7 +397,6 @@ function MessageReportsTab() {
         query={query}
         offline={!online}
         isEmpty={(rows) => rows.length === 0}
-        loading={<SkeletonList rows={5} />}
         empty={{ icon: "report", title: copy.noReportedMessages }}
       >
         {(rows) => (

@@ -3,7 +3,6 @@ import type { Href } from "expo-router";
 export const routes = {
   browse: "/listings" as Href,
   filters: "/listings/filters" as Href,
-  ownProfile: "/profile" as Href,
   listing: (id: string) => `/listings/${id}` as Href,
   photos: (id: string, index: number) =>
     `/listings/${id}/photos?index=${index}` as Href,

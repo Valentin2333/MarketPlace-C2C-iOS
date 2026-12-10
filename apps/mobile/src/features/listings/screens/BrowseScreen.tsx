@@ -11,12 +11,7 @@ import {
 import { View } from "react-native";
 import { useNewListingsAvailable } from "@/data";
 import { useIsOnline } from "@/features/favorites";
-import {
-  deviceLocale,
-  ListingGrid,
-  ListingGridLoading,
-  QueryState,
-} from "@/ui";
+import { deviceLocale, ListingGrid, QueryState } from "@/ui";
 import { BrowseHeader } from "../components/BrowseHeader";
 import { FiltersButton } from "../components/FiltersButton";
 import { NewListingsPill } from "../components/NewListingsPill";
@@ -132,11 +127,7 @@ export function BrowseScreen() {
           ),
         }}
       />
-      <QueryState
-        query={query}
-        offline={!online}
-        loading={<ListingGridLoading />}
-      >
+      <QueryState query={query} offline={!online}>
         {(data) => {
           const total = data.pages[0]?.total ?? data.listings.length;
           const empty =

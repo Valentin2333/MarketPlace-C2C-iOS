@@ -38,6 +38,7 @@ import {
   deviceLocale,
   EmptyState,
   ErrorState,
+  LoadingState,
   type MenuAction,
   MoreButton,
   OfflineBanner,
@@ -53,7 +54,6 @@ import {
   ListingContextCard,
   OlderMessagesFooter,
   ReconnectingIndicator,
-  ThreadSkeleton,
 } from "../components/ThreadParts";
 import { copy } from "../copy";
 import { useDeleteConversation } from "../hooks/useDeleteConversation";
@@ -426,7 +426,6 @@ function ThreadView({ listingId, otherId }: ThreadRouteParams) {
           offline={!online}
           offlineBanner={false}
           isEmpty={(messages) => messages.length === 0}
-          loading={<ThreadSkeleton />}
           empty={{
             icon: "chat",
             title: copy.chatEmptyTitle,
@@ -531,7 +530,7 @@ export function ThreadScreen({ params }: ThreadScreenProps) {
   if (status === "restoring" || self) {
     return (
       <PlainThreadState>
-        <ThreadSkeleton />
+        <LoadingState />
       </PlainThreadState>
     );
   }

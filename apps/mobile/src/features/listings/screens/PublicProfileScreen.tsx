@@ -1,7 +1,7 @@
 import { usePublicUser } from "@marketplace/api-client/query";
 import type { PublicUserProfile } from "@marketplace/shared";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { type ReactNode, useEffect } from "react";
+import type { ReactNode } from "react";
 import { View } from "react-native";
 import { describeApiError } from "@/data";
 import { useIsOnline } from "@/features/favorites";
@@ -24,7 +24,6 @@ import {
   Text,
 } from "@/ui";
 import { GoneState } from "../components/GoneState";
-import { ProfileSkeleton } from "../components/Skeletons";
 import { listingsCopy } from "../model/copy";
 import { idParam } from "../model/params";
 import { routes } from "../model/routes";
@@ -144,10 +143,13 @@ function ProfileContent({
             testID="profile-see-all"
             label={listingsCopy.seeAll}
             icon="browse"
+            fullWidth
             className="mt-4"
             onPress={() => router.push(routes.userListings(profile.id))}
           />
-          {adminActions}
+          {adminActions ? (
+            <View className="mt-2 w-full">{adminActions}</View>
+          ) : null}
         </View>
       </ScreenScroll>
     </>
@@ -158,23 +160,15 @@ export function PublicProfileScreen({
   id,
   renderAdminActions,
 }: PublicProfileScreenProps) {
-  const router = useRouter();
-  const { user, isAdmin } = useSession();
+  const { isAdmin } = useSession();
   const online = useIsOnline();
   const query = usePublicUser(id ?? "");
-  const isMe = id !== null && user?.id === id;
-
-  useEffect(() => {
-    if (isMe) router.replace(routes.ownProfile);
-  }, [isMe, router]);
-
   if (!id) return profileGone();
   return (
     <View className="flex-1 bg-bg">
       <QueryState
         query={query}
         offline={!online}
-        loading={<ProfileSkeleton />}
         renderError={(error, retry) => {
           const { kind, serverMessage } = describeApiError(error);
           if (kind === "not_found") return profileGone();
@@ -210,6 +204,7 @@ export function PublicProfileRoute() {
       id={idParam(params.id)}
       renderAdminActions={(profile) => (
         <AdminBanControl
+          centered
           userId={profile.id}
           name={profile.name?.trim() || listingsCopy.unnamed}
         />

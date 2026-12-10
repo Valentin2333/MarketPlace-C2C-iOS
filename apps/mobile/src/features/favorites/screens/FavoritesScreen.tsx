@@ -9,7 +9,7 @@ import {
   Button,
   EmptyState,
   ListingGrid,
-  ListingGridLoading,
+  LoadingState,
   QueryState,
   showToast,
   Text,
@@ -135,7 +135,6 @@ function SignedInFavorites() {
         query={favorites.query}
         offline={!online}
         isEmpty={(data) => data.total === 0}
-        loading={<ListingGridLoading />}
         empty={{
           icon: "heart",
           title: favoritesCopy.emptyTitle,
@@ -170,7 +169,7 @@ export function FavoritesScreen() {
   if (status === "restoring") {
     return (
       <View className="flex-1 bg-bg">
-        <ListingGridLoading />
+        <LoadingState />
       </View>
     );
   }

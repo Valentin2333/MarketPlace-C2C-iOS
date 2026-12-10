@@ -7,15 +7,13 @@ import { REGISTER_PATH, useRequireAuth, useSession } from "@/features/session";
 import {
   deviceLocale,
   EmptyState,
+  LoadingState,
   PullToRefresh,
   QueryState,
   useBottomBarClearance,
 } from "@/ui";
 import { ConversationRow } from "../components/ConversationRow";
-import {
-  InboxSkeleton,
-  ReconnectingIndicator,
-} from "../components/ThreadParts";
+import { ReconnectingIndicator } from "../components/ThreadParts";
 import { copy } from "../copy";
 import { useDeleteConversation } from "../hooks/useDeleteConversation";
 import { useNow } from "../hooks/useDevice";
@@ -172,7 +170,6 @@ function SignedInInbox() {
         query={query}
         offline={!online}
         isEmpty={(conversations) => conversations.length === 0}
-        loading={<InboxSkeleton />}
         empty={{
           icon: "chat",
           title: copy.emptyTitle,
@@ -204,7 +201,7 @@ function SignedInInbox() {
 
 export function InboxScreen() {
   const { status } = useSession();
-  if (status === "restoring") return <InboxSkeleton />;
+  if (status === "restoring") return <LoadingState />;
   if (status !== "signedIn") return <GuestInbox />;
   return <SignedInInbox />;
 }
