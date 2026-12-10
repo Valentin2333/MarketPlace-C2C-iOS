@@ -1,11 +1,11 @@
 # Backend changes (apps/api) for the iOS app and web preview
 
-> **Status update (2026-12-09):** the owner approved every decision in `MIGRATION_PLAN.md` (D1–D14) as recommended. Items marked **Proposed** in this folder are now **approved scope**, unless they are also marked **Roadmap** or **Deferred**. Migrations still need the owner to review the SQL before they run on any shared or demo database.
+> **Status update (2026-12-10):** the owner approved every decision in `MIGRATION_PLAN.md` (D1–D14) as recommended. Items marked **Proposed** in this folder are now **approved scope**, unless they are also marked **Roadmap** or **Deferred**. The owner reviewed migrations 0010–0014, and they are applied to the Neon database this API shares with the original website (§6).
 
 
 > Every API change the mobile app needs, each with a stable ID (**BC-01…BC-27**), rationale, compatibility argument, test plan and approval flag. All changes are **additive or opt-in**: the web app (`apps/web`) keeps working unchanged, its tests keep passing, and raw `pg` SQL stays.
 > These changes land only in this repository's copy of the API (MarketPlace-C2C-iOS, [ADR 0019](../adr/0019-separate-repository-and-projects.md)). The original MarketPlace-C2C API is not changed. This list is also the scope if the owner ever chooses to port the changes upstream ([repository-and-deployments.md](../runbooks/repository-and-deployments.md) §5).
-> Sources: gaps #1–#25 in `docs/discovery/backend.md` §12, the tech lead's list, `MIGRATION_PLAN.md` §7 (B1–B18), the lead decisions in `docs/product/README.md`, and the proposed endpoints in `docs/product/flows.md` §25. Migrations below are **DRAFT, NOT APPLIED, requires owner review**.
+> Sources: gaps #1–#25 in `docs/discovery/backend.md` §12, the tech lead's list, `MIGRATION_PLAN.md` §7 (B1–B18), the lead decisions in `docs/product/README.md`, and the proposed endpoints in `docs/product/flows.md` §25. Migrations 0010–0014 below are reviewed by the owner and applied to the shared Neon database (§6).
 
 ## 0. Legend and rules
 
@@ -113,7 +113,7 @@ flowchart LR
 
 ### BC-01 CORS origin allowlist
 - **Why:** `cors({ origin: FRONTEND_ORIGIN })` sends one static origin, so the Expo web preview (`localhost:8081`, Vercel) is blocked by browsers (`backend.md` §4). Native `fetch` is unaffected.
-- **Change:** origin function. Allowed when the request `Origin` is in `CORS_ORIGINS` (comma list, exact match), or matches `CORS_ORIGIN_REGEX` (one anchored regex for per-PR preview URLs, e.g. `^https://marketplace-mobile-[a-z0-9-]+-<team-slug>\.vercel\.app$`, which covers both the per-deployment and the per-branch `-git-` preview URLs; same value as [environments.md](environments.md)). Fallback when both are unset: `[FRONTEND_ORIGIN]`, which is exactly today. Reflect the allowed origin and send `Vary: Origin`. Add `exposedHeaders: ["Retry-After", "RateLimit-Reset", "RateLimit-Remaining"]` so the web preview can read the 429 back-off headers ([data-flow-and-caching.md](data-flow-and-caching.md) §8).
+- **Change:** origin function. Allowed when the request `Origin` is in `CORS_ORIGINS` (comma list, exact match), or matches `CORS_ORIGIN_REGEX` (one anchored regex for per-PR preview URLs if they are ever used, e.g. `^https://marketplace-c2c-ios-mobile-[a-z0-9-]+-<team-slug>\.vercel\.app$`; the live demo needs only its one origin in `CORS_ORIGINS`, see [environments.md](environments.md)). Fallback when both are unset: `[FRONTEND_ORIGIN]`, which is exactly today. Reflect the allowed origin and send `Vary: Origin`. Add `exposedHeaders: ["Retry-After", "RateLimit-Reset", "RateLimit-Remaining"]` so the web preview can read the 429 back-off headers ([data-flow-and-caching.md](data-flow-and-caching.md) §8).
 - **Never** allow `*` or a bare `\.vercel\.app$` suffix (any Vercel user could call the API from a browser).
 - **Compatibility:** unset vars → identical behaviour. `credentials` stays off (no cookies).
 - **Tests:** preflight from an allowed, regex-allowed and foreign origin; fallback when unset; `Vary: Origin` present; exposed headers listed.
@@ -254,7 +254,7 @@ flowchart LR
 
 ## 4. Phase 2: approval-gated changes
 
-### BC-19 Server-side ban enforcement — Proposed, pending owner approval
+### BC-19 Server-side ban enforcement — Approved and built (2026-12-10)
 - **Why:** bans are client-side only; banned users can still list, message, report and upload (`backend.md` §3.9).
 - **Change (when `BAN_ENFORCEMENT_ENABLED=true`):** a `requireNotBanned` middleware on every **write** route behind `requireAuth` reads `users.role` by primary key (fresh, not the 15-minute JWT claim) and returns **403 `{ error: "Your account is suspended.", code: "ACCOUNT_BANNED" }`**.
   - **Still allowed for banned users:** `POST /auth/login`, `POST /auth/google`, `POST /auth/refresh`, `GET /auth/me`, `POST /auth/logout`, `DELETE /users/me` (account deletion stays available), and reads. This lets every client render the suspended screen from `/auth/me` (the lead's decision).
@@ -264,13 +264,13 @@ flowchart LR
 - **Web impact:** a banned web user is signed out at the next refresh, logs in again and sees `BannedPage` as today; their writes now fail with 403.
 - **Tests:** banned user: write → 403 code; login/me/refresh/logout/delete → OK; ban revokes existing refresh tokens; flag off → today.
 
-### BC-20 Google auto-link pre-account-hijack fix — Proposed, pending owner approval
+### BC-20 Google auto-link pre-account-hijack fix — Approved and built (2026-12-10)
 - **Why:** an attacker can pre-register an unverified password account with the victim's email; Google sign-in links it and the attacker's password keeps working (`backend.md` §3.8).
 - **Change:** when step 2 (link by email) finds an account with `email_verified = false`, link it **and** set `password_hash = NULL` and revoke all its refresh tokens, in one transaction. Verified accounts link as today.
 - **Web impact:** none except the attack edge case. A legitimate unverified user who then uses Google can set a password via the reset flow.
 - **Tests:** unverified password account + Google sign-in → old password 401; verified → unchanged.
 
-### BC-21 Atomic token consumption + rotation grace — Proposed, pending owner approval
+### BC-21 Atomic token consumption + rotation grace — Approved and built (2026-12-10)
 - **Why:** refresh, reset and verification tokens are consumed with `SELECT` then `UPDATE`, so two concurrent uses can both succeed (`data-and-tooling.md` §3.3).
 - **Change:**
   - Reset and verification tokens: single `UPDATE … SET used_at = now() WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now() RETURNING user_id`.
@@ -291,7 +291,7 @@ RETURNING user_id;
 - **Migration 0014** adds `revoked_reason`. Set it to `'logout'`, `'password_reset'`, `'account_deleted'`, `'banned'` (BC-19) at the revoke call sites.
 - **Tests:** concurrent `Promise.all` of two refreshes within grace → both 200; replay after grace → 401; reset token used twice concurrently → one 204, one 400.
 
-### BC-22 User blocking — Proposed, pending owner approval
+### BC-22 User blocking — Approved and built (2026-12-10)
 - **Why:** Guideline 1.2 requires "the ability to block abusive users" (research §1b). Must ship before App Store submission.
 - **Endpoints** (when `USER_BLOCKING_ENABLED=true`; otherwise 404):
   - `POST /users/:id/block` → 204 (idempotent; self → 400 `"You can't block yourself"`; unknown → 404)
@@ -307,7 +307,7 @@ RETURNING user_id;
 - **Migration 0010** creates `user_blocks`.
 - **Tests:** block → send 403 both ways; conversations hidden; unblock restores; flag off → 404.
 
-### BC-23 Report a chat message — Proposed, pending owner approval
+### BC-23 Report a chat message — Approved and built (2026-12-10)
 - **Endpoints** (when `MESSAGE_REPORTS_ENABLED=true`):
   - `POST /messages/:messageId/reports { reason }` → 201 (empty body, like the other report endpoints); 409 `"You've already reported this message."`; 404 if the caller is neither sender nor receiver. Register **before** `POST /messages/:listingId/:otherId`.
   - Reasons (shared constant `MESSAGE_REPORT_REASONS`): `harassment | scam | inappropriate | other` (`flows.md` §25 #2).
@@ -316,7 +316,7 @@ RETURNING user_id;
 - **Migration 0011** creates `message_reports` with a **body snapshot**, so evidence survives chat deletes. **Owner decision:** retention of reported message text after account deletion (privacy policy must say so).
 - **Tests:** participant can report; outsider 404; duplicate 409; admin list/detail/seen/dismiss.
 
-### BC-24 Objectionable-content / prohibited-items filter — Proposed, pending owner approval
+### BC-24 Objectionable-content / prohibited-items filter — Approved and built (2026-12-10)
 - **Why:** Guideline 1.2 requires a method for "filtering objectionable material from being posted"; 1.4.3 / 1.1.3 forbid facilitating sales of drugs, tobacco, firearms (research §1b, §1d).
 - **Change (when `CONTENT_FILTER_ENABLED=true`; default off so web behaviour is unchanged):**
   - Normalise (lowercase, strip diacritics and separators) and match listing `title`/`description` and message `body` against a server-side term list and a prohibited-category slug list. The list is **repo-owned** (`apps/api/src/moderation/terms.ts`, not shipped to clients) and the owner extends it through config (`CONTENT_FILTER_EXTRA_TERMS`, comma list) without a deploy (lead decision 13). No image moderation: accepting that risk is an owner decision.
@@ -324,7 +324,7 @@ RETURNING user_id;
   - No third-party AI (would need disclosure and consent under 5.1.2(i)).
 - **Tests:** blocked term in each field → 400 with `field`; clean text → 201; flag off → 201.
 
-### BC-25 Sign in with Apple — Proposed, pending owner approval
+### BC-25 Sign in with Apple — Approved and built (2026-12-10)
 - **Why:** Guideline 4.8 requires an equivalent privacy-preserving login because Google sign-in exists (research §1a). With Block, it is a **launch blocker for the store** (lead decision 5). Needs a paid Apple Developer account, so the server flag stays off until then; the app's build-time flag is on in every App Review build and off in the web preview (BC-11).
 - **Endpoint** (when `APPLE_SIGN_IN_ENABLED=true`): `POST /auth/apple { identityToken, authorizationCode, nonce, fullName? }` → 200 `{ user, accessToken, refreshToken }`. Shares `loginLimiter`.
   1. Verify the identity token against Apple's JWKS (`https://appleid.apple.com/auth/keys`): signature, `iss = https://appleid.apple.com`, `aud ∈ APPLE_BUNDLE_IDS`, `exp`, and `nonce = sha256(nonce)` (research §8). Library: `jose` (new dependency).
@@ -336,7 +336,7 @@ RETURNING user_id;
 - **Migration 0012** adds `users.apple_id` and `apple_credentials`.
 - **Tests:** mocked JWKS + token endpoint: new user; link verified email; refuse unverified link; nonce mismatch 401; wrong `aud` 401; deletion calls revoke.
 
-### BC-26 Rate-limit keying — Proposed, pending owner approval
+### BC-26 Rate-limit keying — Approved, not built yet (2026-12-10)
 - **Why:** login and Google share one 10-per-15-minutes IP bucket; carrier-grade NAT puts many iPhones behind one IP (`backend.md` gap #18).
 - **Change:** `loginLimiter` key = `ip + ":" + lowercased email`; a separate `googleLimiter` (same numbers) for `/auth/google` and `/auth/apple`; keep an IP-only ceiling of 50 per 15 minutes on both.
 - **Tests:** with `NODE_ENV` ≠ test in a dedicated suite: two emails from one IP don't share a budget.
@@ -373,7 +373,7 @@ SELECT m.listing_id, m.sender_id
 | `EMAIL_LINK_BASE_URL` | 02 | `FRONTEND_ORIGIN` | no | |
 | `WS_HEARTBEAT_MS` | 04 | `30000` | no | `0` disables |
 | `GOOGLE_CLIENT_IDS` | 07 | `GOOGLE_CLIENT_ID` | no | Web + iOS client IDs |
-| `TURNSTILE_ALLOWED_HOSTNAMES` | 08 | unset (no check) | no | Production: TBD, this project's future production web domain (owner decision); demo `marketplace-mobile.vercel.app` when it uses a real widget |
+| `TURNSTILE_ALLOWED_HOSTNAMES` | 08 | unset (no check) | no | Production: TBD, this project's future production web domain (owner decision); demo `marketplace-c2c-ios-mobile.vercel.app` when it uses a real widget |
 | `MIN_SUPPORTED_APP_VERSION` | 11 | `0.0.0` | no | semver |
 | `LATEST_APP_VERSION` | 11 | = min | no | semver |
 | `TURNSTILE_SITE_KEY` | 11 | unset (`siteKey: null`) | no (public key) | Returned by `/config`; must belong to the same widget as `TURNSTILE_SECRET_KEY` |
@@ -398,11 +398,11 @@ SELECT m.listing_id, m.sender_id
 
 ---
 
-## 6. Draft migrations
+## 6. Migrations 0010–0014
 
-> **DRAFT, NOT APPLIED, requires owner review.** Additive only: no `DROP`, no `DELETE`, no `UPDATE`, no type changes. Each file runs in one transaction in the existing runner (`apps/api/src/migrate.ts`), so plain `CREATE INDEX` is used (no `CONCURRENTLY`); the tables are small. Apply to the test DB with `migrate:test` and to each environment by hand, as today (`data-and-tooling.md` §2).
+> **Reviewed by the owner and applied** to the Neon database that this API shares with the original website (status as of 2026-12-10). Additive only: no `DROP`, no `DELETE`, no `UPDATE`, no type changes. Each file runs in one transaction in the existing runner (`apps/api/src/migrate.ts`), so plain `CREATE INDEX` is used (no `CONCURRENTLY`); the tables are small. Apply to the test DB with `migrate:test` and to each environment by hand, as today (`data-and-tooling.md` §2).
 
-Numbering starts at 0010 because the shared database already has the website's `0007_reviews.sql`, `0008_listing_sales.sql` and `0009_sales_outlive_listings.sql` (seller reviews and mark-as-sold, merged upstream on 2026-12-07). Order: blocking 0010, message reports 0011, Apple 0012, then the index and column migrations 0013 and 0014.
+Numbering starts at 0010 because the shared database already has the website's `0007_reviews.sql`, `0008_listing_sales.sql` and `0009_sales_outlive_listings.sql` (seller reviews and mark-as-sold, merged upstream on 2026-12-07). Order: blocking 0010, message reports 0011, Apple 0012, then the index and column migrations 0013 and 0014. This app does not use those tables: seller reviews and ratings are out of scope by the owner's decision, and mark-as-sold with buyer confirmation is not ported (nor is the website's item condition field).
 
 | File | BC | Needed by |
 |---|---|---|
@@ -412,9 +412,9 @@ Numbering starts at 0010 because the shared database already has the website's `
 | `0013_pagination_indexes.sql` | BC-09 | Performance only; optional |
 | `0014_refresh_token_revoked_reason.sql` | BC-21, BC-19 | Rotation grace window; ban revoke reason |
 
-### 6.1 Owner review list (implemented on `feat/backend-mobile`)
+### 6.1 Owner review list
 
-The five files now exist in `apps/api/migrations/` with the SQL shown below, minus the comments (the repo has a no-comments rule). They have been applied **only** to the throwaway embedded Postgres used by `pnpm --filter @marketplace/api test:local`. No shared, remote or Neon database has been touched. Each one is additive, so none of them runs a `DROP`, `DELETE`, `UPDATE` or type change.
+The five files exist in `apps/api/migrations/` with the SQL shown below, minus the comments (the repo has a no-comments rule). The owner reviewed them, and they are applied to the shared Neon database. The embedded Postgres used by `pnpm --filter @marketplace/api test:local` and the e2e stack also runs them. Each one is additive, so none of them runs a `DROP`, `DELETE`, `UPDATE` or type change.
 
 To roll one back:
 1. Turn the matching flag off.
@@ -424,11 +424,11 @@ To roll one back:
 
 | File | What it does | Code behaviour if not applied | Rollback (owner runs manually) | Status |
 |---|---|---|---|---|
-| `0010_user_blocks.sql` | New `user_blocks` table, with a PK `(blocker_id, blocked_id)`, a no-self-block CHECK, a `blocked_id` index and cascades on user delete | The feature stays off even with `USER_BLOCKING_ENABLED=true` (cached `hasTable` check), and a `[startup]` warning is logged | `DROP TABLE IF EXISTS user_blocks;` | **Awaiting owner review** |
-| `0011_message_reports.sql` | New `message_reports` table, with a reason CHECK, a body snapshot, `SET NULL` on message, listing and sender delete, a unique `(message_id, reporter_id)`, and indexes on reporter and on open reports | The feature stays off even with `MESSAGE_REPORTS_ENABLED=true` (cached `hasTable` check), and a `[startup]` warning is logged | `DROP TABLE IF EXISTS message_reports;` (discards the stored reports) | **Awaiting owner review** |
-| `0012_sign_in_with_apple.sql` | Nullable `users.apple_id text UNIQUE`, plus a new `apple_credentials` table (AES-256-GCM ciphertext of Apple's refresh token, cascades on user delete) | `POST /auth/apple` returns 404, because it is gated on the flag **and** on the column existing | `DROP TABLE IF EXISTS apple_credentials; ALTER TABLE users DROP COLUMN IF EXISTS apple_id;` Apple-only users have no password, so they can no longer sign in afterwards | **Awaiting owner review** |
-| `0013_pagination_indexes.sql` | Three btree indexes: partial `(created_at, id)` and `(price, id)` on active listings, and `(listing_id, created_at, id)` on messages | Works without it; it only affects performance | `DROP INDEX IF EXISTS listings_active_created_id_idx, listings_active_price_id_idx, messages_listing_created_id_idx;` | **Awaiting owner review** |
-| `0014_refresh_token_revoked_reason.sql` | Nullable `refresh_tokens.revoked_reason` with a CHECK on the 6 reasons (including `account_linked`); existing rows stay NULL | Refresh falls back to today's behaviour: SELECT then UPDATE, with no grace window (detected through `information_schema`) | `ALTER TABLE refresh_tokens DROP COLUMN IF EXISTS revoked_reason;` | **Awaiting owner review** |
+| `0010_user_blocks.sql` | New `user_blocks` table, with a PK `(blocker_id, blocked_id)`, a no-self-block CHECK, a `blocked_id` index and cascades on user delete | The feature stays off even with `USER_BLOCKING_ENABLED=true` (cached `hasTable` check), and a `[startup]` warning is logged | `DROP TABLE IF EXISTS user_blocks;` | **Reviewed and applied** |
+| `0011_message_reports.sql` | New `message_reports` table, with a reason CHECK, a body snapshot, `SET NULL` on message, listing and sender delete, a unique `(message_id, reporter_id)`, and indexes on reporter and on open reports | The feature stays off even with `MESSAGE_REPORTS_ENABLED=true` (cached `hasTable` check), and a `[startup]` warning is logged | `DROP TABLE IF EXISTS message_reports;` (discards the stored reports) | **Reviewed and applied** |
+| `0012_sign_in_with_apple.sql` | Nullable `users.apple_id text UNIQUE`, plus a new `apple_credentials` table (AES-256-GCM ciphertext of Apple's refresh token, cascades on user delete) | `POST /auth/apple` returns 404, because it is gated on the flag **and** on the column existing | `DROP TABLE IF EXISTS apple_credentials; ALTER TABLE users DROP COLUMN IF EXISTS apple_id;` Apple-only users have no password, so they can no longer sign in afterwards | **Reviewed and applied** |
+| `0013_pagination_indexes.sql` | Three btree indexes: partial `(created_at, id)` and `(price, id)` on active listings, and `(listing_id, created_at, id)` on messages | Works without it; it only affects performance | `DROP INDEX IF EXISTS listings_active_created_id_idx, listings_active_price_id_idx, messages_listing_created_id_idx;` | **Reviewed and applied** |
+| `0014_refresh_token_revoked_reason.sql` | Nullable `refresh_tokens.revoked_reason` with a CHECK on the 6 reasons (including `account_linked`); existing rows stay NULL | Refresh falls back to today's behaviour: SELECT then UPDATE, with no grace window (detected through `information_schema`) | `ALTER TABLE refresh_tokens DROP COLUMN IF EXISTS revoked_reason;` | **Reviewed and applied** |
 
 ### 6.2 Decisions from the backend security review (2026-12-10)
 
@@ -437,7 +437,7 @@ These record the reviewer's decisions on the open questions raised when the back
 1. **Apple, existing unverified email:** this stays a 409, and nothing is linked. The account is now resolved **before** Apple's code exchange, so a 409 never mints an Apple refresh token. Apple's errors map as follows:
    - `invalid_grant`, or any other 4xx from the token endpoint: 401 "Invalid Apple credential".
    - A network failure or a 5xx: 502.
-2. **Google link revoke reason:** `account_linked` is added to the 0011 `revoked_reason` CHECK. The BC-20 Google link uses it. This was safe because 0011 is not applied to any shared database.
+2. **Google link revoke reason:** `account_linked` is added to the `revoked_reason` CHECK (migration 0014 after the renumbering). The BC-20 Google link uses it. This was safe because the migration was not yet applied to any shared database at the time.
 3. **Refresh grace replay:** a replay inside the 10 s grace window succeeds. This is accepted as part of BC-21 for v1, and `REFRESH_ROTATION_GRACE_SECONDS` stays at 10. Refresh-token families with reuse detection are on the roadmap as R-08.
 4. **WebSocket:**
    - The API's own `http://` host stays allowed as an origin.

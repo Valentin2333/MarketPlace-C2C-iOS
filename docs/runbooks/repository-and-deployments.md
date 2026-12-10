@@ -11,10 +11,13 @@ flowchart LR
     ORIG["MarketPlace-C2C<br>original, untouched"]
     MAIN["MarketPlace-C2C-iOS<br>main"]
     FEAT["feat/react-native-ios"]
-    DEMO["This repo's demo<br>Render, Neon, R2,<br>two Vercel projects"]
+    DEMO["This repo's live demo<br>Vercel web demo and<br>Render API"]
+    NEON[("Neon Postgres<br>shared with the<br>original website")]
     ORIG -- "copied at 81024de<br>with history" --> MAIN
     FEAT -- "PR" --> MAIN
     MAIN --> DEMO
+    DEMO --> NEON
+    ORIG --> NEON
     ORIG -. "optional: pull a fix (§4)" .-> MAIN
     MAIN -. "owner decision only:<br>port backend changes (§5)" .-> ORIG
 ```
@@ -23,22 +26,20 @@ flowchart LR
 | --- | --- | --- |
 | Repository | https://github.com/Valentin2333/MarketPlace-C2C | https://github.com/Valentin2333/MarketPlace-C2C-iOS |
 | Layout | `frontend/`, `backend/` (npm) | `apps/web`, `apps/api` (copies), `apps/mobile`, `packages/*` (pnpm + Turborepo) |
-| Web app | Netlify `https://marketplacec2c.netlify.app` | Demo: a Vercel project for the web-app copy. Production: TBD |
-| iOS web preview | – | Demo: a Vercel project for `apps/mobile` |
-| API | Its Render service | Demo: a new Render service. Production: TBD |
-| Database | Its Neon project | Demo: a new Neon project. Production: TBD |
-| Images | Its R2 bucket | Demo: a new R2 bucket. Production: TBD |
-| Google sign-in | Its OAuth client | New Google Cloud OAuth clients (web now, iOS later) |
-| Turnstile | Its widget | Demo: Cloudflare test keys. Production: a new widget, TBD |
-| Changed by this project | **Never** | Yes |
+| Web app | Netlify `https://marketplacec2c.netlify.app` | The web-app copy in `apps/web` has no deployment of its own |
+| iOS web demo | – | Vercel Hobby project, root `apps/mobile`: https://marketplace-c2c-ios-mobile.vercel.app |
+| API | Its Render service | Its own Render web service: https://marketplace-c2c-ios.onrender.com |
+| Database | Its Neon project | **The same Neon database**, reached only through this repo's API |
+| Images, Google sign-in, Turnstile | Its own settings | Set in the Render and Vercel dashboards, not in this repository |
+| Code changed by this project | **Never** | Yes |
 
-"Same backend and database" means that the iOS app and the copied web app share **this repo's** API and database. The original's users and data are not part of it.
+The iOS app and the original website share **one database**. A listing, chat or account created in either one shows up in the other. The app never connects to the database directly: every request goes through this repo's API on Render. The database also holds this repo's migrations 0010–0014 (§6).
 
 ## 2. Nothing deploys to the original
 
 - Never push to `upstream`. Its push URL is disabled (§3).
 - Never connect this repository to the original's Netlify site or Render service. Never change their build settings, environment variables, domains or deploy hooks.
-- Never point any environment of this project at the original's Neon database, R2 bucket, Google OAuth client or Turnstile widget, and never reuse their secrets.
+- The one shared resource is the Neon database. The owner chose to share it, reviewed migrations 0010–0014 and applied them. Any further migration needs the same owner review, because it changes the live website's data too.
 - Don't open pull requests or issues on the original for this work. The original's draft PR #75 was closed and its branch deleted.
 - Before creating any service, check that the account, project and name belong to this project, not the original.
 
@@ -104,7 +105,7 @@ Nothing flows across automatically (risk R5). Pull an upstream fix only when som
 6. Run `pnpm format`, then `pnpm check` and `pnpm --filter @marketplace/api test:local`.
 7. Commit with a Conventional Commit message that names the upstream commit (for example `fix(api): <subject>` with `Upstream: <sha>` in the body), and open a PR into this repo's `main`.
 
-A fix that adds a migration needs a new number here: this repo's migrations 0010–0014 ([backend-changes.md](../architecture/backend-changes.md)) may clash with upstream numbers.
+A fix that adds a migration needs care: the database is shared, so the original's migrations 0007–0009 and this repo's 0010–0014 ([backend-changes.md](../architecture/backend-changes.md)) already run against it. Pick the next free number on both sides.
 
 ## 5. Port backend changes upstream (owner decision, documented only)
 
@@ -113,11 +114,11 @@ This is **not planned**. It's needed only if the owner wants the original produc
 | Step | What |
 | --- | --- |
 | 1. Decide | The owner approves the port and the list of changes. |
-| 2. Scope | [backend-changes.md](../architecture/backend-changes.md) lists every change (BC-01…BC-27) with its environment variables, tests and draft migrations. `MIGRATION_PLAN.md` §7 maps B1–B18 to them. |
+| 2. Scope | [backend-changes.md](../architecture/backend-changes.md) lists every change (BC-01…BC-27) with its environment variables, tests and migrations. `MIGRATION_PLAN.md` §7 maps B1–B18 to them. |
 | 3. Apply | In a separate clone of the original, on a branch from its `main`, apply this repo's `apps/api` commits with the reverse mapping, `apps/api/` → `backend/`. The commands are below. |
 | 4. Adapt | The original uses npm, TypeScript 5.9 and ESLint, and has no `packages/*`. A change that imports a workspace package such as `@marketplace/shared` needs an inlined copy there. |
 | 5. Test | Run the original's backend tests and its CI. |
-| 6. Migrations | Renumber them after the original's latest migration, have the owner review the SQL, and run them by hand against the original's database after the merge. |
+| 6. Migrations | Nothing to run: migrations 0010–0014 are already applied to the shared database. Copy the files so the original's migration list matches the database. |
 | 7. Configure | New variables default to today's behaviour ([backend-changes.md](../architecture/backend-changes.md) §5), so the deploy changes nothing until they're set. Then add the iOS client to the original's Google OAuth setup, the app's hostnames to its Turnstile widget, and the origins to `CORS_ORIGINS` on its Render service. |
 
 ```sh
@@ -132,51 +133,53 @@ If the original also moves to the monorepo layout, its Netlify and Render settin
 
 ## 6. This repository's deployments
 
-Only the demo environment exists. Production hosting for this project, which is where a store build would point, is **TBD (owner decision)**. Accounts and IDs are listed in `MIGRATION_PLAN.md` §12.
+Status as of 2026-12-10. Two services run. There is no separate preview or production environment, no second Vercel project and no store build.
 
-| Target | Project | Source | Settings |
+| Target | Where | Source | Settings |
 | --- | --- | --- | --- |
-| iOS web preview | New Vercel project | `apps/mobile` | [environments.md](../architecture/environments.md) §9 |
-| Web-app copy | Second new Vercel project | `apps/web` | Below |
-| Demo API | New Render web service, ideally in its own workspace ([ADR 0013](../adr/0013-demo-hosting.md)) | `apps/api` | Below |
-| Demo database | New Neon project | – | Connection string in the Render service's `DATABASE_URL` |
-| Demo images | New R2 bucket + an API token scoped to it | – | `R2_*` on the Render service |
-| Google sign-in | New Google Cloud OAuth web client; an iOS client later | – | Authorized JavaScript origins: the two Vercel production URLs and `http://localhost:5173` / `http://localhost:8081` |
-| Production | TBD | – | – |
+| iOS web demo | Vercel Hobby project, https://marketplace-c2c-ios-mobile.vercel.app | `apps/mobile` | Below |
+| API | Render free web service, https://marketplace-c2c-ios.onrender.com | Repository root | Below |
+| Database | The original website's Neon Postgres database | – | The Render service's `DATABASE_URL` |
+| Web-app copy | Not deployed | `apps/web` | – |
+| App Store, TestFlight, signing | Deliberately not set up | – | Chapter 7 of the technical PDF |
 
-### Web-app copy (Vercel)
+### iOS web demo (Vercel)
 
 | Setting | Value |
 | --- | --- |
-| Root Directory | `apps/web` |
-| Framework preset | Vite (build `pnpm run build`, output `dist`) |
-| Node | 24 (`.nvmrc`); pnpm 12.28.0 from `packageManager` |
-| `VITE_API_URL` | The demo API URL |
-| `VITE_GOOGLE_CLIENT_ID` | This project's new web client ID |
-| `VITE_TURNSTILE_SITE_KEY` | Cloudflare's test site key `1x00000000000000000000AA` (the demo API uses the test secret) |
-| SPA routing | Vercel doesn't read `public/_redirects`, so deep links need a rewrite of every path to `/index.html`. **To add in Phase 3** and verify with a direct load of `/listings/<id>` |
+| Root Directory | `apps/mobile` |
+| Framework preset | None (`"framework": null` in `apps/mobile/vercel.json`) |
+| Install | `npm install --global corepack@latest && corepack enable && pnpm install --frozen-lockfile` |
+| Build | `pnpm run build`, which runs `expo export -p web` into `dist/` |
+| Routing | Every path except `/turnstile` rewrites to `/` (single-page app). `/turnstile` serves the Turnstile page with its own strict CSP |
+| Headers | CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`, all in `apps/mobile/vercel.json` |
 
-`apps/web/netlify.toml` is not used by any deployment of this project. It matters only if the owner picks Netlify for this project's production.
+Google sign-in works on the web demo once the Google OAuth web client lists `https://marketplace-c2c-ios-mobile.vercel.app` as an authorised JavaScript origin.
 
-### Demo API (Render)
+### API (Render)
 
 | Setting | Value |
 | --- | --- |
-| Root Directory | `apps/api` |
-| Build Command | `corepack enable && pnpm install --frozen-lockfile && pnpm --filter @marketplace/api... build` |
-| Start Command | `node dist/index.js` |
-| Environment | `NODE_VERSION=24.14.0`, the demo values in [environments.md](../architecture/environments.md) §3.1–3.2 |
-| Build Filters → included paths | `apps/api/**`, `tooling/tsconfig/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.nvmrc` |
+| Root Directory | Repository root |
+| Build Command | `corepack enable && pnpm install --frozen-lockfile && pnpm turbo run build --filter=@marketplace/api` |
+| Start Command | `pnpm --filter @marketplace/api start` |
+| Health check | `/health` |
+| Node | `NODE_VERSION=24.14.0` (matches `.nvmrc`) |
+| Plan | Free. The instance sleeps when idle, so the first request after a pause can take about 30–60 s. The app shows "Starting the server, this can take up to a minute…" meanwhile |
 
-- The build filters matter because, with a root directory set, changes outside it don't auto-deploy (https://render.com/docs/monorepo-support, checked 2026-12-09). Add `packages/shared/**` once the API depends on it.
-- Corepack resolves `pnpm@12.28.0` from the root `package.json` even when it runs inside `apps/api`. This was checked locally with Corepack 0.34.6 on Node 24.14.0.
+- Building from the root lets Turborepo build the workspace packages the API imports.
 - The install needs devDependencies (TypeScript, `tsx`), so don't set `NODE_ENV=production` at build time.
-- The install also downloads the `embedded-postgres` Linux binaries, a devDependency used only by `test:local`. That costs build time but is harmless.
 - If a build fails, "your service continues running its most recent successful deploy" (https://render.com/docs/deploys, checked 2026-12-09). To undo a bad deploy, roll back to the previous one in the dashboard.
+
+### Possible later steps (plans, not set up)
+
+- Per-PR preview deployments of the web demo, with `CORS_ORIGIN_REGEX` on the API ([environments.md](../architecture/environments.md)).
+- A deployment of the web-app copy.
+- A separate production setup for the store app. Where it runs is still an owner decision.
 
 ### Migrations
 
-Migrations are not part of any deploy. Run them by hand against the **demo** database after the PR that adds them merges. Use a machine with the demo `DATABASE_URL` in `apps/api/.env`:
+Migrations are not part of any deploy. Migrations 0010–0014 were renumbered to follow the website's 0007–0009, reviewed by the owner and applied to the shared Neon database. A new migration changes the live website's database too, so it needs the owner's review first. Then run it by hand after the PR that adds it merges, from a machine with the target `DATABASE_URL` in `apps/api/.env`:
 
 ```sh
 pnpm --filter @marketplace/api run migrate

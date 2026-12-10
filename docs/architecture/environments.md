@@ -1,21 +1,27 @@
 # Environments, configuration and release channels
 
 > Four environments (local, demo, future staging, production), the full environment-variable matrix across api / web / mobile (§3), how secrets are stored, the shape of `app.config.ts`, versioning, `eas.json` profiles, update channels and the Vercel web preview.
-> The demo stack is **Proposed — pending owner approval** ([ADR 0013](../adr/0013-demo-hosting.md)). No Apple account exists yet: signing, TestFlight and `eas submit` are documented, not configured.
-> Every environment here belongs to the separate MarketPlace-C2C-iOS project ([ADR 0019](../adr/0019-separate-repository-and-projects.md)). The original MarketPlace-C2C's live projects (Netlify `marketplacec2c.netlify.app`, its Render API, Neon database, R2 bucket, Google OAuth client and Turnstile widget) are never used or changed. This project's **production hosting is TBD (owner decision)**; until then only the demo exists.
+> **What exists today (2026-12-10).** Only the demo runs, and it is smaller than the plan below:
+> - **Web demo:** one Vercel Hobby project, root `apps/mobile`, https://marketplace-c2c-ios-mobile.vercel.app (config in `apps/mobile/vercel.json`, §9).
+> - **API:** one Render free web service, https://marketplace-c2c-ios.onrender.com, built from the repository root ([runbook](../runbooks/repository-and-deployments.md) §6). It sleeps when idle, so the first request can take about 30–60 s.
+> - **Database:** the original website's Neon Postgres database, shared by both apps and reached only through this API. Migrations 0010–0014 are reviewed by the owner and applied to it.
+> - **Not set up:** per-PR Vercel previews, a second Vercel project for the web-app copy, a separate demo database, staging, production, EAS builds, TestFlight, signing and App Store submission (no Apple account, no Mac). The app has never run on a real iPhone or a simulator.
+>
+> Rows below marked **planned** describe the design from 2026-12-09. They stay as plans, not as a description of what runs.
+> The original MarketPlace-C2C's Netlify site and Render API are never used or changed by this project. This project's **production hosting is TBD (owner decision)**.
 
 ## 1. Environments
 
-| | Local | Demo (**Proposed**) | Staging (future) | Production (**TBD, owner decision**) |
+| | Local | Demo (live; planned parts marked) | Staging (future) | Production (**TBD, owner decision**) |
 |---|---|---|---|---|
 | Purpose | Development | Public demo of the iOS app, its web preview and the web-app copy; reviewer test account | Pre-release checks if production gets real users | This project's future live marketplace, where a store build would point. Not set up |
-| API | `http://localhost:4000` (`pnpm --filter @marketplace/api dev`) | New Render free web service `https://marketplace-api-demo.onrender.com` (placeholder), ideally in a **separate Render workspace** (README §7 Q2) | Render paid instance | TBD: this project's future production API host (owner decision) |
-| Database | Local Postgres 16 (`?sslmode=disable`) or a Neon dev branch | New Neon Free project (scale-to-zero after 5 min, research §7) | Neon branch of production | TBD: its own production database, never the original's |
-| Images | R2 dev/demo bucket (the API needs real `R2_*` at boot, data-and-tooling.md §5) | New R2 bucket + API token scoped to that bucket | Own bucket | TBD: its own production bucket, never the original's |
+| API | `http://localhost:4000` (`pnpm --filter @marketplace/api dev`) | Render free web service `https://marketplace-c2c-ios.onrender.com` | Render paid instance | TBD: this project's future production API host (owner decision) |
+| Database | Local Postgres 16 (`?sslmode=disable`) or a Neon dev branch | The original website's Neon database, shared (scale-to-zero after 5 min, research §7) | Neon branch of production | TBD: its own production database, never the original's |
+| Images | R2 dev/demo bucket (the API needs real `R2_*` at boot, data-and-tooling.md §5) | R2, as set in the Render service's `R2_*` variables | Own bucket | TBD: its own production bucket, never the original's |
 | Email | Gmail API (mocked in tests) | Gmail API, separate OAuth client recommended (open question) | same as prod | TBD (owner decision) |
-| Web client | Web preview `http://localhost:8081` (`expo start --web`); web app `http://localhost:5173` | Vercel `https://marketplace-mobile.vercel.app` (stable alias) + per-PR previews; web-app copy on a second Vercel project, `https://marketplace-web-demo.vercel.app` (placeholder) | – | TBD: this project's future production domain (owner decision); also hosts the static `turnstile.html` (ADR 0015) |
-| iOS build | `development` profile (dev client); Metro on the LAN IP | `preview` profile, EAS channel `preview` | – | `production` profile, only after owner approval, a production host **and** an Apple Developer account |
-| Data | Seeded by `seedCategories.ts` + `seedDemo.ts` (BC-18) | Seeded (5 users incl. the App Review account `demo@example.com` and a demo admin), resettable with `resetDemo.ts` (BC-18; guard `DEMO_MODE=true` + host in `DEMO_DATABASE_HOSTS`) | Copy of production | Real users, once production exists |
+| Web client | Web preview `http://localhost:8081` (`expo start --web`); web app `http://localhost:5173` | Vercel `https://marketplace-c2c-ios-mobile.vercel.app`. Per-PR previews and a web-app copy deployment: planned, not set up | – | TBD: this project's future production domain (owner decision); also hosts the static `turnstile.html` (ADR 0015) |
+| iOS build | `development` profile (dev client); Metro on the LAN IP | Planned: `preview` profile, EAS channel `preview`. No build exists yet | – | `production` profile, only after owner approval, a production host **and** an Apple Developer account |
+| Data | Seeded by `seedCategories.ts` + `seedDemo.ts` (BC-18) | The live website's data, because the database is shared. The demo seed and reset scripts (BC-18) must not run against it; their guard refuses unless the host is in `DEMO_DATABASE_HOSTS` | Copy of production | Real users, once production exists |
 
 ```mermaid
 flowchart LR
@@ -25,13 +31,13 @@ flowchart LR
         LAPI["API localhost:4000"]
         LDB[("Postgres 16<br>or Neon dev branch")]
     end
-    subgraph DEMO["Demo, Proposed"]
-        DIOS["iOS preview build<br>EAS channel preview"]
-        DVER["Vercel web preview<br>stable alias + PR previews"]
-        DWEB["Vercel web-app copy<br>second project, apps/web"]
-        DAPI["Render free<br>marketplace-api-demo"]
-        DDB[("Neon demo project")]
-        DR2[("R2 demo bucket")]
+    subgraph DEMO["Demo, live"]
+        DIOS["iOS preview build<br>planned, needs EAS"]
+        DVER["Vercel web demo<br>marketplace-c2c-ios-mobile"]
+        DWEB["Web-app copy<br>planned, not deployed"]
+        DAPI["Render free<br>marketplace-c2c-ios"]
+        DDB[("Neon database<br>shared with the website")]
+        DR2[("R2 photo storage")]
     end
     subgraph PROD["Production, TBD (owner decision)"]
         PIOS["iOS App Store build<br>later, needs Apple account"]
@@ -74,9 +80,9 @@ Legend: **NEW** = introduced by these plans (BC = backend change in [backend-cha
 
 | Variable | Local | Demo | Production | Where set | Secret |
 |---|---|---|---|---|---|
-| `DATABASE_URL` | local PG or Neon dev branch | Neon demo project | this project's production database (TBD) | `apps/api/.env` / Render env | yes |
+| `DATABASE_URL` | local PG or Neon dev branch | the shared Neon database | this project's production database (TBD) | `apps/api/.env` / Render env | yes |
 | `PORT` | `4000` | set by Render | set by Render | – | no |
-| `FRONTEND_ORIGIN` | `http://localhost:5173` | `https://marketplace-mobile.vercel.app` | TBD: this project's future production domain (owner decision) | `.env` / Render | no |
+| `FRONTEND_ORIGIN` | `http://localhost:5173` | `https://marketplace-c2c-ios-mobile.vercel.app` | TBD: this project's future production domain (owner decision) | `.env` / Render | no |
 | `JWT_SECRET` | random | own random, ≥ 32 bytes | own random, ≥ 32 bytes | `.env` / Render | yes |
 | `GMAIL_USER` | dev sender | demo sender | prod sender | `.env` / Render | no |
 | `GMAIL_CLIENT_ID` | | | | `.env` / Render | no |
@@ -98,9 +104,9 @@ Note on `R2_STORAGE_LIMIT_GB`: R2's 10 GB free storage is, as far as we know, **
 
 | Variable | BC | Local | Demo | Production | Secret |
 |---|---|---|---|---|---|
-| `CORS_ORIGINS` | 01, 03 | `http://localhost:5173,http://localhost:8081` | `https://marketplace-mobile.vercel.app,https://marketplace-web-demo.vercel.app` (preview alias + web-app copy, placeholders) | TBD with the production domain (unset falls back to `FRONTEND_ORIGIN`) | no |
-| `CORS_ORIGIN_REGEX` | 01, 03 | unset | `^https://marketplace-mobile-[a-z0-9-]+-<team-slug>\.vercel\.app$` (anchored, our team only) | unset | no |
-| `EMAIL_LINK_BASE_URL` | 02 | `http://localhost:8081` | `https://marketplace-mobile.vercel.app` | unset (`FRONTEND_ORIGIN`, the TBD production domain) | no |
+| `CORS_ORIGINS` | 01, 03 | `http://localhost:5173,http://localhost:8081` | `https://marketplace-c2c-ios-mobile.vercel.app` (the web demo; add the web-app copy's origin if it is ever deployed) | TBD with the production domain (unset falls back to `FRONTEND_ORIGIN`) | no |
+| `CORS_ORIGIN_REGEX` | 01, 03 | unset | unset (planned for per-PR previews: `^https://marketplace-c2c-ios-mobile-[a-z0-9-]+-<team-slug>\.vercel\.app$`) | unset | no |
+| `EMAIL_LINK_BASE_URL` | 02 | `http://localhost:8081` | `https://marketplace-c2c-ios-mobile.vercel.app` | unset (`FRONTEND_ORIGIN`, the TBD production domain) | no |
 | `WS_HEARTBEAT_MS` | 04 | `30000` | `30000` | `30000` | no |
 | `GOOGLE_CLIENT_IDS` | 07 | web + iOS client ids | web + iOS | web + iOS | no |
 | `TURNSTILE_ALLOWED_HOSTNAMES` | 08 | unset | unset (test keys) | TBD: this project's future production web domain (owner decision); the web app and the native page both run there, ADR 0015 | no |
@@ -109,9 +115,9 @@ Note on `R2_STORAGE_LIMIT_GB`: R2's 10 GB free storage is, as far as we know, **
 | `TURNSTILE_SITE_KEY` | 11 | test key `1x00000000000000000000AA` or unset | test key (pairs with the test secret) | real site key of this project's own new production widget (not the original's) | no (public; returned as `/config.turnstile.siteKey`) |
 | `LOG_LEVEL` | 15 | `debug` | `info` | `info` | no |
 | `IDEMPOTENCY_TTL_SECONDS` | 17 (**deferred**, roadmap) | – | – | – | no (only once BC-17 is built) |
-| `DEMO_MODE` | 18 | `true` | `true` | **never set** | no |
-| `DEMO_USER_PASSWORD` | 18 | any | demo only | **never set** | yes |
-| `DEMO_DATABASE_HOSTS` | 18 | `localhost` | demo Neon host | **never set** (scripts refuse without it) | no |
+| `DEMO_MODE` | 18 | `true` | not for the shared database | **never set** | no |
+| `DEMO_USER_PASSWORD` | 18 | any | not for the shared database | **never set** | yes |
+| `DEMO_DATABASE_HOSTS` | 18 | `localhost` | **do not set**: the Neon database is shared with the live website | **never set** (scripts refuse without it) | no |
 | `BAN_ENFORCEMENT_ENABLED` | 19 | `true` | after approval | `false` until approved | no |
 | `REFRESH_ROTATION_GRACE_SECONDS` | 21 | `10` | `10` | `10` | no |
 | `USER_BLOCKING_ENABLED` | 22 | `true` | after approval + migration 0010 | `false` until approved; on before App Store submission | no |
@@ -126,9 +132,9 @@ Note on `R2_STORAGE_LIMIT_GB`: R2's 10 GB free storage is, as far as we know, **
 
 ### 3.3 Web (`apps/web`, the web-app copy) — variables unchanged (one additive static file, `public/turnstile.html`, needs no variable)
 
-| Variable | Demo (second Vercel project) | Production (TBD) | Where set | Secret |
+| Variable | Demo (planned second Vercel project, not deployed) | Production (TBD) | Where set | Secret |
 |---|---|---|---|---|
-| `VITE_API_URL` | `https://marketplace-api-demo.onrender.com` | this project's production API URL, TBD | Vercel env (demo); production host TBD | no |
+| `VITE_API_URL` | `https://marketplace-c2c-ios.onrender.com` | this project's production API URL, TBD | Vercel env (demo); production host TBD | no |
 | `VITE_GOOGLE_CLIENT_ID` | this project's new web client id | this project's web client id | same | no |
 | `VITE_TURNSTILE_SITE_KEY` | test key `1x00000000000000000000AA` (pairs with the demo API's test secret) | site key of this project's own production widget | same | no |
 
@@ -141,15 +147,15 @@ Metro inlines `process.env.EXPO_PUBLIC_*` at build time, so each value is readab
 | Variable | Local | Demo (iOS + web preview) | Production | Where set |
 |---|---|---|---|---|
 | `EXPO_PUBLIC_APP_ENV` | `local` | `demo` | `production` | `.env.local`, EAS env, Vercel env |
-| `EXPO_PUBLIC_API_URL` | `http://<LAN-IP>:4000` | `https://marketplace-api-demo.onrender.com` | prod API URL | same |
-| `EXPO_PUBLIC_WS_URL` | `ws://<LAN-IP>:4000/ws` | `wss://marketplace-api-demo.onrender.com/ws` | `wss://<prod-api>/ws` | same |
-| `EXPO_PUBLIC_WEB_URL` (share links, "open on web") | `http://localhost:8081` | `https://marketplace-mobile.vercel.app` | TBD: this project's future production domain (owner decision) | same |
+| `EXPO_PUBLIC_API_URL` | `http://<LAN-IP>:4000` | `https://marketplace-c2c-ios.onrender.com` | prod API URL | same |
+| `EXPO_PUBLIC_WS_URL` | `ws://<LAN-IP>:4000/ws` | `wss://marketplace-c2c-ios.onrender.com/ws` | `wss://<prod-api>/ws` | same |
+| `EXPO_PUBLIC_WEB_URL` (share links, "open on web") | `http://localhost:8081` | `https://marketplace-c2c-ios-mobile.vercel.app` | TBD: this project's future production domain (owner decision) | same |
 | `EXPO_PUBLIC_SENTRY_DSN` | unset (Sentry off in dev) | demo DSN | prod DSN | same (a DSN is public by design) |
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | web client id | stable alias: web client id; **per-PR previews: unset** (button hidden) | web client id | same |
 | `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` | iOS client id | iOS client id | iOS client id | EAS env |
 | `EXPO_PUBLIC_TURNSTILE_SITE_KEY` (**fallback** only) | test key `1x00000000000000000000AA` | test key | real key | `.env.local`, EAS env, Vercel env |
-| `EXPO_PUBLIC_TURNSTILE_PAGE_URL` (native WebView page) | `http://<LAN-IP>:8081/turnstile.html` | `https://marketplace-mobile.vercel.app/turnstile.html` (demo only) | `https://<production web domain>/turnstile.html`, domain TBD: this project's future production domain (owner decision) (static file in `apps/web/public`, lead decision); the app passes the site key as `?sitekey=` ([ADR 0015](../adr/0015-turnstile-on-native.md)) | EAS env |
-| `EXPO_PUBLIC_APPLE_SIGN_IN` | `false` | iOS (EAS `preview`): `true`; **web preview (Vercel): `false`** until a paid Apple account exists | `true` (on in **every** App Review build, lead decision 5) | EAS env, Vercel env |
+| `EXPO_PUBLIC_TURNSTILE_PAGE_URL` (native WebView page) | `http://<LAN-IP>:8081/turnstile.html` | `https://marketplace-c2c-ios-mobile.vercel.app/turnstile.html` (demo only) | `https://<production web domain>/turnstile.html`, domain TBD: this project's future production domain (owner decision) (static file in `apps/web/public`, lead decision); the app passes the site key as `?sitekey=` ([ADR 0015](../adr/0015-turnstile-on-native.md)) | EAS env |
+| `EXPO_PUBLIC_APPLE_SIGN_IN` | `false` | `false` everywhere until a paid Apple account exists (the feature is built but off) | `true` (on in **every** App Review build, lead decision 5) | EAS env, Vercel env |
 | `EXPO_PUBLIC_ANALYTICS` | `console` | `none` | `none` until a provider is chosen | same |
 
 > **Google sign-in (2026-12-10):** the app uses `expo-auth-session` rather than `@react-native-google-signin/google-signin`, so no `GOOGLE_IOS_URL_SCHEME` or Google config plugin is needed. It reads only `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (iOS) and `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (web preview); the iOS client's redirect is its reversed client ID, handled by `ASWebAuthenticationSession`. Rationale in [auth.md](auth.md) §4.
@@ -170,7 +176,7 @@ Read by `app.config.ts`, `eas.json` or build tooling in Node; they reach the bun
 | Variable | Purpose | Secret |
 |---|---|---|
 | Today's API test block (`DATABASE_URL` … `GOOGLE_CLIENT_ID`, dummy values) | API job, unchanged | no (dummies) |
-| `VERCEL_AUTOMATION_BYPASS_SECRET` | Playwright against protected Vercel previews (`x-vercel-protection-bypass`) | yes |
+| `VERCEL_AUTOMATION_BYPASS_SECRET` | Planned: Playwright against protected Vercel previews (`x-vercel-protection-bypass`). Not set up | yes |
 | `EXPO_TOKEN` (later) | Run `eas update` / `eas build` from CI | yes |
 | `SENTRY_AUTH_TOKEN` (later) | `npx @sentry/expo-upload-sourcemaps dist` after `eas update` (research §11) | yes |
 
@@ -337,25 +343,27 @@ flowchart LR
     MAIN --> NATIVE --> BUILD --> STORE
 ```
 
-## 9. Vercel web preview
+## 9. Vercel web demo
+
+Live since the deploy-config PR: one Vercel **Hobby** project. Status as of 2026-12-10.
 
 | Setting | Value |
 |---|---|
 | Project root directory | `apps/mobile` (pnpm workspace detected from the root lockfile; pnpm pinned by `packageManager`) |
-| Build command / output | `expo export -p web` / `dist` |
-| `vercel.json` | Expo's SPA recipe (rewrite `/:path*` → `/`, `cleanUrls`, `framework: null`, research §8) plus the security headers from [security.md](security.md) §4 |
+| Framework | None (`"framework": null`) |
+| Install / build / output | `npm install --global corepack@latest && corepack enable && pnpm install --frozen-lockfile` / `pnpm run build` (`expo export -p web`) / `dist` |
+| `vercel.json` | `apps/mobile/vercel.json`: `cleanUrls`, a rewrite of every path except `/turnstile` to `/`, and the security headers from [security.md](security.md) §4 |
 | `web.output` | `"single"` (§5) |
-| Production scope | stable alias `https://marketplace-mobile.vercel.app`, built from `main`, `APP_VARIANT=preview`, demo API, Google web client id |
-| Preview scope | per-PR URLs, same demo API, Turnstile **test** key, Google client id **unset** |
-| Protection | Vercel Authentication stays on for previews; reviewers get Shareable Links; Playwright sends `x-vercel-protection-bypass` with `VERCEL_AUTOMATION_BYPASS_SECRET` |
+| URL | https://marketplace-c2c-ios-mobile.vercel.app, built from `main`, pointing at the Render API |
+| `/turnstile` | Served as its own page with a strict CSP (`default-src 'none'`, a script hash, `frame-ancestors 'none'`). The page is only ever loaded top-level by the native WebView, posts the token only through `window.ReactNativeWebView`, and must never be framed by another site. The native field also accepts messages only from the page's own origin and allows `http://` pages only when `EXPO_PUBLIC_APP_ENV=local` |
 | Plan | Hobby is non-commercial (research §8): fine for the demo, not for a production web build |
-| `/turnstile.html` headers | Send `Content-Security-Policy: frame-ancestors 'none'` for `/turnstile.html` (a `headers` entry with `source: "/turnstile.html"` in `vercel.json`). The page is only ever loaded top-level by the native WebView, posts the token only through `window.ReactNativeWebView` (no `window.parent` fallback since 2026-12-10), and must never be framed by another site. The native field also accepts messages only from the page's own origin and allows `http://` pages only when `EXPO_PUBLIC_APP_ENV=local`. To be applied in the Phase 3 Vercel config |
+| Per-PR previews | **Planned, not set up.** The plan: same demo API, Turnstile **test** key, Google client id unset, Vercel Authentication on with a bypass secret for Playwright |
 
-The **web-app copy** is a second Vercel project with Root Directory `apps/web` (Vite, output `dist`) and the demo values in §3.3. It exists to show that the web app and the iOS app share the demo API and database. Vercel doesn't read `public/_redirects`, so it needs its own SPA rewrite. Settings: [repository-and-deployments.md](../runbooks/repository-and-deployments.md) §6.
+The **web-app copy** (`apps/web`) has no deployment. If one is added, it needs its own Vercel project with Root Directory `apps/web` (Vite, output `dist`), the values in §3.3 and its own SPA rewrite, because Vercel doesn't read `public/_redirects`.
 
 | Integration | Consequence |
 |---|---|
-| Turnstile | Cloudflare's test keys work on any hostname, and adding `vercel.app` to a real widget would authorise every Vercel site (research §9). So per-PR previews use the test site key, which only passes against the **test secret**; the demo API therefore uses the test secret, and real Turnstile protection exists only in production (rate limits still apply on demo). **Proposed** |
-| Google sign-in | Google's "Authorized JavaScript origins" take exact origins without wildcards (**unconfirmed**, README §7 Q5), so only the stable alias shows the Google button |
-| CORS and WS origin | The demo API allows the alias and the web-app copy via `CORS_ORIGINS` and per-PR URLs via an anchored `CORS_ORIGIN_REGEX` (BC-01, BC-03) |
+| Turnstile | Cloudflare's test keys work on any hostname, and adding `vercel.app` to a real widget would authorise every Vercel site (research §9). So per-PR previews, if they are set up, would use the test site key, which only passes against the **test secret**; with previews the demo API would need the test secret. Which key the live demo uses is set in the Vercel and Render dashboards, not in this repository |
+| Google sign-in | Google's "Authorized JavaScript origins" take exact origins without wildcards (**unconfirmed**, README §7 Q5), so only the one demo URL can show the Google button. It works once the Google OAuth web client lists https://marketplace-c2c-ios-mobile.vercel.app as an origin |
+| CORS and WS origin | The demo API allows the web demo via `CORS_ORIGINS`. Per-PR URLs would need an anchored `CORS_ORIGIN_REGEX` (BC-01, BC-03) |
 | CSP | Strict CSP and `frame-ancestors 'none'` in `vercel.json`; the desktop "phone frame" is CSS around the app, never an iframe (details: [security.md](security.md) §4) |

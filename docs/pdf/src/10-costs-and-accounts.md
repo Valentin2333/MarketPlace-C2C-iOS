@@ -16,12 +16,12 @@ flowchart TB
         GH["GitHub: new repository<br>MarketPlace-C2C-iOS"]
         EXF["Expo account, free"]
     end
-    subgraph P3["Phase 3: demo"]
-        RND["Render: new service in a separate<br>workspace for the demo API"]
-        NEO["Neon: new project<br>for demo data"]
-        R2B["Cloudflare: new R2 bucket<br>and Turnstile test keys"]
-        VER["Vercel: two projects<br>web preview and web-app copy"]
-        GCP["Google Cloud: new OAuth clients<br>and Gmail credentials"]
+    subgraph P3["Phase 3: demo, live"]
+        RND["Render: a new free service<br>for this project's API"]
+        NEO["Neon: the original website's<br>database, shared"]
+        R2B["Cloudflare: R2 photo storage<br>and Turnstile"]
+        VER["Vercel: one Hobby project<br>for the web demo"]
+        GCP["Google Cloud: OAuth client<br>and Gmail credentials"]
     end
     subgraph ST["Store launch"]
         APL["Apple Developer Program"]
@@ -36,7 +36,7 @@ flowchart TB
     ST --> ANDR
 ```
 
-*Figure 10.1: Accounts in the order they are needed. The owner creates the accounts; the team never uses an account the owner has not named (migration plan §12). Every project is new: the original MarketPlace-C2C's Netlify, Render, Neon, R2, Google and Turnstile projects are never used (D15).*
+*Figure 10.1: Accounts in the order they are needed. The owner creates the accounts; the team never uses an account the owner has not named (migration plan §12). The original MarketPlace-C2C's Netlify site and Render service are never used (D15). Its Neon database is the exception: by the owner's decision, this project's API uses it, so the app and the website share data.*
 
 ## 10.2 Price list
 
@@ -45,7 +45,7 @@ flowchart TB
 | **Apple Developer Program** | App Store, TestFlight, signing, Sign in with Apple | None | **99 USD per membership year**; prices may vary by region | [S23](99-sources.md#s23) |
 | **Google Play Console** | Android only (not in v1) | None | **US$25 one-time** | [S98](99-sources.md#s98) |
 | **Expo (EAS)** | Cloud builds, store submission, over-the-air updates | **Free $0**: up to 15 Android and 15 iOS builds a month at low priority; 1,000 update monthly active users; cannot incur overage | **Starter $19/month** plus usage, with $45 build credit, 3,000 update MAUs then $0.005 per MAU. **Production $199/month** with $225 credit and 50,000 MAUs. iOS builds beyond credit: $2 (medium) or $4 (large) each. Unlimited members. | [S93](99-sources.md#s93) [S94](99-sources.md#s94) |
-| **Vercel** | Web preview of the app and the demo copy of the web app (two projects) | **Hobby $0**, for personal or **non-commercial** use only (Terms §4) | **Pro $20 per developer seat per month**, including $20 usage credit; viewer seats free | [S128](99-sources.md#s128) [S129](99-sources.md#s129) [S130](99-sources.md#s130) |
+| **Vercel** | The web demo of the app (one Hobby project; the web-app copy is not deployed) | **Hobby $0**, for personal or **non-commercial** use only (Terms §4) | **Pro $20 per developer seat per month**, including $20 usage credit; viewer seats free | [S128](99-sources.md#s128) [S129](99-sources.md#s129) [S130](99-sources.md#s130) |
 | **Render** | Demo API hosting (the original MarketPlace-C2C's production API also runs on Render, untouched) | **Hobby workspace $0** plus compute; **free web service** 512 MB, spins down after 15 minutes without traffic, about one minute to wake; 750 free instance hours per workspace per month | Instance **0.5c-512mb $7/month**, **1c-2g $25/month**; Pro workspace $25/month flat; Scale $499/month | [S131](99-sources.md#s131) [S132](99-sources.md#s132) [S133](99-sources.md#s133) |
 | **Neon** | Postgres database | **Free**: 100 compute-unit hours and 1 GB storage per project; scales to zero after 5 minutes | **Launch** pay as you go: $0.106 per CU-hour, $0.35 per GB-month; Neon says typical spend is "about $15/month" for a small database. **Scale** $0.222 per CU-hour. | [S134](99-sources.md#s134) |
 | **Cloudflare R2** | Listing photos and avatars | **10 GB-month** storage, 1 million Class A and 10 million Class B operations a month; no egress fees | **$0.0185 per GB-month** for subscriptions from 1 Jan 2027 (older subscriptions keep $0.015 until 15 Mar 2027); Class A $4.50 per million, Class B $0.36 per million | [S135](99-sources.md#s135) |
@@ -74,7 +74,7 @@ Two scenarios for the first 12 months after store launch. Usage-based items assu
 | Expo | 0 (Free) | 228 (Starter, 12 × 19) | Priority builds, more update users |
 | Vercel (web preview) | 0 (Hobby) | 240 (Pro, 1 seat, 12 × 20) | Commercial use allowed |
 | Render (demo or review API) | 0 (free, sleeps) | 84 (0.5c-512mb, 12 × 7) | No 1-minute cold start for users or App Review |
-| Neon (demo database) | 0 (Free) | 180 (Launch, about 12 × 15) | No compute-hour cap |
+| Neon (database, shared with the website) | 0 (Free) | 180 (Launch, about 12 × 15) | No compute-hour cap |
 | Sentry | 0 (Developer) | 312 (Team, annual, 12 × 26) | More users and error volume |
 | Cloudflare R2, Turnstile, Gmail API | 0 | 0 | Free tiers fit launch volume |
 | **Total (USD)** | **≈ 99** | **≈ 1,143** | |

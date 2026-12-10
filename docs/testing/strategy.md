@@ -72,7 +72,7 @@ Feature agents own their screens and add `testID`s only when a role or name can'
 - Sheets and dialogs are scanned while open.
 - Keyboard-only paths (Tab/Enter/Escape) for login, browse, favourite and send message go in the J1, J4 and J6 specs.
 - A 200 % zoom pass (WCAG 1.4.4) on Browse and Listing detail goes in `info-and-system.spec.ts`.
-- Contrast for tokens is checked statically by `check-contrast.ts`. axe catches what composition breaks.
+- Contrast for tokens is checked statically by `apps/mobile/src/theme/contrast.test.ts`. axe catches what composition breaks.
 - The web app is legacy and has no axe gate. Its specs only check behaviour.
 
 ## 5. Screenshots for Phase 4 (`docs/assets/screens/`)

@@ -195,7 +195,7 @@ flowchart TB
 | Task | Cadence | Detail |
 |---|---|---|
 | **Dependency updates** | Weekly | Renovate opens grouped pull requests; Expo packages are updated together with `npx expo install --fix`; new releases wait 24 hours before adoption, like pnpm's default |
-| **Security patches** | As published | `pnpm audit` in CI blocks high-severity issues; security updates are merged ahead of the train |
+| **Security patches** | As published | Renovate raises security updates, which are merged ahead of the train; a `pnpm audit` CI gate is planned |
 | **Expo SDK upgrade** | Three times a year | "New Expo SDK versions are released three times each year"; Expo Go supports only the latest SDK; EAS keeps supporting older SDKs for longer, "but not forever" [S82](99-sources.md#s82). Policy: upgrade within one or two trains of a new SDK, on a branch, with a full regression pass and new store builds (native change). |
 | **Apple's yearly cycle** | Yearly | WWDC in June (WWDC26 was 8–12 June 2026 [S66](99-sources.md#s66)), new iOS in September (iOS 27.0 on 14 Sep 2026 [S9](99-sources.md#s9)), a new minimum SDK each April (iOS 26 SDK since April 2026 [S6](99-sources.md#s6), iOS 27 SDK from April 2027 [S7](99-sources.md#s7)) |
 | **Guideline changes** | Several times a year | Apple revised its guidelines in Nov 2025, Feb 2026, Jun 2026 and Oct 2026 [S2](99-sources.md#s2) [S4](99-sources.md#s4); check the news page monthly |

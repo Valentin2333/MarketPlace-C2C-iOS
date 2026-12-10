@@ -75,8 +75,8 @@ The tables above audit the web app, so they keep its names. The fixes below use 
 | `warning` | Light | `#b45309` | 4.70 on bg, 5.02 on white | |
 | `labelTertiary` (was `textFaint`) | Light | `#566676` | AA on bg, surface, fill, glass and skeleton | Tertiary text |
 | `labelTertiary` (was `textFaint`) | Dark | `#8aa0b3` | AA on bg, surface, fill, glass and skeleton | Tertiary text |
-| `bubbleMineMeta` (new) | Dark | `#9fb4c7` | 6.52 on own bubble | Time and status on own bubbles |
-| `border` (was `borderStrong`) | Dark / Light | `#52687c` / `#7d8d9b` | 3.39 on bg, 3.07 on surface-solid / 3.20 on bg, 3.41 on white | Input and selectable-chip outlines |
+| `bubbleMineMeta` (proposed, not added) | Dark | `#9fb4c7` | 6.52 on own bubble | Own bubbles use `onTint`, so no separate token was needed |
+| `border` (was `borderStrong`) | Dark / Light | `#61798d` / `#718291` | 3 : 1 or more on bg, surface, elevated and fill | Input and selectable-chip outlines |
 | Destructive button | Dark | ink `#040d18` on `#f87171` (7.06), **or** white on `#dc2626` (4.83) | | Replaces white on `#f87171` |
 
 Rules:
@@ -84,13 +84,13 @@ Rules:
 - Never put text on the `#0ea5e9` gradient stop. Gradient buttons are judged at their lightest point.
 - Composite `rgba` surfaces over their real background before checking. Example: dark surface `rgba(255,255,255,.04)` over bg gives `#12161b`, where `labelSecondary` is 5.63 and `brand` is 8.48.
 - Light mode never uses dark-sky `#38bdf8` tints (`frontend.md` §9.3). Generate both themes from one token map ([ADR 0005](../adr/0005-design-tokens.md)).
-- Increase Contrast: use `DynamicColorIOS({ light, dark, highContrastLight, highContrastDark })` for `labelSecondary`, `border` and `tint` (§5).
-- `tooling/scripts/check-contrast.ts` (tsx) reads `src/theme/tokens.ts`, composites alpha, checks every pair declared in `contrastPairs`, and fails CI below the threshold.
+- Increase Contrast (planned, not built): use `DynamicColorIOS({ light, dark, highContrastLight, highContrastDark })` for `labelSecondary`, `border` and `tint` (§5). `tokens.ts` has only light and dark today.
+- `apps/mobile/src/theme/contrast.test.ts` (jest) reads `src/theme/tokens.ts`, composites alpha, checks every pair declared in `contrastPairs`, and fails the unit tests, and so CI, below the threshold.
 
 ```mermaid
 flowchart LR
-    T["src/theme/tokens.ts<br>light, dark, high-contrast"] --> G["generator<br>Tailwind theme + JS constants"]
-    T --> C["check-contrast.ts<br>composite alpha, WCAG ratio"]
+    T["src/theme/tokens.ts<br>light, dark"] --> G["build-tokens.ts<br>theme.generated.css"]
+    T --> C["contrast.test.ts<br>composite alpha, WCAG ratio"]
     C -->|"below 4.5 or 3.0"| F["CI fails"]
     C -->|"all pairs pass"| OK["CI passes"]
     G --> UI["src/ui primitives"]
@@ -119,7 +119,7 @@ flowchart LR
 | Inbox row | `button` | "{name}, {listing title}, {last message}, {time}" + ", unread" | — | "Delete chat", "Report user", "Block" (**Proposed**). Swipe actions are also exposed as custom actions. |
 | Tab with badge | native tab | "Inbox" + badge value | The native tab bar reads the badge | — |
 | Filters button | `button` | "Filters, 2 active" (`copy-and-tone.md` §2) | — | — |
-| Toast | live region | The toast text | Announced with `AccessibilityInfo.announceForAccessibility`. Toasts with an action (Undo) **stay until dismissed while VoiceOver is on**, instead of 4 s (WCAG 2.2.1). | Action button |
+| Toast | live region | The toast text | Announced with `AccessibilityInfo.announceForAccessibility`. A toast hides after 5 s or when swiped away, and has no close button. Toasts with an action (Undo) **stay until dismissed while VoiceOver is on** (WCAG 2.2.1); only then does a close button appear. | Action button |
 | Sheets and modals | — | Title gets focus on open | `accessibilityViewIsModal` on custom sheets; focus returns to the opener on close | Escape / two-finger Z-scrub closes |
 | Form field | — | "{label}" + error text when invalid | The first invalid field gets focus on submit (`flows.md` §10) | — |
 | Section titles | `header` | Title | Rotor navigation by headings | — |
@@ -145,7 +145,7 @@ Every action reachable by swipe or long-press is also a visible control or menu 
 |---|---|---|
 | Reduce Motion | Reanimated `useReducedMotion()`; `ReduceMotion.System` on animations | Crossfades instead of slides and scales; static skeletons (no shimmer); heart toggles with opacity, not a bounce; no parallax |
 | Reduce Transparency | `AccessibilityInfo.isReduceTransparencyEnabled()` + `reduceTransparencyChanged` | `GlassSurface` (Liquid Glass, `BlurView`, web `backdrop-filter`) → solid `surface`. System bars (NativeTabs, headers) adapt themselves. |
-| Increase Contrast | `DynamicColorIOS` high-contrast variants | Stronger `border`, `labelSecondary` → closer to `label`, `tint` everywhere |
+| Increase Contrast (planned) | `DynamicColorIOS` high-contrast variants, not built yet | Stronger `border`, `labelSecondary` → closer to `label`, `tint` everywhere |
 | Bold Text | `AccessibilityInfo.isBoldTextEnabled()` | System font adapts itself. If ADR 0005 keeps Inter, the `Text` primitive raises the weight one step. |
 | Smart Invert | — | `accessibilityIgnoresInvertColors` on listing photos, avatars and BrandMark |
 | Appearance | `useColorScheme` + the PRO-03 override (System / Light / Dark) | Tokens switch; no hard-coded colours (`frontend.md` §9.3) |
@@ -167,7 +167,7 @@ Every action reachable by swipe or long-press is also a visible control or menu 
 | Layer | Tool | What |
 |---|---|---|
 | Components | RNTL 14 (jest-expo) | Queries by role + accessible name (`getByRole("button", { name: "Add to favorites" })`), so missing labels fail tests; target-size helper (§4) |
-| Contrast | `tooling/scripts/check-contrast.ts` (tsx) | Every token pair (§1.3), in CI |
+| Contrast | `apps/mobile/src/theme/contrast.test.ts` (jest) | Every token pair (§1.3), in CI |
 | Strings | `tooling/scripts/check-i18n.ts` (tsx) | §8 |
 | Web preview | Playwright + `@axe-core/playwright` | Scan of each core route with WCAG 2.2 AA tags; fails on `serious`/`critical`; keyboard-only path through login, browse, favorite and send message |
 | iOS (later; needs a Mac or EAS-built device) | Xcode Accessibility Inspector audit; manual VoiceOver run of the core journeys; AX5; Reduce Motion/Transparency; Smart Invert | Release checklist. Maestro flows select elements by accessibility label. |

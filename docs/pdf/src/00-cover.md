@@ -1,7 +1,7 @@
 ---
 title: "MarketPlace for iPhone: technical documentation"
 chapter: 0
-summary: "This document explains the plan to bring the MarketPlace C2C second-hand marketplace to the iPhone: what will be built, how, by when, what it costs and what could go wrong. It is written for clients, investors and other non-developers first, with enough detail for engineers to follow."
+summary: "This document explains how the MarketPlace C2C second-hand marketplace was brought to the iPhone: what is built, how it works, what is still missing, what a store launch would take, what it costs and what could go wrong. It is written for clients, investors and other non-developers first, with enough detail for engineers to follow."
 ---
 
 # MarketPlace for iPhone
@@ -11,15 +11,15 @@ summary: "This document explains the plan to bring the MarketPlace C2C second-ha
 | | |
 |---|---|
 | **Product** | MarketPlace: a second-hand marketplace where people sell to each other (C2C, consumer to consumer) |
-| **This project** | A native iPhone app plus a web preview of the same app, in its own repository, MarketPlace-C2C-iOS. The repository also holds copies of the original web app and backend. The iPhone app and the copied web app share that backend. |
+| **This project** | A native iPhone app plus a web version of the same app, in its own repository, MarketPlace-C2C-iOS. The repository also holds copies of the original web app and backend. The app talks to this project's copy of the backend, which uses the original website's database. |
 | **The original** | MarketPlace-C2C, the web app this project was copied from (commit `81024de`). It and its live site are not changed by this project. |
-| **Document date** | 2026-12-09 |
-| **Project status** | Plan approved on 2026-12-09. Phase 1 (Foundation) is in progress. **No part of the iPhone app is released yet.** |
+| **Document date** | 2026-12-10 |
+| **Project status** | All screens are built, including moderation. The app runs as a live web demo at https://marketplace-c2c-ios-mobile.vercel.app. It has never run on a real iPhone or simulator (there is no Mac yet), and it is **not in the App Store**. |
 | **Technology** | Expo SDK 58, React Native 0.88, TypeScript 6, one shared Express API and Postgres database |
 | **Audience** | Clients, investors and stakeholders; developers joining the project |
-| **Status of visuals** | Screenshots are placeholders, to be updated with final screenshots after the design review (milestone M4) |
+| **Status of visuals** | Screenshots are real captures of the web version in an iPhone 15-sized browser window, taken with sample data on 2026-12-10 |
 
-> **A note on tense.** This document describes a plan and a system that is being built. When it says "the app does X", read "the app is planned to do X". Anything already shipped is called out as **live** (only the original MarketPlace-C2C web app and its API are live today; they belong to the original project, which this project leaves untouched).
+> **A note on tense.** "The app does X" means X is built and can be tried in the web demo. Work that is not built is marked **planned**, **not built** or **out of scope**. Anything that needs a Mac, a real iPhone or an Apple Developer account (store builds, TestFlight, App Store release) has not been done yet.
 
 ## How to read this document
 
@@ -66,7 +66,7 @@ flowchart TB
 |---|---|---|
 | 1 | Timeline and executive summary | When things happen, what the app is, what "done" means |
 | 2 | User flows and screens | Who uses the app, the journeys they take, all 42 screens, permissions |
-| 3 | Architecture | How the parts fit together, security, performance, the 18 recorded decisions |
+| 3 | Architecture | How the parts fit together, security, performance, the 19 recorded decisions |
 | 4 | Design system | Colours, type, spacing, components, accessibility, how Apple's design rules were applied |
 | 5 | iOS vs Android | What would change for an Android version and how long it would take |
 | 6 | Testing strategy | The test pyramid, devices, beta testing, release checklist |

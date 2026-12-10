@@ -358,6 +358,8 @@ One root `biome.json` replaces both ESLint configs ([ADR 0010](../adr/0010-biome
 
 Same triggers and concurrency group as today's `ci.yml` (`ci-${{ github.workflow }}-${{ github.ref }}`, cancel in progress). Every job: checkout → `pnpm/action-setup` (reads `packageManager`) → `actions/setup-node` with `node-version-file: .nvmrc` and `cache: pnpm`.
 
+As built (2026-12-10), `.github/workflows/ci.yml` has six jobs: Lint & typecheck, Frontend, Packages, Mobile (typecheck, test, web export, generated-theme and bundle-size checks), E2E (Playwright smoke) and Backend. The bundle-secret check, the `audit` job and the nightly Playwright run below are planned, not built. Import layers are enforced by `tooling/scripts/check-boundaries.ts`, not by Biome's `noRestrictedImports`.
+
 | Job | Runs | Blocks merge |
 |---|---|---|
 | `lint` | `pnpm install --frozen-lockfile` → `pnpm lint` (`biome ci .`) | yes |

@@ -332,7 +332,7 @@ used for the "both clients share data" check. The original Netlify site is never
 - **CORS / WebSocket origins:** the Vercel production URL and the preview-URL pattern, `http://localhost:8081`, `http://localhost:5173`, and the web-copy Vercel project's URL.
 - **Vercel:** Git integration, so every PR gets a preview deployment. `web.output: "single"` with SPA rewrites.
   - **Note:** the Vercel connector in this session may belong to **your organization's** team. I won't deploy a personal project there without your explicit choice (see §12).
-- **Cold starts:** the app pings `/health` at launch and shows a "Waking up the demo server…" state with a 60 s timeout instead of an error.
+- **Cold starts:** the app pings `/health` at launch and shows a "Starting the server, this can take up to a minute…" banner with a 60 s timeout instead of an error.
 
 ## 9. Risks
 
