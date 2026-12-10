@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
+import { corsWarnings } from "../src/startupChecks.js";
 import { setEnv } from "./helpers.js";
 
 const FRONTEND = "http://localhost:5173";
@@ -104,6 +105,22 @@ describe("CORS allowlist (B1)", () => {
       const response = await preflight(origin);
       expect(response.headers["access-control-allow-origin"]).toBeUndefined();
     }
+  });
+
+  it("denies every browser origin and warns at startup when nothing is configured", async () => {
+    restore = setEnv({
+      FRONTEND_ORIGIN: undefined,
+      CORS_ORIGINS: undefined,
+      CORS_ORIGIN_REGEX: undefined,
+    });
+    const response = await preflight(FRONTEND);
+    expect(response.headers["access-control-allow-origin"]).toBeUndefined();
+    expect(corsWarnings()).toHaveLength(1);
+    expect(corsWarnings()[0]).toMatch(/No CORS origin is configured/);
+
+    restore();
+    restore = setEnv({ FRONTEND_ORIGIN: FRONTEND });
+    expect(corsWarnings()).toEqual([]);
   });
 
   it("ignores a regex that is not anchored", async () => {

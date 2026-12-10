@@ -21,7 +21,7 @@ Commands below run inside `apps/api` (from the repo root, use `pnpm --filter @ma
 | --- | --- |
 | `DATABASE_URL` | Neon project connection string |
 | `PORT` | `4000` locally; Render sets this itself in production, don't override it there |
-| `FRONTEND_ORIGIN` | Your frontend's URL — used for CORS and to validate WebSocket connection origins |
+| `FRONTEND_ORIGIN` | Your frontend's URL — used for CORS and to validate WebSocket connection origins. **Behaviour change:** if `FRONTEND_ORIGIN`, `CORS_ORIGINS` and `CORS_ORIGIN_REGEX` are all unset, every browser origin is now denied (previously any origin was allowed), and the API logs a `[startup]` warning. Native clients send no `Origin` and are unaffected |
 | `JWT_SECRET` | Any long random string, e.g. `openssl rand -hex 32` |
 | `GMAIL_USER` | The Gmail address you'll send from |
 | `GMAIL_CLIENT_ID` / `GMAIL_CLIENT_SECRET` | An OAuth 2.0 Client ID (type "Web application") from [Google Cloud Console](https://console.cloud.google.com/apis/credentials), with the Gmail API enabled for that project and `http://localhost:3000/oauth2callback` added as an authorized redirect URI |
