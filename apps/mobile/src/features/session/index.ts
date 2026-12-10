@@ -1,3 +1,5 @@
+export { AdminOnly, type AdminOnlyProps } from "./components/AdminOnly";
+export { RootErrorBoundary } from "./components/RootErrorBoundary";
 export {
   SessionGate,
   type SessionGateProps,
@@ -20,6 +22,7 @@ export {
   type SessionView,
   useAuthActions,
   useSession,
+  useSessionReady,
 } from "./hooks/useSession";
 export {
   DEFAULT_RETURN_TO,
