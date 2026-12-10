@@ -189,7 +189,7 @@ describe("ProfileScreen", () => {
       ).toBeTruthy(),
     );
     await fireEvent.press(row);
-    expect(mockRouter.push).toHaveBeenCalledWith("/moderation");
+    expect(mockRouter.push).toHaveBeenCalledWith("/admin");
   });
 
   it("asks before logging out", async () => {

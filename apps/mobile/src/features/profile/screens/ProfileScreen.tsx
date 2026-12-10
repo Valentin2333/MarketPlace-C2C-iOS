@@ -26,7 +26,7 @@ import { useSignOut } from "../hooks/useSignOut";
 import { useUpdateBanner } from "../hooks/useUpdateBanner";
 import { profileCopy } from "../model/copy";
 
-export const MODERATION_PATH = "/moderation";
+export const MODERATION_PATH = "/admin";
 export const EDIT_PROFILE_PATH = "/profile/edit";
 export const SETTINGS_PATH = "/settings";
 
