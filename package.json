@@ -16,6 +16,8 @@
     "docs:pdf": "pnpm --filter @marketplace/docs-pdf run build:pdf",
     "docs:pdf:check": "pnpm --filter @marketplace/docs-pdf run check:pdf",
     "docs:pdf:verify": "pnpm --filter @marketplace/docs-pdf run verify:pdf",
+    "e2e": "pnpm --filter @marketplace/e2e run e2e",
+    "e2e:ui": "pnpm --filter @marketplace/e2e run e2e:ui",
     "prepare": "tsx tooling/scripts/install-git-hooks.ts"
   },
   "devDependencies": {

@@ -1,0 +1,34 @@
+appId: ${APP_ID}
+name: Log in with email and password
+tags:
+  - auth
+  - smoke
+env:
+  APP_ID: com.marketplacec2c.app.preview
+  EMAIL: demo@example.com
+  PASSWORD: Marketplace-e2e-1
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Browse"
+    timeout: 30000
+- tapOn: "Profile"
+- tapOn:
+    text: "Log in"
+    index: 0
+- extendedWaitUntil:
+    visible: "Email"
+    timeout: 10000
+- tapOn: "Email"
+- inputText: ${EMAIL}
+- tapOn: "Password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    text: "Log in"
+    enabled: true
+- extendedWaitUntil:
+    visible: "Demo Buyer"
+    timeout: 20000
+- assertNotVisible: "Email"
