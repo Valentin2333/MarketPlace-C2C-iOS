@@ -28,6 +28,13 @@ describe("Button", () => {
     });
   });
 
+  it("lets a caller centre it instead of aligning it to the start", async () => {
+    await render(<Button label="Log in" className="self-center" />);
+    expect(screen.getByRole("button", { name: "Log in" })).toHaveStyle({
+      alignSelf: "center",
+    });
+  });
+
   it("uses the danger fill for the destructive variant", async () => {
     await render(<Button label="Delete" variant="destructive" />);
     expect(screen.getByRole("button", { name: "Delete" })).toHaveStyle({
