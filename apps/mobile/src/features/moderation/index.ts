@@ -1,3 +1,4 @@
+export type { BlockTarget } from "@marketplace/api-client/query";
 export {
   type BlockOptions,
   type BlockUserActions,
@@ -7,7 +8,6 @@ export {
 } from "./hooks/useBlocks";
 export { useMessageReportsEnabled } from "./hooks/useMessageReports";
 export { useModerationBadgeCount } from "./hooks/useModerationBadge";
-export type { BlockTarget } from "./model/blockCache";
 export { moderationCopy } from "./model/copy";
 export { routeId } from "./model/params";
 export {

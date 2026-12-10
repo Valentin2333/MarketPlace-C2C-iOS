@@ -1,12 +1,11 @@
 import { isHttpStatus } from "@marketplace/api-client";
 import {
-  useApiClient,
   useReportListing,
+  useReportMessage,
   useReportUser,
 } from "@marketplace/api-client/query";
 import type { ListingReportReason } from "@marketplace/shared";
 import type { MessageReportReason } from "@marketplace/shared/planned";
-import { useMutation } from "@tanstack/react-query";
 import { useCallback } from "react";
 import type { ReportKind } from "../model/routes";
 
@@ -15,11 +14,7 @@ export type ReportOutcome = "sent" | "already" | "unavailable";
 export function useSubmitReport(kind: ReportKind, targetId: string) {
   const listing = useReportListing();
   const user = useReportUser();
-  const api = useApiClient();
-  const message = useMutation({
-    mutationFn: (reason: MessageReportReason) =>
-      api.messageReports.create(targetId, { reason }),
-  });
+  const message = useReportMessage();
 
   const submit = useCallback(
     async (reason: string): Promise<ReportOutcome> => {
@@ -32,7 +27,10 @@ export function useSubmitReport(kind: ReportKind, targetId: string) {
         } else if (kind === "user") {
           await user.mutateAsync({ userId: targetId, reason });
         } else {
-          await message.mutateAsync(reason as MessageReportReason);
+          await message.mutateAsync({
+            messageId: targetId,
+            reason: reason as MessageReportReason,
+          });
         }
         return "sent";
       } catch (error) {

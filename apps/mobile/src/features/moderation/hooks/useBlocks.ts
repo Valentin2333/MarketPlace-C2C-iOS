@@ -1,20 +1,15 @@
 import {
-  useApiClient,
+  type BlockTarget,
   useBlockedUsers as useBlockedUsersQuery,
+  useBlockUser as useBlockMutation,
+  useUnblockUser as useUnblockMutation,
 } from "@marketplace/api-client/query";
 import type { BlockedUser } from "@marketplace/shared/planned";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { describeApiError, useFeatureFlags } from "@/data";
 import { useRequireAuth, useSession } from "@/features/session";
 import { haptics } from "@/platform/haptics";
 import { confirm, showToast } from "@/ui";
-import {
-  type BlockTarget,
-  hideBlockedUser,
-  refreshAfterBlockChange,
-  showUnblockedUser,
-} from "../model/blockCache";
 import { moderationCopy } from "../model/copy";
 import { useIsOnline } from "./useIsOnline";
 
@@ -51,29 +46,14 @@ function failureMessage(error: unknown): string {
 }
 
 export function useBlockUser(): BlockUserActions {
-  const api = useApiClient();
-  const client = useQueryClient();
   const enabled = useBlockingEnabled();
   const online = useIsOnline();
   const requireAuth = useRequireAuth();
   const { user } = useSession();
   const blocked = useBlockedUsers();
 
-  const blockMutation = useMutation({
-    mutationFn: (target: BlockTarget) => api.blocks.block(target.id),
-    onSuccess: async (_data, target) => {
-      hideBlockedUser(client, target);
-      await refreshAfterBlockChange(client, target.id);
-    },
-  });
-
-  const unblockMutation = useMutation({
-    mutationFn: (target: BlockTarget) => api.blocks.unblock(target.id),
-    onSuccess: async (_data, target) => {
-      showUnblockedUser(client, target.id);
-      await refreshAfterBlockChange(client, target.id);
-    },
-  });
+  const blockMutation = useBlockMutation();
+  const unblockMutation = useUnblockMutation();
 
   const blockedIds = useMemo(
     () => new Set((blocked.data ?? []).map((entry: BlockedUser) => entry.id)),

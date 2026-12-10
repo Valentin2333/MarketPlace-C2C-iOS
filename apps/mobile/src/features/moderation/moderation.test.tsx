@@ -1,4 +1,8 @@
-import { ApiClientProvider, queryKeys } from "@marketplace/api-client/query";
+import {
+  ApiClientProvider,
+  hideBlockedUser,
+  queryKeys,
+} from "@marketplace/api-client/query";
 import type { Conversation, UnreadRow } from "@marketplace/shared";
 import {
   type BlockedUser,
@@ -23,7 +27,6 @@ import {
   type TestAppData,
 } from "@/data/testing";
 import { useBlockUser } from "./hooks/useBlocks";
-import { hideBlockedUser } from "./model/blockCache";
 import { ModerationScreen } from "./screens/ModerationScreen";
 import { ReportSheetScreen } from "./screens/ReportSheetScreen";
 
