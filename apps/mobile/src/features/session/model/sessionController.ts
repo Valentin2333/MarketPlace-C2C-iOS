@@ -152,8 +152,7 @@ export function createSessionController(
 
     async signIn(tokens, user) {
       if (tokens && data.api.getAccessToken() !== tokens.accessToken) {
-        await data.tokenStore.setRefreshToken(tokens.refreshToken);
-        await data.api.refreshAccessToken();
+        await data.api.setTokens(tokens);
       }
       await applyServerUser(user);
     },

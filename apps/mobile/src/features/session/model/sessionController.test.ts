@@ -191,6 +191,21 @@ describe("session actions", () => {
     ).toBeUndefined();
   });
 
+  it("signIn stores an external token pair without a refresh round trip", async () => {
+    app = createTestAppData({ routes: signedInRoutes });
+    const controller = controllerFor(app);
+
+    await controller.signIn(
+      { accessToken: "apple-access", refreshToken: "apple-refresh" },
+      testUser,
+    );
+
+    expect(app.tokens.value).toBe("apple-refresh");
+    expect(app.data.api.getAccessToken()).toBe("apple-access");
+    expect(app.fetch.calls).not.toContain("POST /auth/refresh");
+    expect(sessionStore.getState().status).toBe("signedIn");
+  });
+
   it("a banned user lands on the banned status", async () => {
     app = createTestAppData({ routes: signedInRoutes });
     const controller = controllerFor(app);
