@@ -1,11 +1,6 @@
 import { View } from "react-native";
-import { openUrl } from "@/platform/linking";
-import { Button, ScreenScroll, Text } from "@/ui";
-import {
-  type InfoBlock,
-  type InfoDocument,
-  SUPPORT_EMAIL,
-} from "../model/content";
+import { ScreenScroll, Text } from "@/ui";
+import type { InfoBlock, InfoDocument } from "../model/content";
 
 function blockKey(block: InfoBlock): string {
   return block.kind === "paragraph"
@@ -67,14 +62,6 @@ export function InfoDocumentScreen({ document }: InfoDocumentScreenProps) {
           ))}
         </View>
       ))}
-      <Button
-        label="Contact support"
-        variant="tinted"
-        icon="mail"
-        fullWidth
-        accessibilityLabel={`Contact support at ${SUPPORT_EMAIL}`}
-        onPress={() => void openUrl(`mailto:${SUPPORT_EMAIL}`)}
-      />
     </ScreenScroll>
   );
 }

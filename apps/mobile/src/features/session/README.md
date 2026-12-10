@@ -39,6 +39,6 @@ const onMessageSeller = async () => {
 - **Foreground:** re-checks `/auth/me` when the last check is older than 60 s (ban detection).
 - **Every session end** (sign-out, refresh rejected, realtime 4401, `/auth/me` 401) first clears the api-client session, so no later request carries the old Bearer. It runs once per session, so the expired toast is never overwritten by a quiet sign-out.
 - **Session expired mid-session:** caches are cleared, a toast says "Your session expired. Log in again to continue." and the app pushes `/login` with the current route as `returnTo`.
-- **Banned** (token role claim, `403 ACCOUNT_BANNED` or WebSocket 4403): the root renders the suspended screen with Contact support (`mailto:support@marketplace.bg`) and Log out only.
+- **Banned** (token role claim, `403 ACCOUNT_BANNED` or WebSocket 4403): the root renders the suspended screen with Log out only.
 - **Update required:** `getUpdateStatus(appVersion, config)` is `"required"` → full-screen "Update required". Native: Update (App Store placeholder until the App Store id exists). Web: Reload. It wins over the suspended screen and works for guests.
 - **Realtime** connects only while signed in, foregrounded and online (`useRealtimeLifecycle` in `src/data`).

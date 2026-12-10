@@ -1,7 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { openUrl } from "@/platform/linking";
 import { faqs, infoDocuments } from "../model/content";
 import { FaqScreen } from "./FaqScreen";
 import { InfoDocumentScreen } from "./InfoDocumentScreen";
@@ -10,10 +9,6 @@ const mockPush = jest.fn();
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
-}));
-
-jest.mock("@/platform/linking", () => ({
-  openUrl: jest.fn(async () => true),
 }));
 
 jest.mock("@/platform/haptics", () => ({
@@ -44,10 +39,9 @@ describe("FaqScreen", () => {
     expect(screen.getByText(question?.answer ?? "")).toBeTruthy();
   });
 
-  it("links to support and the prohibited items list", async () => {
+  it("links to the prohibited items list without a support contact", async () => {
     await show(<FaqScreen />);
-    await fireEvent.press(screen.getByText("Contact support"));
-    expect(openUrl).toHaveBeenCalledWith("mailto:support@marketplace.bg");
+    expect(screen.queryByText("Contact support")).toBeNull();
     await fireEvent.press(screen.getByText("What you can't sell"));
     expect(mockPush).toHaveBeenCalledWith("/prohibited-items");
   });

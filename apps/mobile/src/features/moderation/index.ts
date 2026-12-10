@@ -17,12 +17,10 @@ export {
   type ModerationTab,
   messageReportHref,
   moderationHref,
-  REPORT_PROBLEM_HREF,
   type ReportKind,
   reportListingHref,
   reportMessageHref,
   reportUserHref,
-  SUPPORT_EMAIL,
   type UserScope,
   userReportHref,
 } from "./model/routes";

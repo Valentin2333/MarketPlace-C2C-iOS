@@ -1,6 +1,3 @@
-export const SUPPORT_EMAIL = "support@marketplace.bg";
-export const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}`;
-
 export const profileCopy = {
   guestCard: "Log in or create an account to sell, message and save favorites.",
   unnamed: "Unnamed user",
@@ -28,7 +25,7 @@ export const profileCopy = {
     "If you signed in with Apple, MarketPlace's access to your Apple ID is revoked too.",
   deleteConfirmLabel: "To confirm, type DELETE below. This can't be undone.",
   deleteConfirmWord: "DELETE",
-  deleteFailed: `We couldn't delete your account. Please try again, or email ${SUPPORT_EMAIL}.`,
+  deleteFailed: `We couldn't delete your account. Please try again.`,
   accountDeleted: "Your account has been deleted.",
   discardTitle: "Discard changes?",
   discardMessage: "Your edits to your profile will be lost.",

@@ -16,7 +16,7 @@ import {
   TextField,
 } from "@/ui";
 import { SignedInGate } from "../components/SignedInGate";
-import { profileCopy, SUPPORT_EMAIL } from "../model/copy";
+import { profileCopy } from "../model/copy";
 import { profileErrorView } from "../model/errors";
 import { deleteConfirmed } from "../model/forms";
 
@@ -85,9 +85,6 @@ function DeleteAccountForm() {
         onPress={() => void onDelete()}
         testID="delete-submit"
       />
-      <Text variant="footnote" tone="secondary" className="text-center">
-        {`Questions? Email ${SUPPORT_EMAIL}.`}
-      </Text>
     </KeyboardScreen>
   );
 }

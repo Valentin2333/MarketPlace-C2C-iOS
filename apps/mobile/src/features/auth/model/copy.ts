@@ -1,5 +1,3 @@
-export const SUPPORT_EMAIL = "support@marketplace.bg";
-
 export const authCopy = {
   loginTitle: "Welcome back",
   loginSubtitle: "Log in to your account.",

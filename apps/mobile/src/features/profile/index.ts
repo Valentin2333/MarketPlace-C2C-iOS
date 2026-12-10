@@ -1,5 +1,5 @@
 export { AppearanceSync, useAppearance } from "./hooks/useAppearance";
-export { profileCopy, SUPPORT_EMAIL } from "./model/copy";
+export { profileCopy } from "./model/copy";
 export { citySuggestions, deleteConfirmed } from "./model/forms";
 export { DeleteAccountScreen } from "./screens/DeleteAccountScreen";
 export { EditProfileScreen } from "./screens/EditProfileScreen";
