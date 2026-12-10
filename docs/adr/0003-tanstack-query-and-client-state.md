@@ -4,6 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-09 |
+| Amended | 2026-12-10: Zustand adopted for the session store (decision 2 below) |
 | Deciders | Tech lead |
 | Related | [data-flow-and-caching.md](../architecture/data-flow-and-caching.md), [realtime.md](../architecture/realtime.md), [0014](0014-realtime-on-mobile.md) |
 
@@ -38,6 +39,7 @@
    - Query hooks, the query-key factory and mutation helpers live in `@marketplace/api-client/query`, so the web app can adopt them later ([monorepo.md](../architecture/monorepo.md) §9).
    - Keys, freshness, invalidation, persistence and retries follow [data-flow-and-caching.md](../architecture/data-flow-and-caching.md).
 2. **Zustand 5.1.0 is not added at first.** Client state stays in React state/context, or in a `useSyncExternalStore` module (session/token store).
+   - **Amended 2026-12-10 (app wiring, T4-0):** the session store in `src/features/session` uses a Zustand vanilla store. The API client callbacks, the realtime client and imperative `signOut()` update it outside React, and five feature modules read it through selectors (`useSession`, `useSessionReady`, `<SignedInOnly>`, `<AdminOnly>`). That is a `useSyncExternalStore` module in all but name; Zustand gives selectors and `setState` merging for about 1 KB and no provider. It is the only Zustand store; other client state still follows this decision.
 3. **Trigger to adopt Zustand:** two or more cross-screen client-state stores exist that context handles poorly. Likely candidates are the pending auth intent (guest-first resume, [flows.md](../product/flows.md)) and a multi-step draft listing (SEL-02). Adopting it is a one-line ADR amendment, not a new ADR.
 4. **Persistence outside the query cache:**
 
