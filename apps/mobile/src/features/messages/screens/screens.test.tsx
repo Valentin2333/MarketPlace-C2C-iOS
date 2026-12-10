@@ -48,6 +48,15 @@ jest.mock("expo-router/react-navigation", () => ({
   useHeaderHeight: () => 0,
 }));
 
+jest.mock("react-native-gesture-handler/ReanimatedSwipeable", () => ({
+  __esModule: true,
+  default: ({ children }: { children: unknown }) => children,
+}));
+
+jest.mock("expo-clipboard", () => ({
+  setStringAsync: jest.fn(async () => true),
+}));
+
 jest.mock("@/platform/haptics", () => ({
   haptics: { selection: jest.fn(), impact: jest.fn(), notify: jest.fn() },
 }));
@@ -381,6 +390,30 @@ describe("ThreadScreen", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Send" }));
     expect(await screen.findByTestId("blocked-banner")).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+  });
+
+  it("loads older messages when scrolling to the top", async () => {
+    const older = message(
+      0,
+      "other",
+      "Hello there",
+      "2026-12-08T09:00:00.000Z",
+    );
+    let calls = 0;
+    await renderThread({
+      [`GET ${threadPath}`]: () => {
+        calls += 1;
+        return calls === 1
+          ? { status: 200, body: { messages: history, nextCursor: "c1" } }
+          : { status: 200, body: { messages: [older], nextCursor: null } };
+      },
+    });
+
+    expect(await screen.findByText("Yes, it is.")).toBeOnTheScreen();
+    expect(screen.queryByText("Hello there")).toBeNull();
+    await fireEvent(screen.getByTestId("thread-list"), "endReached");
+    expect(await screen.findByText("Hello there")).toBeOnTheScreen();
+    expect(screen.getByText("Yes, it is.")).toBeOnTheScreen();
   });
 
   it("rejects malformed ids with a not-found state", async () => {

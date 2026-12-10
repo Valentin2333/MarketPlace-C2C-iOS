@@ -9,6 +9,7 @@ import {
   latestIncomingId,
   type ThreadMessageItem,
 } from "./threadItems";
+import { combineThread, mergeLiveThread } from "./threadPages";
 
 const now = new Date(2026, 11, 10, 15, 0, 0);
 const locale = "en-US";
@@ -171,5 +172,28 @@ describe("params and blocks", () => {
     expect([...blockedIdsFrom([{ id: "a" }, "b"])]).toEqual(["a", "b"]);
     expect([...blockedIdsFrom({ users: [{ id: "c" }] })]).toEqual(["c"]);
     expect(blockedIdsFrom(undefined).size).toBe(0);
+  });
+});
+
+describe("thread pages", () => {
+  const a = message(1, "other", "A", "2026-12-09T10:00:00.000Z");
+  const b = message(2, "me", "B", "2026-12-09T10:05:00.000Z");
+  const c = message(3, "other", "C", "2026-12-09T10:10:00.000Z");
+  const pending: ThreadMessage = {
+    ...message(9, "me", "P", "2026-12-09T10:20:00.000Z"),
+    clientId: "client-1",
+    status: "sending",
+  };
+
+  it("merges the newest page into the live cache and keeps pending bubbles last", () => {
+    const merged = mergeLiveThread([b, c], [a, pending]);
+    expect(merged.map((m) => m.body)).toEqual(["A", "B", "C", "P"]);
+  });
+
+  it("combines older pages with live messages without duplicates", () => {
+    const readB = { ...b, read_at: "2026-12-09T10:06:00.000Z" };
+    const combined = combineThread([[b, c], [a]], [readB, pending]);
+    expect(combined.map((m) => m.body)).toEqual(["A", "B", "C", "P"]);
+    expect(combined[1]?.read_at).toBe("2026-12-09T10:06:00.000Z");
   });
 });
