@@ -109,6 +109,7 @@ jobs:
       - run: pnpm --filter @marketplace/mobile run tokens
       - run: git diff --exit-code -- apps/mobile/src/theme/theme.generated.css
       - run: pnpm turbo run typecheck test build --filter=@marketplace/mobile
+      - run: pnpm check:bundle
 
   e2e:
     name: E2E (Playwright smoke)

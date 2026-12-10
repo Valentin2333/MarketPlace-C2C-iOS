@@ -1,0 +1,5 @@
+{
+  "webInitialGzipBytes": 651695,
+  "webInitialBudgetBytes": 665600,
+  "maxGrowthRatio": 0.05
+}
