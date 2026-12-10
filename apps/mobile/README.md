@@ -20,7 +20,7 @@ pnpm --filter @marketplace/mobile start   # Metro for a development build (there
 | `tokens` | Regenerates `src/theme/theme.generated.css` from `src/theme/tokens.ts`. Run it after editing tokens and commit both files; CI fails if they drift |
 | `typegen` | Writes `expo-env.d.ts`, typed routes (`.expo/types`) and `src/uniwind-types.d.ts`. All three are git-ignored |
 | `typecheck` | `typegen`, then `tsc` for the native (`tsconfig.json`), web (`tsconfig.web.json`) and Node (`tsconfig.node.json`) configs |
-| `test` | jest-expo (iOS preset) + React Native Testing Library: 536 tests in 53 suites on 2026-12-10 |
+| `test` | jest-expo (iOS preset) + React Native Testing Library: 537 tests in 53 suites on 2026-12-10 |
 | `build` | `expo export -p web` into `dist/` |
 | `lint` | Biome |
 

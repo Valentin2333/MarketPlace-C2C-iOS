@@ -42,7 +42,7 @@ Status as of 2026-12-10. The same code runs as the iOS app and as the web demo a
 - **Look and feel:** every tab shows the logo and "MarketPlace" in its header with the page name underneath. Toasts hide after 5 s or on a swipe. The chat box starts as one line and grows up to five lines; on the web, Enter sends and Shift+Enter adds a new line. The icon, splash and favicon use the website's cart logo.
 - **Off or untested:** Sign in with Apple is built but off (`EXPO_PUBLIC_APPLE_SIGN_IN`) until there is an Apple Developer account. Native Google sign-in needs an iOS OAuth client ID; on the web demo it works once the Google client lists the Vercel origin. The app has never run on a real iPhone or a simulator. App Store, TestFlight and signing are deliberately not set up.
 - **Not built:** mark-as-sold with buyer confirmation and the item condition field, which the website added after the copy. Seller reviews and ratings are out of scope by the owner's decision.
-- **Tests (fresh runs, 2026-12-10):** 536 mobile unit tests in 53 suites (`pnpm --filter @marketplace/mobile test`). Playwright runs 99 end-to-end tests on a local stack (52 scenarios in 10 files; the 47 mobile scenarios run in light and dark), checking layouts at 320, 375 and 430 pt widths. A separate screenshot spec for the documentation runs only when `DOCS_SCREENS` is set.
+- **Tests (fresh runs, 2026-12-10):** 537 mobile unit tests in 53 suites (`pnpm --filter @marketplace/mobile test`). Playwright runs 99 end-to-end tests on a local stack (52 scenarios in 10 files; the 47 mobile scenarios run in light and dark), checking layouts at 320, 375 and 430 pt widths. A separate screenshot spec for the documentation runs only when `DOCS_SCREENS` is set.
 
 ## Tech stack
 

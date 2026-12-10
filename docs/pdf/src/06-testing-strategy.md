@@ -10,7 +10,7 @@ This chapter summarises ADR 0011 and the QA plan. The automated suites are writt
 
 | Suite | Command | Result |
 |---|---|---|
-| App unit and component tests | `pnpm --filter @marketplace/mobile test` | 536 tests in 53 files, all passing |
+| App unit and component tests | `pnpm --filter @marketplace/mobile test` | 537 tests in 53 files, all passing |
 | End-to-end (Playwright) | `npx playwright test --list` in `e2e/` | 99 tests: 47 app scenarios, each run once in light and once in dark, plus 3 API and 2 web-app checks, in 10 files. A separate screenshot spec for this document (32 captures) runs only when asked to. |
 
 The web and API tests copied from the original (29 and 38 at the time of the copy) must stay green. What still needs a Mac or a real iPhone (Maestro flows, VoiceOver, performance, TestFlight) has not been run.
