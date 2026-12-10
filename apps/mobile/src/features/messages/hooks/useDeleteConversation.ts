@@ -1,0 +1,43 @@
+import { useDeleteChat } from "@marketplace/api-client/query";
+import { useCallback } from "react";
+import { describeApiError } from "@/data";
+import { haptics } from "@/platform/haptics";
+import { confirm, showToast } from "@/ui";
+import { copy, deleteConfirmMessage } from "../copy";
+
+export function useDeleteConversation() {
+  const { mutateAsync, isPending } = useDeleteChat();
+  const remove = useCallback(
+    async (input: {
+      listingId: string;
+      otherId: string;
+      name: string | null;
+    }): Promise<boolean> => {
+      const confirmed = await confirm({
+        title: copy.deleteChat,
+        message: deleteConfirmMessage(input.name),
+        confirmLabel: copy.deleteConfirmLabel,
+        destructive: true,
+      });
+      if (!confirmed) return false;
+      try {
+        await mutateAsync({
+          listingId: input.listingId,
+          otherId: input.otherId,
+        });
+        haptics.notify("success");
+        showToast({ message: copy.chatDeleted, tone: "success" });
+        return true;
+      } catch (error) {
+        haptics.notify("error");
+        showToast({
+          message: describeApiError(error).serverMessage ?? copy.deleteFailed,
+          tone: "danger",
+        });
+        return false;
+      }
+    },
+    [mutateAsync],
+  );
+  return { remove, deleting: isPending };
+}

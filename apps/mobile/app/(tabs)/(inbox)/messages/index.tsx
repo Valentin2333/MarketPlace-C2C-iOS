@@ -1,7 +1,5 @@
-import { PlaceholderScreen } from "@/ui";
+import { InboxScreen } from "@/features/messages";
 
 export default function InboxRoute() {
-  return (
-    <PlaceholderScreen description="Your conversations with buyers and sellers land here." />
-  );
+  return <InboxScreen />;
 }
