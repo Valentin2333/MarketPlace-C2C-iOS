@@ -33,22 +33,11 @@ export function TabBarButton({
         isFocused && "bg-tint-muted hover:bg-tint-muted",
       )}
     >
-      <View>
-        <Icon
-          name={isFocused ? (selectedIcon ?? icon) : icon}
-          size={22}
-          color={isFocused ? "tint" : "labelSecondary"}
-        />
-        {badge ? (
-          <View
-            aria-hidden
-            importantForAccessibility="no-hide-descendants"
-            className="absolute -top-1 -right-2.5"
-          >
-            <Badge count={badge} />
-          </View>
-        ) : null}
-      </View>
+      <Icon
+        name={isFocused ? (selectedIcon ?? icon) : icon}
+        size={22}
+        color={isFocused ? "tint" : "labelSecondary"}
+      />
       <Text
         variant="caption2"
         weight={isFocused ? "semibold" : "medium"}
@@ -56,8 +45,17 @@ export function TabBarButton({
         maxFontSizeMultiplier={fontScaleCaps.badge}
         numberOfLines={1}
       >
-        {label}
+        {badge ? `${label} ` : label}
       </Text>
+      {badge ? (
+        <View
+          aria-hidden
+          importantForAccessibility="no-hide-descendants"
+          className="absolute top-0.5 left-1/2 ml-2"
+        >
+          <Badge count={badge} />
+        </View>
+      ) : null}
     </Pressable>
   );
 }
