@@ -795,4 +795,87 @@ describe("API contract (strict @marketplace/shared schemas)", () => {
       expect(gone.body.listing).toBeNull();
     });
   });
+
+  describe("cursor pages", () => {
+    it("GET /listings in cursor mode, first, middle and last page", async () => {
+      const seller = await registerTestUser();
+      for (const title of ["One", "Two", "Three"]) {
+        await createListing(seller, categoryId, { title, images: undefined });
+      }
+
+      const first = await request(app)
+        .get("/listings")
+        .query({ pagination: "cursor", limit: 2 });
+      expect(first.status).toBe(200);
+      expectContract(listingsPageSchema, first);
+      expect(first.body.total).toBe(3);
+      expect(typeof first.body.nextCursor).toBe("string");
+
+      const last = await request(app)
+        .get("/listings")
+        .query({ cursor: first.body.nextCursor, limit: 2 });
+      expect(last.status).toBe(200);
+      expectContract(listingsPageSchema, last);
+      expect(last.body.total).toBeNull();
+      expect(last.body.nextCursor).toBeNull();
+
+      const offsetMode = await request(app)
+        .get("/listings")
+        .query({ limit: 2 });
+      expectContract(listingsPageSchema, offsetMode);
+      expect("nextCursor" in offsetMode.body).toBe(false);
+
+      expectError(
+        await request(app)
+          .get("/listings")
+          .query({ pagination: "cursor", cursor: "garbage" }),
+        400,
+      );
+    });
+
+    it("GET /messages/:listingId/:otherId with limit and before", async () => {
+      const seller = await registerTestUser();
+      const buyer = await registerTestUser();
+      const id = await createListing(seller, categoryId);
+      for (const body of ["a", "b", "c"]) {
+        await request(app)
+          .post(`/messages/${id}/${seller.id}`)
+          .set(...bearer(buyer))
+          .send({ body });
+      }
+
+      const newest = await request(app)
+        .get(`/messages/${id}/${seller.id}`)
+        .query({ limit: 2 })
+        .set(...bearer(buyer));
+      expect(newest.status).toBe(200);
+      expectContract(messagesResponseSchema, newest);
+      expect(newest.body.messages.map((m: { body: string }) => m.body)).toEqual(
+        ["b", "c"],
+      );
+      expect(typeof newest.body.nextCursor).toBe("string");
+
+      const oldest = await request(app)
+        .get(`/messages/${id}/${seller.id}`)
+        .query({ limit: 2, before: newest.body.nextCursor })
+        .set(...bearer(buyer));
+      expectContract(messagesResponseSchema, oldest);
+      expect(oldest.body.messages).toHaveLength(1);
+      expect(oldest.body.nextCursor).toBeNull();
+
+      const unpaged = await request(app)
+        .get(`/messages/${id}/${seller.id}`)
+        .set(...bearer(buyer));
+      expectContract(messagesResponseSchema, unpaged);
+      expect("nextCursor" in unpaged.body).toBe(false);
+
+      expectError(
+        await request(app)
+          .get(`/messages/${id}/${seller.id}`)
+          .query({ limit: 2, before: "garbage" })
+          .set(...bearer(buyer)),
+        400,
+      );
+    });
+  });
 });
