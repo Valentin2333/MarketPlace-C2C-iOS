@@ -81,7 +81,7 @@ describe("report a chat message (B15)", () => {
     expect(admin.status).toBe(404);
   });
 
-  it("lets a participant report once, notifies admins and rejects outsiders", async () => {
+  it("lets the receiver report once, notifies admins and rejects the sender and outsiders", async () => {
     restore = setEnv({ MESSAGE_REPORTS_ENABLED: "true" });
     const server = await startWsServer();
     const adminSocket = openSocket(server.url(`/ws?token=${adminToken}`));
@@ -102,6 +102,16 @@ describe("report a chat message (B15)", () => {
       .send({ reason: "scam" });
     expect(outsiderReport.status).toBe(404);
     expect(outsiderReport.body).toEqual({ error: "Message not found" });
+
+    const ownMessage = await request(app)
+      .post(`/messages/${messageId}/reports`)
+      .set(...auth(seller.accessToken))
+      .send({ reason: "scam" });
+    expect(ownMessage.status).toBe(403);
+    expect(ownMessage.body).toEqual({
+      error: "You can only report messages you received.",
+      code: "NOT_MESSAGE_RECEIVER",
+    });
 
     const unknown = await request(app)
       .post(`/messages/${randomUUID()}/reports`)

@@ -143,6 +143,11 @@ router.post(
       res.status(404).json({ error: "Message not found" });
       return;
     }
+    if (message.receiver_id !== userId) {
+      throw new HttpError(403, "You can only report messages you received.", {
+        code: "NOT_MESSAGE_RECEIVER",
+      });
+    }
 
     const created = await createMessageReport(message, userId, reason);
     if ("duplicate" in created) {
