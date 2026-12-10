@@ -44,16 +44,6 @@ async function logIn(page: Page, email: string, password: string) {
 }
 
 test.describe("Account", () => {
-  test.beforeEach(async ({ context }) => {
-    await context.addInitScript(() => {
-      try {
-        window.localStorage.setItem("marketplace.installed", "1");
-      } catch {
-        return;
-      }
-    });
-  });
-
   test("logs in as the demo user", async ({ page, checkA11y }) => {
     await page.goto("/login");
     await expect(
