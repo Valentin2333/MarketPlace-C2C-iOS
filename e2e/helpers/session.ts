@@ -10,6 +10,7 @@ export interface Session {
 }
 
 export const MOBILE_REFRESH_TOKEN_KEY = "marketplace.refreshToken";
+export const MOBILE_INSTALL_MARKER_KEY = "marketplace.installed";
 export const WEB_ACCESS_TOKEN_KEY = "mp_access_token";
 export const WEB_REFRESH_TOKEN_KEY = "mp_refresh_token";
 
@@ -40,6 +41,7 @@ export async function installSession(
       if (window.sessionStorage.getItem(marker) === "1") return;
       window.sessionStorage.setItem(marker, "1");
       if (app === "mobile") {
+        window.localStorage.setItem(keys.mobileInstalled, "1");
         window.sessionStorage.setItem(keys.mobileRefresh, session.refreshToken);
       } else {
         window.localStorage.setItem(keys.webAccess, session.accessToken);
@@ -51,6 +53,7 @@ export async function installSession(
       session,
       keys: {
         mobileRefresh: MOBILE_REFRESH_TOKEN_KEY,
+        mobileInstalled: MOBILE_INSTALL_MARKER_KEY,
         webAccess: WEB_ACCESS_TOKEN_KEY,
         webRefresh: WEB_REFRESH_TOKEN_KEY,
       },
