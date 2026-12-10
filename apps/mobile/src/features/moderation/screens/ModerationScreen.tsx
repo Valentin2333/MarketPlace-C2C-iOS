@@ -242,14 +242,6 @@ function UserRows({ users }: { users: readonly AdminUser[] }) {
             key={user.id}
             testID="admin-user-row"
             title={user.email}
-            accessibilityLabel={[
-              user.email,
-              user.role === "admin" ? copy.badgeAdmin : null,
-              banned ? copy.badgeBanned : null,
-              user.reported ? copy.badgeReported : null,
-            ]
-              .filter(Boolean)
-              .join(", ")}
             badges={
               <>
                 {user.role === "admin" ? (

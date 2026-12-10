@@ -1,9 +1,10 @@
 import { formatAbsoluteDateTime } from "@marketplace/shared";
 import { useRouter } from "expo-router";
-import { deviceLocale, EmptyState, ListRow, ListSection } from "@/ui";
+import { deviceLocale, EmptyState, ListSection } from "@/ui";
 import { moderationCopy } from "../model/copy";
 import { reasonLabel } from "../model/reasons";
 import { profileHref, type ReportKind } from "../model/routes";
+import { AdminRow } from "./AdminRow";
 
 export type ReportEntry = {
   id: string;
@@ -33,20 +34,15 @@ export function ReportEntries({
   return (
     <ListSection header={moderationCopy.admin.reportsHeader(reports.length)}>
       {reports.map((report) => (
-        <ListRow
+        <AdminRow
           key={report.id}
           testID="report-entry"
           title={reasonLabel(kind, report.reason)}
-          subtitle={[
-            formatAbsoluteDateTime(report.created_at, locale),
-            moderationCopy.admin.reporter(
-              report.reporter_name,
-              report.reporter_email,
-            ),
-          ]
-            .filter(Boolean)
-            .join("\n")}
-          accessibilityHint="Opens the reporter's profile"
+          subtitle={moderationCopy.admin.reporter(
+            report.reporter_name,
+            report.reporter_email,
+          )}
+          meta={formatAbsoluteDateTime(report.created_at, locale)}
           onPress={() => router.push(profileHref(report.reporter_id))}
         />
       ))}

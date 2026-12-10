@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { cx, Icon, PressableScale, Text } from "@/ui";
+import { Badge, cx, Icon, PressableScale, Text } from "@/ui";
 
 export type AdminRowProps = {
   title: string;
@@ -25,9 +25,6 @@ export function AdminRow({
   accessibilityLabel,
   testID,
 }: AdminRowProps) {
-  const label =
-    accessibilityLabel ??
-    [unseen ? "New" : null, title, subtitle, meta].filter(Boolean).join(", ");
   return (
     <View className="min-h-14 flex-row items-center" testID={testID}>
       <PressableScale
@@ -36,7 +33,7 @@ export function AdminRow({
         disabled={!onPress}
         onPress={onPress}
         accessibilityRole={onPress ? "button" : undefined}
-        accessibilityLabel={label}
+        accessibilityLabel={accessibilityLabel}
         className="min-h-14 flex-1 flex-row items-center gap-3 py-2 pl-4 active:bg-fill"
       >
         <View
@@ -52,6 +49,7 @@ export function AdminRow({
             <Text weight={unseen ? "semibold" : "regular"} numberOfLines={2}>
               {title}
             </Text>
+            {unseen ? <Badge label="New" tone="tint" /> : null}
             {badges}
           </View>
           {subtitle ? (

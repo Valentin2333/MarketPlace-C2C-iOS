@@ -322,8 +322,8 @@ function MessageReport({ reportId }: { reportId: string }) {
                 {sender ? (
                   <ListRow
                     icon="person"
-                    title={copy.openProfile}
-                    value={senderName}
+                    title={senderName}
+                    accessibilityHint={copy.openProfile}
                     onPress={() => router.push(profileHref(sender.id))}
                   />
                 ) : (
@@ -332,8 +332,8 @@ function MessageReport({ reportId }: { reportId: string }) {
                 {detail.listing ? (
                   <ListRow
                     icon="tag"
-                    title={copy.openListing}
-                    value={detail.listing.title}
+                    title={detail.listing.title}
+                    accessibilityHint={copy.openListing}
                     onPress={() =>
                       detail.listing &&
                       router.push(listingHref(detail.listing.id))
