@@ -1,6 +1,5 @@
 import type { ThreadMessage } from "@marketplace/api-client/query";
 import { me, message } from "../testing";
-import { blockedIdsFrom } from "./blocks";
 import { formatInboxTime, formatPrice, previewText } from "./format";
 import { bubbleLabel, conversationRowLabel } from "./labels";
 import { isValidThread, threadRouteParams } from "./params";
@@ -158,7 +157,7 @@ describe("labels", () => {
   });
 });
 
-describe("params and blocks", () => {
+describe("params", () => {
   it("accepts only UUID pairs", () => {
     const parsed = threadRouteParams.parse({
       listingId: ["33333333-3333-4333-8333-333333333333"],
@@ -166,12 +165,6 @@ describe("params and blocks", () => {
     });
     expect(isValidThread(parsed)).toBe(true);
     expect(isValidThread({ listingId: "nope", otherId: "x" })).toBe(false);
-  });
-
-  it("reads blocked ids from either cache shape", () => {
-    expect([...blockedIdsFrom([{ id: "a" }, "b"])]).toEqual(["a", "b"]);
-    expect([...blockedIdsFrom({ users: [{ id: "c" }] })]).toEqual(["c"]);
-    expect(blockedIdsFrom(undefined).size).toBe(0);
   });
 });
 

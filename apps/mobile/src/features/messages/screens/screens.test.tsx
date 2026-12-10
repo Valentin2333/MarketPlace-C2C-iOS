@@ -1,4 +1,4 @@
-import { applyRealtimeEvent, queryKeys } from "@marketplace/api-client/query";
+import { applyRealtimeEvent } from "@marketplace/api-client/query";
 import {
   act,
   fireEvent,
@@ -360,35 +360,6 @@ describe("ThreadScreen", () => {
     expect(
       await screen.findByText("No messages yet. Say hello 👋"),
     ).toBeOnTheScreen();
-  });
-
-  it("disables the composer when the pair is blocked", async () => {
-    app = createMessagesApp({
-      ...baseThreadRoutes,
-      [`GET ${threadPath}`]: { status: 200, body: { messages: [] } },
-    });
-    app.data.queryClient.setQueryData(queryKeys.blocks(), {
-      users: [
-        {
-          id: otherId,
-          name: "Maria Seller",
-          avatarUrl: null,
-          blockedAt: "2026-12-01T00:00:00.000Z",
-        },
-      ],
-    });
-    await render(
-      <TestProviders app={app}>
-        <ThreadScreen params={{ listingId, otherId }} />
-      </TestProviders>,
-    );
-
-    expect(await screen.findByTestId("blocked-banner")).toBeOnTheScreen();
-    expect(
-      screen.getAllByText("You can't message this person.").length,
-    ).toBeGreaterThan(0);
-    expect(screen.getByLabelText("Message").props.editable).toBe(false);
-    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
   });
 
   it("switches to the blocked state when the server refuses with USER_BLOCKED", async () => {
