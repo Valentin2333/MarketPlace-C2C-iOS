@@ -46,13 +46,13 @@ These are all optional, and leaving any of them unset keeps today's behaviour. F
 | `TURNSTILE_SITE_KEY` | unset | Public site key returned by `GET /config` (`siteKey: null` when unset) |
 | `MIN_SUPPORTED_APP_VERSION` / `LATEST_APP_VERSION` | `0.0.0` / the minimum | Semver values returned by `GET /config` |
 | `LOG_LEVEL` | `info` | `warn`, `error` or `silent` turn the access log off |
-| `REFRESH_ROTATION_GRACE_SECONDS` | `10` | How long a just-rotated refresh token still works; needs migration 0011 (until then, refresh works as before) |
+| `REFRESH_ROTATION_GRACE_SECONDS` | `10` | How long a just-rotated refresh token still works; needs migration 0014 (until then, refresh works as before) |
 | `BAN_ENFORCEMENT_ENABLED` | `false` | Banned users get 403 `ACCOUNT_BANNED` on writes, and their tokens are revoked on ban |
-| `USER_BLOCKING_ENABLED` | `false` | Turns on the block endpoints and filtering; needs migration 0007 |
-| `MESSAGE_REPORTS_ENABLED` | `false` | Turns on chat-message reports and their admin endpoints; needs migration 0008 |
+| `USER_BLOCKING_ENABLED` | `false` | Turns on the block endpoints and filtering; needs migration 0010 |
+| `MESSAGE_REPORTS_ENABLED` | `false` | Turns on chat-message reports and their admin endpoints; needs migration 0011 |
 | `CONTENT_FILTER_ENABLED` | `false` | Rejects listings and messages with prohibited terms (400 `CONTENT_REJECTED`) |
 | `CONTENT_FILTER_EXTRA_TERMS` | unset | Comma list of extra blocked terms. Suggested for the owner to decide on: `pistol, shotgun, silencer, counterfeit, pipe, kill yourself, kys`. They are kept out of the built-in list because they also match legitimate listings (water pistol, shotgun seat, exhaust silencer, counterfeit detector pen, tobacco pipe) |
-| `APPLE_SIGN_IN_ENABLED` | `false` | Turns on `POST /auth/apple`; also needs migration 0009 and all five `APPLE_*` values below |
+| `APPLE_SIGN_IN_ENABLED` | `false` | Turns on `POST /auth/apple`; also needs migration 0012 and all five `APPLE_*` values below |
 | `APPLE_BUNDLE_IDS` | unset | Comma list of accepted identity-token audiences (app bundle IDs) |
 | `APPLE_TEAM_ID` / `APPLE_KEY_ID` | unset | Apple developer Team ID and the Sign in with Apple key ID |
 | `APPLE_PRIVATE_KEY` | unset | **Secret.** Contents of the `.p8` key; `\n` escapes are accepted |

@@ -89,7 +89,7 @@ flowchart LR
 | Mobile env | `EXPO_PUBLIC_APP_ENV`, `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_WS_URL`, `EXPO_PUBLIC_WEB_URL`, `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`, `EXPO_PUBLIC_TURNSTILE_SITE_KEY` (fallback), `EXPO_PUBLIC_TURNSTILE_PAGE_URL`, `EXPO_PUBLIC_APPLE_SIGN_IN`, `EXPO_PUBLIC_ANALYTICS` ([environments.md](environments.md) §3) |
 | Placeholder hosts | Demo API `https://marketplace-api-demo.onrender.com`; web preview `https://marketplace-mobile.vercel.app`; web-app copy `https://marketplace-web-demo.vercel.app`; production web: TBD, this project's future production domain (owner decision). `https://marketplacec2c.netlify.app` is the original MarketPlace-C2C's site, not this project's |
 | Demo / App Review account | `demo@example.com` (pre-verified, seeded by BC-18 with listings and a conversation) |
-| Draft migrations | `0007` user blocks (BC-22), `0008` message reports (BC-23), `0009` Sign in with Apple (BC-25), `0010` pagination indexes (BC-09), `0011` refresh-token `revoked_reason` (BC-21) |
+| Draft migrations | `0010` user blocks (BC-22), `0011` message reports (BC-23), `0012` Sign in with Apple (BC-25), `0013` pagination indexes (BC-09), `0014` refresh-token `revoked_reason` (BC-21) |
 
 ## 4. Non-negotiables (from the org and the tech lead)
 
@@ -109,7 +109,7 @@ flowchart LR
 | Web-preview token fallback (`sessionStorage` refresh token behind a strict CSP) | ADR 0006 |
 | Demo hosting (Render + Neon + R2, Vercel for the preview) | ADR 0013 |
 | Sign in with Apple (BC-25) | ADR 0017 |
-| Backend BC-19 … BC-26 and migrations 0007–0011 (BC-22 Block and BC-25 Apple are store launch blockers) | [backend-changes.md](backend-changes.md) |
+| Backend BC-19 … BC-26 and migrations 0010–0014 (BC-22 Block and BC-25 Apple are store launch blockers) | [backend-changes.md](backend-changes.md) |
 | Admin moderation in iOS v1 (product decision 3) | `docs/product/navigation-map.md` |
 
 ## 6. Lead decisions applied (2026-12-09)

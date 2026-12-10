@@ -51,7 +51,7 @@ Option **A**, built and kept **behind flags** until the paid account exists (lea
 | Nonce | Generate a random raw nonce; pass its SHA-256 to Apple; send the raw nonce to the API |
 | API call | `POST /auth/apple {identityToken, authorizationCode, nonce, fullName?}` → 200 `{ user, accessToken, refreshToken }`, the same shape as `/auth/google` (BC-25) |
 | Verification | Apple JWKS via `jose`. Check `iss = https://appleid.apple.com`, `aud ∈ APPLE_BUNDLE_IDS`, `exp` and `nonce` |
-| Apple refresh token | Exchange `authorizationCode` using a `client_secret` JWT (`APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`). Store it encrypted with `APPLE_CREDENTIALS_ENC_KEY` (migration 0009) |
+| Apple refresh token | Exchange `authorizationCode` using a `client_secret` JWT (`APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`). Store it encrypted with `APPLE_CREDENTIALS_ENC_KEY` (migration 0012) |
 | Name | Saved on first authorization only, because Apple won't send it again |
 | Relay email | Accept `@privaterelay.appleid.com`. Register the outbound sender in Apple's relay settings. **Unconfirmed** whether a Gmail API sender on `gmail.com` can be registered and pass SPF/DKIM |
 | Account deletion | Revoke the Apple token **before** deleting the user (5.1.1(v)) |

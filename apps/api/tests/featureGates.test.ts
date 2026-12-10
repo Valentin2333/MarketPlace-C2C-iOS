@@ -41,7 +41,7 @@ afterEach(async () => {
   resetSchemaChecks();
 });
 
-describe("flags on before migrations 0007 and 0008 (M3)", () => {
+describe("flags on before migrations 0010 and 0011 (M3)", () => {
   it("serves GET /listings to a signed-in user instead of failing", async () => {
     const response = await request(app)
       .get("/listings")

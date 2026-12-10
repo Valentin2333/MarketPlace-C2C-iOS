@@ -114,11 +114,11 @@ Note on `R2_STORAGE_LIMIT_GB`: R2's 10 GB free storage is, as far as we know, **
 | `DEMO_DATABASE_HOSTS` | 18 | `localhost` | demo Neon host | **never set** (scripts refuse without it) | no |
 | `BAN_ENFORCEMENT_ENABLED` | 19 | `true` | after approval | `false` until approved | no |
 | `REFRESH_ROTATION_GRACE_SECONDS` | 21 | `10` | `10` | `10` | no |
-| `USER_BLOCKING_ENABLED` | 22 | `true` | after approval + migration 0007 | `false` until approved; on before App Store submission | no |
-| `MESSAGE_REPORTS_ENABLED` | 23 | `true` | after approval + migration 0008 | `false` until approved; on before App Store submission | no |
+| `USER_BLOCKING_ENABLED` | 22 | `true` | after approval + migration 0010 | `false` until approved; on before App Store submission | no |
+| `MESSAGE_REPORTS_ENABLED` | 23 | `true` | after approval + migration 0011 | `false` until approved; on before App Store submission | no |
 | `CONTENT_FILTER_ENABLED` | 24 | `false` | `false` | `false` | no |
 | `CONTENT_FILTER_EXTRA_TERMS` | 24 | unset | unset | owner-maintained comma list (extends the repo-owned default list) | no |
-| `APPLE_SIGN_IN_ENABLED` | 25 | `false` | `false` until an Apple account exists (+ migration 0009) | `false` until an Apple account exists | no |
+| `APPLE_SIGN_IN_ENABLED` | 25 | `false` | `false` until an Apple account exists (+ migration 0012) | `false` until an Apple account exists | no |
 | `APPLE_BUNDLE_IDS` | 25 | – | `com.marketplacec2c.app.preview` | `com.marketplacec2c.app` | no |
 | `APPLE_TEAM_ID`, `APPLE_KEY_ID` | 25 | – | after enrolment | after enrolment | no |
 | `APPLE_PRIVATE_KEY` | 25 | – | after enrolment | after enrolment | yes |

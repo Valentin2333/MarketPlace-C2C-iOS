@@ -11,7 +11,7 @@
 
 - **The first plan** was a pull request into the `main` of [Valentin2333/MarketPlace-C2C](https://github.com/Valentin2333/MarketPlace-C2C) (draft PR #75):
   - the monorepo move would have changed the live Netlify and Render settings on merge day;
-  - the backend changes and migrations 0007–0011 would have shipped to the live API and database.
+  - the backend changes and migrations 0010–0014 would have shipped to the live API and database.
 - **The original is live** ([data-and-tooling.md](../discovery/data-and-tooling.md) §10):
   - Netlify site `https://marketplacec2c.netlify.app`;
   - Render API, Neon database and R2 bucket;

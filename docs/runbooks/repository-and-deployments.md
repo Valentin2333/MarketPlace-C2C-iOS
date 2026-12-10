@@ -104,7 +104,7 @@ Nothing flows across automatically (risk R5). Pull an upstream fix only when som
 6. Run `pnpm format`, then `pnpm check` and `pnpm --filter @marketplace/api test:local`.
 7. Commit with a Conventional Commit message that names the upstream commit (for example `fix(api): <subject>` with `Upstream: <sha>` in the body), and open a PR into this repo's `main`.
 
-A fix that adds a migration needs a new number here: this repo's migrations 0007–0011 ([backend-changes.md](../architecture/backend-changes.md)) may clash with upstream numbers.
+A fix that adds a migration needs a new number here: this repo's migrations 0010–0014 ([backend-changes.md](../architecture/backend-changes.md)) may clash with upstream numbers.
 
 ## 5. Port backend changes upstream (owner decision, documented only)
 

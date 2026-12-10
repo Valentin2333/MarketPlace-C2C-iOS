@@ -227,7 +227,7 @@ flowchart LR
 | Performance | Budgets for cold start, 60/120 fps transitions, FlashList scrolling, bundle size, images and API p95, each with a measurement method. | [performance.md](docs/architecture/performance.md) |
 | Accessibility and i18n | Measured contrast of brand colors (2 token fixes proposed), Dynamic Type, VoiceOver, 44 pt targets, i18next + expo-localization (en-US ships). | [accessibility-i18n.md](docs/architecture/accessibility-i18n.md) |
 | Observability | ≥ 99.5 % crash-free sessions, release health, alerts. | [observability.md](docs/architecture/observability.md) |
-| Backend | BC-01…BC-27, mapped to B1–B18 in §0, plus **draft** SQL for migrations 0007–0011 (not applied). | [backend-changes.md](docs/architecture/backend-changes.md) |
+| Backend | BC-01…BC-27, mapped to B1–B18 in §0, plus **draft** SQL for migrations 0010–0014 (not applied). | [backend-changes.md](docs/architecture/backend-changes.md) |
 
 **Lead decisions on the architecture open questions (2026-12-09):**
 
@@ -289,7 +289,7 @@ Rules:
 - Every change is **additive or opt-in**.
 - The web's tests and build must stay green.
 - **No migration runs against any shared database** until you've reviewed its SQL.
-- Migrations are additive only: new tables, nullable columns and indexes. Drafts: `0007` blocks (B14), `0008` message reports (B15), `0009` Apple ID (B17), `0010` pagination indexes (B6), `0011` refresh-token `revoked_reason` (B11/B13).
+- Migrations are additive only: new tables, nullable columns and indexes. Drafts: `0010` blocks (B14), `0011` message reports (B15), `0012` Apple ID (B17), `0013` pagination indexes (B6), `0014` refresh-token `revoked_reason` (B11/B13).
 
 | # | Change | Compatible? | Needs approval? |
 |---|---|---|---|
@@ -306,10 +306,10 @@ Rules:
 | B11 | Server-side ban enforcement on writes; revoke tokens on ban | Yes for normal users | **D4** |
 | B12 | Google auto-link pre-hijack fix | Edge case only | **D4** |
 | B13 | Atomic refresh rotation | Yes | **D4** |
-| B14 | User blocking + filtering (migration `0007`) | Yes (new) | **D3** |
-| B15 | Report a chat message (migration `0008`) | Yes (new) | **D3** |
+| B14 | User blocking + filtering (migration `0010`) | Yes (new) | **D3** |
+| B15 | Report a chat message (migration `0011`) | Yes (new) | **D3** |
 | B16 | Prohibited-items / objectionable-content filter (env flag, **off in prod by default**) | Yes while off | **D3** |
-| B17 | Sign in with Apple endpoint + `apple_id` column (migration `0009`), feature-flagged | Yes (new) | **D3** |
+| B17 | Sign in with Apple endpoint + `apple_id` column (migration `0012`), feature-flagged | Yes (new) | **D3** |
 | B18 | **Bug fix:** `GET /messages/unread` counts messages in chats the user deleted (`listUnread` ignores `chat_deletes`). Exclude them. | Yes (corrects the web badge too) | – |
 
 ## 8. Demo hosting plan
@@ -395,7 +395,7 @@ gantt
 |---|---|---|---|---|---|
 | T0 | Discovery, research, product docs, architecture docs, this plan | Lead + 7 agents | – | read-only / docs | ✅ done, approved 2026-12-09 |
 | T1 | Foundation: monorepo, move apps, Biome, TypeScript 6, CI, standards, `packages/shared`, `packages/api-client` core (token provider, single-flight refresh), Expo skeleton (`app.config.ts`, EAS profiles, versioning, runtime policy) | Lead + foundation agents | M0 | branch | ✅ done 2026-12-09: 1a monorepo, TS 6.0, Biome, no-comments check, embedded Postgres tests, CI, standards, runbook; 1b `packages/shared` + `packages/api-client` (316 tests) and the Expo SDK 58 skeleton (Uniwind confirmed, D1), both reviewed and merged |
-| T2 | Backend agent: B1–B18 with tests (vitest + supertest) | Backend agent | T1 | worktree; owns `apps/api` | ✅ done 2026-12-10: B1–B18 merged with tests; new behaviour behind flags that default off; migrations 0007–0011 tested on embedded Postgres only and await your review before any shared database |
+| T2 | Backend agent: B1–B18 with tests (vitest + supertest) | Backend agent | T1 | worktree; owns `apps/api` | ✅ done 2026-12-10: B1–B18 merged with tests; new behaviour behind flags that default off; migrations 0010–0014 tested on embedded Postgres only and await your review before any shared database |
 | T3 | Design-system agent: tokens, theme, core components, states (goes first among the UI agents) | Design-system agent | T1 | worktree; owns `apps/mobile/src/ui`, `src/theme` | ✅ done 2026-12-10: tokens, theme, core components and states, merged |
 | T4a | Feature agent: Session and account (restore, suspended, update gate, login, register, verify, reset, Google, Apple flag, Turnstile WebView, profile, settings, delete, info pages) | Feature agent A | T1, T3 (core), T2 (B3, B8, B17) | worktree; owns `src/features/{session,auth,profile,info}` and their `app/` routes | ✅ merged 2026-12-10 after two review rounds (Apple 4.8 rule, Apple plugin behind `EXPO_PUBLIC_APPLE_SIGN_IN`, `api.auth.apple`, Turnstile origin checks) |
 | T4b | Feature agent: Browse, filters, listing detail, photo viewer, public profile, user listings, Favorites, share | Feature agent B | T1, T3 | worktree; owns `src/features/{listings,favorites}` and their `app/` routes | ✅ merged 2026-12-10 after review (guest favourite intent, carousel accessibility, own-listing actions); web bundle budget moved to T8 |

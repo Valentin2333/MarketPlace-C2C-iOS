@@ -6,13 +6,13 @@ const TABLE_GATES = [
     flag: "USER_BLOCKING_ENABLED",
     enabled: features.userBlocking,
     table: "user_blocks",
-    migration: "0007_user_blocks.sql",
+    migration: "0010_user_blocks.sql",
   },
   {
     flag: "MESSAGE_REPORTS_ENABLED",
     enabled: features.messageReports,
     table: "message_reports",
-    migration: "0008_message_reports.sql",
+    migration: "0011_message_reports.sql",
   },
 ] as const;
 

@@ -53,18 +53,18 @@ flowchart LR
         A5["BC-10 status-code hygiene"]
         A6["BC-11 GET /config"]
         A8["BC-27 unread ignores deleted chats"]
-        A7["BC-02, 05, 06, 08, 09 · 0010,<br>BC-12, 14, 15, 16, 18"]
+        A7["BC-02, 05, 06, 08, 09 · 0013,<br>BC-12, 14, 15, 16, 18"]
     end
     P1 --> P2
     subgraph P2["Phase 2: approval-gated (flags default off)"]
         direction TB
         B1["BC-19 ban enforcement"]
         B2["BC-20 Google link fix"]
-        B3["BC-21 atomic tokens · 0011"]
-        B4["BC-22 blocking · 0007"]
-        B5["BC-23 message reports · 0008"]
+        B3["BC-21 atomic tokens · 0014"]
+        B4["BC-22 blocking · 0010"]
+        B5["BC-23 message reports · 0011"]
         B6["BC-24 content filter"]
-        B7["BC-25 Sign in with Apple · 0009"]
+        B7["BC-25 Sign in with Apple · 0012"]
         B8["BC-26 rate-limit keys"]
     end
     P2 --> SUB["Before App Store submission:<br>BC-22, 23, 24, 25 enabled in production<br>(Guidelines 1.2 and 4.8)"]
@@ -83,7 +83,7 @@ flowchart LR
 | BC-06 | Opt-in strict WS auth (close 4401/4403) + subprotocol token | #3 | Compatible | `?strict=1` | – | None (web doesn't opt in) |
 | BC-07 | Multiple Google audiences | #7 | Compatible · owner FYI (auth config) | `GOOGLE_CLIENT_IDS` | – | None |
 | BC-08 | Turnstile `hostname` check | #9 | Compatible | `TURNSTILE_ALLOWED_HOSTNAMES` | – | None while unset |
-| BC-09 | `id` tiebreaker + opt-in cursor pagination | #12 | Compatible · migration (index only) | – | 0010 | None (defaults unchanged) |
+| BC-09 | `id` tiebreaker + opt-in cursor pagination | #12 | Compatible · migration (index only) | – | 0013 | None (defaults unchanged) |
 | BC-10 | 400/404/413 instead of 500; JSON 404 | #15, #25 | Compatible | – | – | Status codes only; web reads `error` |
 | BC-11 | `GET /config` (min app version, Turnstile, features, limits) | #20 | Compatible | `MIN_SUPPORTED_APP_VERSION`, `LATEST_APP_VERSION`, `TURNSTILE_SITE_KEY` | – | None |
 | BC-12 | Upload hardening: image `fileFilter`, 413, safe extension | #16 | Compatible | – | – | None (web sends images only) |
@@ -95,11 +95,11 @@ flowchart LR
 | BC-18 | Categories seed, demo seed and guarded demo reset scripts | `data-and-tooling.md` §4 | Compatible | `DEMO_MODE`, `DEMO_DATABASE_HOSTS`, `DEMO_USER_PASSWORD` | – | None |
 | BC-19 | Server-side ban enforcement on writes (`ACCOUNT_BANNED`) + revoke tokens on ban | #13 | **Approval** | `BAN_ENFORCEMENT_ENABLED` (off) | – | Banned web users get 403 on writes and are signed out once (they already see BannedPage after logging in) |
 | BC-20 | Google auto-link pre-account-hijack fix | #22 | **Approval** | – | – | Only the attack edge case |
-| BC-21 | Atomic token consumption + rotation grace window | #17 | **Approval** | `REFRESH_ROTATION_GRACE_SECONDS` | 0011 | None (grace keeps multi-tab web working) |
-| BC-22 | User blocking | #14 | **Approval** | `USER_BLOCKING_ENABLED` (off) | 0007 | Lists hide users the caller blocked (only iOS can block in v1) |
-| BC-23 | Report a chat message | Guideline 1.2 | **Approval** | `MESSAGE_REPORTS_ENABLED` (off) | 0008 | WS `report:new {kind:"message"}` ignored by web |
+| BC-21 | Atomic token consumption + rotation grace window | #17 | **Approval** | `REFRESH_ROTATION_GRACE_SECONDS` | 0014 | None (grace keeps multi-tab web working) |
+| BC-22 | User blocking | #14 | **Approval** | `USER_BLOCKING_ENABLED` (off) | 0010 | Lists hide users the caller blocked (only iOS can block in v1) |
+| BC-23 | Report a chat message | Guideline 1.2 | **Approval** | `MESSAGE_REPORTS_ENABLED` (off) | 0011 | WS `report:new {kind:"message"}` ignored by web |
 | BC-24 | Objectionable-content / prohibited-items filter | Guideline 1.2, 1.4.3 | **Approval** | `CONTENT_FILTER_ENABLED` (off), `CONTENT_FILTER_EXTRA_TERMS` | – | When on: some web posts get 400 `CONTENT_REJECTED` |
-| BC-25 | Sign in with Apple + token revoke on deletion | #8 | **Approval** | `APPLE_SIGN_IN_ENABLED` (off) | 0009 | None |
+| BC-25 | Sign in with Apple + token revoke on deletion | #8 | **Approval** | `APPLE_SIGN_IN_ENABLED` (off) | 0012 | None |
 | BC-26 | Rate-limit keys: login by IP+email, separate Google limiter | #18 | **Approval** | – | – | Fewer false lockouts |
 | BC-27 | **Bug fix:** `GET /messages/unread` ignores chats the caller deleted | lead decision 9 | Compatible | – | – | Fixes the web navbar badge too |
 
@@ -164,7 +164,7 @@ flowchart LR
   - `GET /messages/:listingId/:otherId?limit=20[&before=<cursor>]` returns the newest `limit` messages older than the cursor, **still ascending** in the payload, plus `nextCursor` for the next older page. No `limit` → today's full thread.
   - Cursor = base64url JSON `{ v: 1, sort, k: [value, id] }`. Malformed cursor → 400 `"Invalid cursor"`.
 - **Compatibility:** without the new params, responses are byte-for-byte today's (except the deterministic tie order). `limit` default 1000 is untouched.
-- **Migration 0010** (indexes only) speeds up the keyset scans. Optional for correctness.
+- **Migration 0013** (indexes only) speeds up the keyset scans. Optional for correctness.
 - **Client rule:** the app always sends `limit=20` on listings (lead decision 19). Threads still load fully until this ships ("Threads load fully", `docs/product/README.md`).
 - **Tests:** 25 listings with identical `created_at` paged by 10 via offset and via cursor → no duplicates or gaps; thread `before` paging; bad cursor 400; no-param responses unchanged (snapshot).
 
@@ -260,7 +260,7 @@ flowchart LR
   - **Still allowed for banned users:** `POST /auth/login`, `POST /auth/google`, `POST /auth/refresh`, `GET /auth/me`, `POST /auth/logout`, `DELETE /users/me` (account deletion stays available), and reads. This lets every client render the suspended screen from `/auth/me` (the lead's decision).
   - Product suggested refusing refresh instead (`flows.md` §25 #7). Rejected: without a token the app can't call `/auth/me`, so it would show a login screen rather than the suspended screen.
   - WS strict mode (BC-06) closes banned sockets with 4403.
-  - **Revoke tokens on ban** (`MIGRATION_PLAN.md` B11): `PATCH /users/:id/role` setting the role to `banned` also revokes the user's refresh tokens (`revoked_reason = 'banned'` once migration 0011 exists). Every device is signed out once; logging in again still works and lands on the suspended screen. This is a one-time revoke, not a refusal of future refreshes.
+  - **Revoke tokens on ban** (`MIGRATION_PLAN.md` B11): `PATCH /users/:id/role` setting the role to `banned` also revokes the user's refresh tokens (`revoked_reason = 'banned'` once migration 0014 exists). Every device is signed out once; logging in again still works and lands on the suspended screen. This is a one-time revoke, not a refusal of future refreshes.
 - **Web impact:** a banned web user is signed out at the next refresh, logs in again and sees `BannedPage` as today; their writes now fail with 403.
 - **Tests:** banned user: write → 403 code; login/me/refresh/logout/delete → OK; ban revokes existing refresh tokens; flag off → today.
 
@@ -288,7 +288,7 @@ UPDATE refresh_tokens
 RETURNING user_id;
 ```
 - **Why the grace window (finding):** the web's single-flight refresh is **per tab** (`frontend.md` §5.1) while tokens live in shared `localStorage`. Two tabs refreshing the same token today both succeed. With a strict atomic consume, the losing tab gets 401, runs `clearTokens()` and wipes the winner's new pair, logging the user out everywhere. The grace window keeps today's behaviour for near-simultaneous refreshes and keeps rejecting stale replays (as today). Logout-revoked tokens (`revoked_reason = 'logout'`) never get grace.
-- **Migration 0011** adds `revoked_reason`. Set it to `'logout'`, `'password_reset'`, `'account_deleted'`, `'banned'` (BC-19) at the revoke call sites.
+- **Migration 0014** adds `revoked_reason`. Set it to `'logout'`, `'password_reset'`, `'account_deleted'`, `'banned'` (BC-19) at the revoke call sites.
 - **Tests:** concurrent `Promise.all` of two refreshes within grace → both 200; replay after grace → 401; reset token used twice concurrently → one 204, one 400.
 
 ### BC-22 User blocking — Proposed, pending owner approval
@@ -304,7 +304,7 @@ RETURNING user_id;
   - `GET /listings` with a valid Bearer token excludes listings whose seller the caller blocked (the web already sends the token when it has one, `frontend.md` §5.5). Anonymous requests are unaffected.
   - WS `message:new` is not delivered between a blocked pair.
   - Not filtered: `GET /users/:id` and `GET /listings/:id` (direct links still open; the UI shows "You blocked this person" with Unblock, `flows.md` §15 and §17).
-- **Migration 0007** creates `user_blocks`.
+- **Migration 0010** creates `user_blocks`.
 - **Tests:** block → send 403 both ways; conversations hidden; unblock restores; flag off → 404.
 
 ### BC-23 Report a chat message — Proposed, pending owner approval
@@ -313,7 +313,7 @@ RETURNING user_id;
   - Reasons (shared constant `MESSAGE_REPORT_REASONS`): `harassment | scam | inappropriate | other` (`flows.md` §25 #2).
   - Admin: `GET /admin/message-reports` (grouped, like `/admin/reports`), `GET /admin/message-reports/:reportId` (body snapshot, sender, listing, reporter), `PATCH /admin/message-reports/:reportId/seen`, `DELETE /admin/message-reports/:reportId` (soft dismiss).
   - WS `report:new { kind: "message", reportId }` to admins. The web `ReportsProvider` only reacts to `listing`/`user`, so it ignores it.
-- **Migration 0008** creates `message_reports` with a **body snapshot**, so evidence survives chat deletes. **Owner decision:** retention of reported message text after account deletion (privacy policy must say so).
+- **Migration 0011** creates `message_reports` with a **body snapshot**, so evidence survives chat deletes. **Owner decision:** retention of reported message text after account deletion (privacy policy must say so).
 - **Tests:** participant can report; outsider 404; duplicate 409; admin list/detail/seen/dismiss.
 
 ### BC-24 Objectionable-content / prohibited-items filter — Proposed, pending owner approval
@@ -333,7 +333,7 @@ RETURNING user_id;
 - **Deletion:** `DELETE /users/me` calls `POST https://appleid.apple.com/auth/revoke` **before** deleting rows (cascade removes the stored token). Revoke failure is logged and does not block deletion.
 - **Email to relay addresses:** register the Gmail sender (`GMAIL_USER`) as an email source in Apple's private relay settings (research §8). Whether a `gmail.com` source address passes Apple's SPF/DKIM checks is **unconfirmed**; verify before launch.
 - **Optional:** `POST /auth/apple/notifications` for Apple server-to-server events (`consent-revoked`, `account-deleted`).
-- **Migration 0009** adds `users.apple_id` and `apple_credentials`.
+- **Migration 0012** adds `users.apple_id` and `apple_credentials`.
 - **Tests:** mocked JWKS + token endpoint: new user; link verified email; refuse unverified link; nonce mismatch 401; wrong `aud` 401; deletion calls revoke.
 
 ### BC-26 Rate-limit keying — Proposed, pending owner approval
@@ -383,12 +383,12 @@ SELECT m.listing_id, m.sender_id
 | `DEMO_DATABASE_HOSTS` | 18 | unset (scripts refuse) | no | Comma list of demo DB hosts the seed/reset may touch |
 | `DEMO_USER_PASSWORD` | 18 | unset | **yes** (demo only) | |
 | `BAN_ENFORCEMENT_ENABLED` | 19 | `false` | no | |
-| `REFRESH_ROTATION_GRACE_SECONDS` | 21 | `10` | no | Needs migration 0011 |
-| `USER_BLOCKING_ENABLED` | 22 | `false` | no | Needs migration 0007 |
-| `MESSAGE_REPORTS_ENABLED` | 23 | `false` | no | Needs migration 0008 |
+| `REFRESH_ROTATION_GRACE_SECONDS` | 21 | `10` | no | Needs migration 0014 |
+| `USER_BLOCKING_ENABLED` | 22 | `false` | no | Needs migration 0010 |
+| `MESSAGE_REPORTS_ENABLED` | 23 | `false` | no | Needs migration 0011 |
 | `CONTENT_FILTER_ENABLED` | 24 | `false` | no | |
 | `CONTENT_FILTER_EXTRA_TERMS` | 24 | unset | no | Owner-maintained extra terms, comma list |
-| `APPLE_SIGN_IN_ENABLED` | 25 | `false` | no | Needs migration 0009 |
+| `APPLE_SIGN_IN_ENABLED` | 25 | `false` | no | Needs migration 0012 |
 | `APPLE_BUNDLE_IDS` | 25 | unset | no | `com.marketplacec2c.app` (+ variants) |
 | `APPLE_TEAM_ID`, `APPLE_KEY_ID` | 25 | unset | no | |
 | `APPLE_PRIVATE_KEY` | 25 | unset | **yes** | `.p8` contents |
@@ -402,15 +402,15 @@ SELECT m.listing_id, m.sender_id
 
 > **DRAFT, NOT APPLIED, requires owner review.** Additive only: no `DROP`, no `DELETE`, no `UPDATE`, no type changes. Each file runs in one transaction in the existing runner (`apps/api/src/migrate.ts`), so plain `CREATE INDEX` is used (no `CONCURRENTLY`); the tables are small. Apply to the test DB with `migrate:test` and to each environment by hand, as today (`data-and-tooling.md` §2).
 
-Numbering follows `MIGRATION_PLAN.md` §7 (blocking 0007, message reports 0008, Apple 0009); the two index/column migrations come after them.
+Numbering starts at 0010 because the shared database already has the website's `0007_reviews.sql`, `0008_listing_sales.sql` and `0009_sales_outlive_listings.sql` (seller reviews and mark-as-sold, merged upstream on 2026-12-07). Order: blocking 0010, message reports 0011, Apple 0012, then the index and column migrations 0013 and 0014.
 
 | File | BC | Needed by |
 |---|---|---|
-| `0007_user_blocks.sql` | BC-22 | Block (store launch blocker) |
-| `0008_message_reports.sql` | BC-23 | Report message (1.2) |
-| `0009_sign_in_with_apple.sql` | BC-25 | Sign in with Apple (4.8) |
-| `0010_pagination_indexes.sql` | BC-09 | Performance only; optional |
-| `0011_refresh_token_revoked_reason.sql` | BC-21, BC-19 | Rotation grace window; ban revoke reason |
+| `0010_user_blocks.sql` | BC-22 | Block (store launch blocker) |
+| `0011_message_reports.sql` | BC-23 | Report message (1.2) |
+| `0012_sign_in_with_apple.sql` | BC-25 | Sign in with Apple (4.8) |
+| `0013_pagination_indexes.sql` | BC-09 | Performance only; optional |
+| `0014_refresh_token_revoked_reason.sql` | BC-21, BC-19 | Rotation grace window; ban revoke reason |
 
 ### 6.1 Owner review list (implemented on `feat/backend-mobile`)
 
@@ -424,11 +424,11 @@ To roll one back:
 
 | File | What it does | Code behaviour if not applied | Rollback (owner runs manually) | Status |
 |---|---|---|---|---|
-| `0007_user_blocks.sql` | New `user_blocks` table, with a PK `(blocker_id, blocked_id)`, a no-self-block CHECK, a `blocked_id` index and cascades on user delete | The feature stays off even with `USER_BLOCKING_ENABLED=true` (cached `hasTable` check), and a `[startup]` warning is logged | `DROP TABLE IF EXISTS user_blocks;` | **Awaiting owner review** |
-| `0008_message_reports.sql` | New `message_reports` table, with a reason CHECK, a body snapshot, `SET NULL` on message, listing and sender delete, a unique `(message_id, reporter_id)`, and indexes on reporter and on open reports | The feature stays off even with `MESSAGE_REPORTS_ENABLED=true` (cached `hasTable` check), and a `[startup]` warning is logged | `DROP TABLE IF EXISTS message_reports;` (discards the stored reports) | **Awaiting owner review** |
-| `0009_sign_in_with_apple.sql` | Nullable `users.apple_id text UNIQUE`, plus a new `apple_credentials` table (AES-256-GCM ciphertext of Apple's refresh token, cascades on user delete) | `POST /auth/apple` returns 404, because it is gated on the flag **and** on the column existing | `DROP TABLE IF EXISTS apple_credentials; ALTER TABLE users DROP COLUMN IF EXISTS apple_id;` Apple-only users have no password, so they can no longer sign in afterwards | **Awaiting owner review** |
-| `0010_pagination_indexes.sql` | Three btree indexes: partial `(created_at, id)` and `(price, id)` on active listings, and `(listing_id, created_at, id)` on messages | Works without it; it only affects performance | `DROP INDEX IF EXISTS listings_active_created_id_idx, listings_active_price_id_idx, messages_listing_created_id_idx;` | **Awaiting owner review** |
-| `0011_refresh_token_revoked_reason.sql` | Nullable `refresh_tokens.revoked_reason` with a CHECK on the 6 reasons (including `account_linked`); existing rows stay NULL | Refresh falls back to today's behaviour: SELECT then UPDATE, with no grace window (detected through `information_schema`) | `ALTER TABLE refresh_tokens DROP COLUMN IF EXISTS revoked_reason;` | **Awaiting owner review** |
+| `0010_user_blocks.sql` | New `user_blocks` table, with a PK `(blocker_id, blocked_id)`, a no-self-block CHECK, a `blocked_id` index and cascades on user delete | The feature stays off even with `USER_BLOCKING_ENABLED=true` (cached `hasTable` check), and a `[startup]` warning is logged | `DROP TABLE IF EXISTS user_blocks;` | **Awaiting owner review** |
+| `0011_message_reports.sql` | New `message_reports` table, with a reason CHECK, a body snapshot, `SET NULL` on message, listing and sender delete, a unique `(message_id, reporter_id)`, and indexes on reporter and on open reports | The feature stays off even with `MESSAGE_REPORTS_ENABLED=true` (cached `hasTable` check), and a `[startup]` warning is logged | `DROP TABLE IF EXISTS message_reports;` (discards the stored reports) | **Awaiting owner review** |
+| `0012_sign_in_with_apple.sql` | Nullable `users.apple_id text UNIQUE`, plus a new `apple_credentials` table (AES-256-GCM ciphertext of Apple's refresh token, cascades on user delete) | `POST /auth/apple` returns 404, because it is gated on the flag **and** on the column existing | `DROP TABLE IF EXISTS apple_credentials; ALTER TABLE users DROP COLUMN IF EXISTS apple_id;` Apple-only users have no password, so they can no longer sign in afterwards | **Awaiting owner review** |
+| `0013_pagination_indexes.sql` | Three btree indexes: partial `(created_at, id)` and `(price, id)` on active listings, and `(listing_id, created_at, id)` on messages | Works without it; it only affects performance | `DROP INDEX IF EXISTS listings_active_created_id_idx, listings_active_price_id_idx, messages_listing_created_id_idx;` | **Awaiting owner review** |
+| `0014_refresh_token_revoked_reason.sql` | Nullable `refresh_tokens.revoked_reason` with a CHECK on the 6 reasons (including `account_linked`); existing rows stay NULL | Refresh falls back to today's behaviour: SELECT then UPDATE, with no grace window (detected through `information_schema`) | `ALTER TABLE refresh_tokens DROP COLUMN IF EXISTS revoked_reason;` | **Awaiting owner review** |
 
 ### 6.2 Decisions from the backend security review (2026-12-10)
 
@@ -455,7 +455,7 @@ Other review fixes on the same branch:
 - **Blocked pairs:** `message:read` is not sent across a blocked pair.
 - **Errors and cursors:** pg errors 22007 and 22008 map to 400. Cursor timestamps must be strict ISO 8601 values that round-trip.
 
-### `0007_user_blocks.sql` (BC-22)
+### `0010_user_blocks.sql` (BC-22)
 
 ```sql
 -- DRAFT, NOT APPLIED, requires owner review
@@ -470,7 +470,7 @@ CREATE TABLE IF NOT EXISTS user_blocks (
 CREATE INDEX IF NOT EXISTS user_blocks_blocked_id_idx ON user_blocks (blocked_id);
 ```
 
-### `0008_message_reports.sql` (BC-23)
+### `0011_message_reports.sql` (BC-23)
 
 ```sql
 -- DRAFT, NOT APPLIED, requires owner review
@@ -494,7 +494,7 @@ CREATE INDEX IF NOT EXISTS message_reports_reporter_id_idx ON message_reports (r
 CREATE INDEX IF NOT EXISTS message_reports_open_idx ON message_reports (created_at) WHERE dismissed = false;
 ```
 
-### `0009_sign_in_with_apple.sql` (BC-25)
+### `0012_sign_in_with_apple.sql` (BC-25)
 
 ```sql
 -- DRAFT, NOT APPLIED, requires owner review
@@ -508,7 +508,7 @@ CREATE TABLE IF NOT EXISTS apple_credentials (
 );
 ```
 
-### `0010_pagination_indexes.sql` (BC-09)
+### `0013_pagination_indexes.sql` (BC-09)
 
 ```sql
 -- DRAFT, NOT APPLIED, requires owner review
@@ -523,7 +523,7 @@ CREATE INDEX IF NOT EXISTS messages_listing_created_id_idx
   ON messages (listing_id, created_at, id);
 ```
 
-### `0011_refresh_token_revoked_reason.sql` (BC-21, BC-19)
+### `0014_refresh_token_revoked_reason.sql` (BC-21, BC-19)
 
 ```sql
 -- DRAFT, NOT APPLIED, requires owner review
@@ -547,6 +547,6 @@ ALTER TABLE refresh_tokens
 | Unread (BC-27) | `apps/api/tests/messages.test.ts` | Deleted chat not counted; new message after delete counted; web badge regression |
 | Contract | `apps/api/tests/contract/*.contract.test.ts` | Real responses parse with `@marketplace/shared` schemas in **strict** mode ([api-contract.md](api-contract.md) §4) |
 | Web regression | `apps/web` tests + build, unchanged | Must stay green on every BC PR |
-| Migrations | CI runs `migrate:test` on the `postgres:16` service | 0007–0011 apply cleanly on top of 0001–0006 and re-run as no-ops |
+| Migrations | CI runs `migrate:test` on the `postgres:16` service | 0010–0014 apply cleanly on top of 0001–0006 and re-run as no-ops |
 
 Each BC ships as its own PR with: the change, its tests, a contract-test update if a shape changed, a `.env.example` entry for new vars, and a line in the API README.
