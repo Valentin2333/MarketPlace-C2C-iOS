@@ -10,6 +10,7 @@ export type BrowseCardProps = {
   listing: ListingSummary;
   favorited: boolean;
   own: boolean;
+  ownershipKnown?: boolean;
   actions: ListingActions;
 };
 
@@ -43,7 +44,13 @@ function ownMenu(
   ];
 }
 
-function BrowseCardView({ listing, favorited, own, actions }: BrowseCardProps) {
+function BrowseCardView({
+  listing,
+  favorited,
+  own,
+  ownershipKnown = true,
+  actions,
+}: BrowseCardProps) {
   const { id, title, price, city, images, created_at } = listing;
   const toggle = useFavoriteToggle(id);
   const onToggle = useCallback(
@@ -97,7 +104,7 @@ function BrowseCardView({ listing, favorited, own, actions }: BrowseCardProps) {
       menuActions={menuActions}
       badgeLabel={fresh ? listingsCopy.newBadge : undefined}
       accessory={
-        own ? undefined : (
+        own || !ownershipKnown ? undefined : (
           <FavoriteHeart
             favorited={favorited}
             onToggle={onToggle}

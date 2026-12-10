@@ -157,6 +157,36 @@ test.describe("Inbox and chat", () => {
     await expect(rowFor(page, listing.title)).toHaveCount(0);
   });
 
+  test("Enter sends, Shift+Enter adds a line, and a short draft shows no scrollbar", async ({
+    page,
+    api,
+    loginAs,
+  }, testInfo) => {
+    const listing = listingFor(testInfo, 4);
+    await sendAsSeller(api, listing.id, "Is this still available?");
+    await loginAs("demo");
+    await openInbox(page);
+    await rowFor(page, listing.title).click();
+    await expect(page.getByTestId("thread-screen")).toBeVisible();
+
+    const composer = page.getByRole("textbox", { name: "Message" });
+    await composer.fill("hi");
+    const overflow = await composer.evaluate(
+      (element) => element.scrollHeight - element.clientHeight,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+
+    await composer.press("Shift+Enter");
+    await composer.pressSequentially("second line");
+    await expect(composer).toHaveValue("hi\nsecond line");
+
+    const body = `Sent with Enter ${testInfo.project.name}`;
+    await composer.fill(body);
+    await composer.press("Enter");
+    await expect(composer).toHaveValue("");
+    await expect(page.getByText(body, { exact: true })).toBeVisible();
+  });
+
   test("the inbox and a thread pass axe", async ({
     page,
     loginAs,

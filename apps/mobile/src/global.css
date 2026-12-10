@@ -3,3 +3,19 @@
 @import "./theme/theme.generated.css";
 
 @source "../app";
+
+input:autofill,
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-label);
+  caret-color: var(--color-label);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset;
+  box-shadow: 0 0 0 1000px var(--color-surface) inset;
+  transition:
+    background-color 600000s 0s,
+    color 600000s 0s;
+}
+
+textarea {
+  resize: none;
+  field-sizing: content;
+}

@@ -1,4 +1,9 @@
-import { Platform, TextInput, View } from "react-native";
+import {
+  Platform,
+  TextInput,
+  type TextInputKeyPressEvent,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColorTokens } from "@/theme";
 import { bottomBarClearance, IconButton, Text } from "@/ui";
@@ -11,6 +16,11 @@ export type ComposerProps = {
   disabled?: boolean;
   disabledReason?: string | null;
   keyboardVisible?: boolean;
+};
+
+type WebKeyPress = TextInputKeyPressEvent["nativeEvent"] & {
+  shiftKey?: boolean;
+  isComposing?: boolean;
 };
 
 const MAX_LINES = 5;
@@ -33,6 +43,16 @@ export function Composer({
       : keyboardVisible
         ? 8
         : Math.max(insets.bottom, 8);
+
+  const onKeyPress =
+    Platform.OS === "web"
+      ? (event: TextInputKeyPressEvent) => {
+          const key = event.nativeEvent as WebKeyPress;
+          if (key.key !== "Enter" || key.shiftKey || key.isComposing) return;
+          event.preventDefault();
+          if (canSend) onSend();
+        }
+      : undefined;
 
   return (
     <View
@@ -57,6 +77,8 @@ export function Composer({
           onChangeText={onChangeText}
           editable={!disabled}
           multiline
+          rows={1}
+          onKeyPress={onKeyPress}
           placeholder={copy.composerPlaceholder}
           placeholderTextColor={tokens.labelSecondary}
           selectionColor={tokens.tint}

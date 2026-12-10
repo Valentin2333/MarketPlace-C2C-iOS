@@ -12,9 +12,11 @@ export function useSignOut() {
 
   const run = useCallback(async () => {
     setBusy(true);
+    const pending = signOut();
+    router.replace(DEFAULT_RETURN_TO as Href);
     let failed = false;
     try {
-      await signOut();
+      await pending;
     } catch {
       failed = true;
     } finally {
@@ -26,7 +28,6 @@ export function useSignOut() {
         ? { message: profileCopy.loggedOutOffline, tone: "info" }
         : { message: profileCopy.loggedOut, tone: "neutral" },
     );
-    router.replace(DEFAULT_RETURN_TO as Href);
   }, [router, signOut]);
 
   const confirmSignOut = useCallback(() => {

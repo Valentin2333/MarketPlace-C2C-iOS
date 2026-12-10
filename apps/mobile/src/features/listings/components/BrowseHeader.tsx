@@ -53,7 +53,8 @@ export function BrowseHeader({
         horizontal
         showsHorizontalScrollIndicator={false}
         accessibilityLabel={listingsCopy.categoryChips}
-        contentContainerClassName="gap-2 py-1"
+        style={{ flexGrow: 0, flexShrink: 0 }}
+        contentContainerClassName="items-center gap-2 py-1"
       >
         {categoriesLoading && !categories ? (
           <>

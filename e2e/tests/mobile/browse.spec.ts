@@ -90,6 +90,20 @@ test.describe("Browse and favorites", () => {
     await expect(page.getByTestId("browse-no-results")).toBeVisible();
   });
 
+  test("the category chips keep their height when nothing matches", async ({
+    page,
+  }) => {
+    await new MobileShell(page).open("/listings");
+    const chips = page.getByLabel("Categories", { exact: true });
+    await expect(chips).toBeVisible();
+    const before = await chips.boundingBox();
+    await page.getByRole("searchbox", { name: "Search listings" }).fill("zzzz");
+    await expect(page.getByTestId("browse-no-results")).toBeVisible();
+    const after = await chips.boundingBox();
+    expect(before).not.toBeNull();
+    expect(after?.height).toBeCloseTo(before?.height ?? 0, 0);
+  });
+
   test("the filters sheet applies a category and a price range", async ({
     page,
     checkA11y,

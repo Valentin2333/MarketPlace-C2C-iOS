@@ -13,6 +13,12 @@ export {
   type OfflineBannerProps,
 } from "./Banner";
 export {
+  BRAND_NAME,
+  BrandMark,
+  type BrandMarkProps,
+  BrandTitle,
+} from "./BrandMark";
+export {
   Button,
   type ButtonProps,
   type ButtonSize,
