@@ -40,6 +40,8 @@ export function InfoDocumentScreen({ document }: InfoDocumentScreenProps) {
     <ScreenScroll
       contentContainerClassName="gap-6 px-5 py-6"
       testID={`info-${document.id}`}
+      focusable
+      accessibilityLabel={document.title}
     >
       <View className="gap-2">
         <Text variant="largeTitle" weight="bold" accessibilityRole="header">
