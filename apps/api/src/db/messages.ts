@@ -1,4 +1,6 @@
 import { pool } from "./pool.js";
+import { blockedPairSql } from "./blocks.js";
+import { encodeCursor, type CursorKey } from "../http/cursor.js";
 
 export interface ConversationRow {
   listingId: string;
@@ -13,13 +15,18 @@ export interface ConversationRow {
 
 export async function listConversations(
   userId: string,
+  excludeBlocked = false,
 ): Promise<ConversationRow[]> {
+  const blockFilter = excludeBlocked
+    ? `AND NOT ${blockedPairSql("$1", "CASE WHEN m.sender_id = $1 THEN m.receiver_id ELSE m.sender_id END")}`
+    : "";
   const result = await pool.query<ConversationRow>(
     `WITH pair_messages AS (
        SELECT m.*,
          CASE WHEN m.sender_id = $1 THEN m.receiver_id ELSE m.sender_id END AS other_id
        FROM messages m
-       WHERE m.sender_id = $1 OR m.receiver_id = $1
+       WHERE (m.sender_id = $1 OR m.receiver_id = $1)
+       ${blockFilter}
      ),
      visible AS (
        SELECT pm.*
@@ -74,6 +81,13 @@ export interface MessageRow {
   read_at: string | null;
 }
 
+const THREAD_FROM = `FROM messages m
+     LEFT JOIN chat_deletes cd
+       ON cd.listing_id = m.listing_id AND cd.user_id = $2 AND cd.other_id = $3
+     WHERE m.listing_id = $1
+       AND ((m.sender_id = $2 AND m.receiver_id = $3) OR (m.sender_id = $3 AND m.receiver_id = $2))
+       AND (cd.deleted_at IS NULL OR m.created_at > cd.deleted_at)`;
+
 export async function getThreadMessages(
   listingId: string,
   userId: string,
@@ -81,16 +95,54 @@ export async function getThreadMessages(
 ): Promise<MessageRow[]> {
   const result = await pool.query<MessageRow>(
     `SELECT m.id, m.sender_id, m.receiver_id, m.body, m.created_at, m.read_at
-     FROM messages m
-     LEFT JOIN chat_deletes cd
-       ON cd.listing_id = m.listing_id AND cd.user_id = $2 AND cd.other_id = $3
-     WHERE m.listing_id = $1
-       AND ((m.sender_id = $2 AND m.receiver_id = $3) OR (m.sender_id = $3 AND m.receiver_id = $2))
-       AND (cd.deleted_at IS NULL OR m.created_at > cd.deleted_at)
-     ORDER BY m.created_at ASC`,
+     ${THREAD_FROM}
+     ORDER BY m.created_at ASC, m.id ASC`,
     [listingId, userId, otherId],
   );
   return result.rows;
+}
+
+export const THREAD_CURSOR_SORT = "thread";
+
+export async function getThreadPage(
+  listingId: string,
+  userId: string,
+  otherId: string,
+  limit: number,
+  before: CursorKey | undefined,
+): Promise<{ messages: MessageRow[]; nextCursor: string | null }> {
+  const params: unknown[] = [listingId, userId, otherId, limit + 1];
+  let keyset = "";
+  if (before) {
+    params.push(before.value, before.id);
+    keyset = "AND (m.created_at, m.id) < ($5::timestamptz, $6::uuid)";
+  }
+
+  const result = await pool.query<MessageRow & { cursor_ts: string }>(
+    `SELECT m.id, m.sender_id, m.receiver_id, m.body, m.created_at, m.read_at,
+            to_json(m.created_at) #>> '{}' AS cursor_ts
+     ${THREAD_FROM}
+     ${keyset}
+     ORDER BY m.created_at DESC, m.id DESC
+     LIMIT $4`,
+    params,
+  );
+
+  const hasMore = result.rows.length > limit;
+  const newestFirst = hasMore ? result.rows.slice(0, limit) : result.rows;
+  const oldest = newestFirst[newestFirst.length - 1];
+  const nextCursor =
+    hasMore && oldest
+      ? encodeCursor(THREAD_CURSOR_SORT, {
+          value: oldest.cursor_ts,
+          id: oldest.id,
+        })
+      : null;
+  const messages = newestFirst
+    .reverse()
+    .map(({ cursor_ts: _cursor, ...message }) => message);
+
+  return { messages, nextCursor };
 }
 
 export async function sendMessage(
@@ -139,9 +191,24 @@ export interface UnreadRow {
   sender_id: string;
 }
 
-export async function listUnread(userId: string): Promise<UnreadRow[]> {
+export async function listUnread(
+  userId: string,
+  excludeBlocked = false,
+): Promise<UnreadRow[]> {
+  const blockFilter = excludeBlocked
+    ? `AND NOT ${blockedPairSql("$1", "m.sender_id")}`
+    : "";
   const result = await pool.query<UnreadRow>(
-    `SELECT listing_id, sender_id FROM messages WHERE receiver_id = $1 AND read_at IS NULL`,
+    `SELECT m.listing_id, m.sender_id
+     FROM messages m
+     LEFT JOIN chat_deletes d
+       ON d.listing_id = m.listing_id
+      AND d.user_id = m.receiver_id
+      AND d.other_id = m.sender_id
+     WHERE m.receiver_id = $1
+       AND m.read_at IS NULL
+       AND (d.deleted_at IS NULL OR m.created_at > d.deleted_at)
+       ${blockFilter}`,
     [userId],
   );
   return result.rows;

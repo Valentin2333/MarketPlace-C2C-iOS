@@ -1,5 +1,12 @@
 import express from "express";
-import cors from "cors";
+import { corsMiddleware } from "./http/cors.js";
+import { accessLog } from "./http/accessLog.js";
+import {
+  errorHandler,
+  notFoundHandler,
+  rememberMountPath,
+} from "./http/errors.js";
+import { pool } from "./db/pool.js";
 import authRouter from "./auth/routes.js";
 import listingsRouter from "./listings/routes.js";
 import categoriesRouter from "./categories/routes.js";
@@ -9,42 +16,47 @@ import favoritesRouter from "./favorites/routes.js";
 import adminRouter from "./admin/routes.js";
 import messagesRouter from "./messages/routes.js";
 import turnstileRouter from "./turnstile/routes.js";
+import configRouter from "./config/routes.js";
 
 const app = express();
 
 app.set("trust proxy", 1);
 
-app.use(
-  cors({
-    origin: process.env.FRONTEND_ORIGIN,
-  }),
-);
+app.use(accessLog);
+app.use(corsMiddleware);
 app.use(express.json());
 
-app.get("/health", (_req, res) => {
-  res.json({ status: "ok" });
+app.get("/health", async (req, res) => {
+  if (req.query.deep !== "1") {
+    res.json({ status: "ok" });
+    return;
+  }
+  try {
+    await pool.query("SELECT 1");
+    res.json({ status: "ok", db: "ok" });
+  } catch {
+    res.status(503).json({ status: "degraded", db: "error" });
+  }
 });
 
-app.use("/auth", authRouter);
-app.use("/listings", listingsRouter);
-app.use("/categories", categoriesRouter);
-app.use("/users", usersRouter);
-app.use("/uploads", uploadsRouter);
-app.use("/favorites", favoritesRouter);
-app.use("/admin", adminRouter);
-app.use("/messages", messagesRouter);
-app.use("/turnstile", turnstileRouter);
+const routers: [string, express.Router][] = [
+  ["/auth", authRouter],
+  ["/listings", listingsRouter],
+  ["/categories", categoriesRouter],
+  ["/users", usersRouter],
+  ["/uploads", uploadsRouter],
+  ["/favorites", favoritesRouter],
+  ["/admin", adminRouter],
+  ["/messages", messagesRouter],
+  ["/turnstile", turnstileRouter],
+  ["/config", configRouter],
+];
 
-app.use(
-  (
-    err: unknown,
-    _req: express.Request,
-    res: express.Response,
-    _next: express.NextFunction,
-  ) => {
-    console.error(err);
-    res.status(500).json({ error: "Internal server error" });
-  },
-);
+for (const [path, router] of routers) {
+  app.use(path, rememberMountPath, router);
+}
+
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;

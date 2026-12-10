@@ -1,8 +1,12 @@
+import { envList } from "../config/env.js";
+
 const SITEVERIFY_URL =
   "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const SITEVERIFY_TIMEOUT_MS = 10_000;
 
 interface SiteverifyResponse {
   success: boolean;
+  hostname?: string;
   "error-codes"?: string[];
 }
 
@@ -24,6 +28,7 @@ export async function verifyTurnstileToken(
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body,
+    signal: AbortSignal.timeout(SITEVERIFY_TIMEOUT_MS),
   });
 
   if (!response.ok) {
@@ -31,5 +36,14 @@ export async function verifyTurnstileToken(
   }
 
   const result = (await response.json()) as SiteverifyResponse;
-  return result.success === true;
+  if (result.success !== true) return false;
+
+  const allowedHostnames = envList("TURNSTILE_ALLOWED_HOSTNAMES").map((host) =>
+    host.toLowerCase(),
+  );
+  if (allowedHostnames.length === 0) return true;
+  return (
+    typeof result.hostname === "string" &&
+    allowedHostnames.includes(result.hostname.toLowerCase())
+  );
 }

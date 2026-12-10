@@ -312,12 +312,15 @@ describe("POST /auth/refresh", () => {
     expect(response.body.refreshToken).not.toBe(user.refreshToken);
   });
 
-  it("rejects reusing an already-rotated refresh token", async () => {
+  it("rejects reusing an already-rotated refresh token after the grace window", async () => {
     const user = await registerTestUser();
 
     await request(app)
       .post("/auth/refresh")
       .send({ refreshToken: user.refreshToken });
+    await pool.query(
+      "UPDATE refresh_tokens SET revoked_at = now() - interval '1 minute' WHERE revoked_at IS NOT NULL",
+    );
 
     const reused = await request(app)
       .post("/auth/refresh")

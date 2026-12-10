@@ -13,6 +13,7 @@ export type Message = z.infer<typeof messageSchema>;
 
 export const messagesResponseSchema = z.object({
   messages: z.array(messageSchema),
+  nextCursor: z.string().nullable().optional(),
 });
 export type MessagesResponse = z.infer<typeof messagesResponseSchema>;
 

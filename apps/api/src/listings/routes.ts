@@ -8,15 +8,29 @@ import {
   replaceListingImages,
   getListingOwnerId,
   listActiveCities,
+  cursorValueKind,
 } from "../db/listings.js";
 import { createListingReport } from "../db/reports.js";
+import { decodeCursor } from "../http/cursor.js";
+import { userBlockingActive } from "../config/featureGates.js";
+import { assertListingAllowed } from "../moderation/filter.js";
 import { broadcastToAll, broadcastToAdmins } from "../ws/server.js";
 import {
+  optionalUserId,
   requireAuth,
   type AuthenticatedRequest,
 } from "../middleware/requireAuth.js";
+import { requireNotBanned } from "../middleware/requireNotBanned.js";
+import {
+  HttpError,
+  isUuid,
+  parseQueryInt,
+  validateUuidParams,
+} from "../http/errors.js";
 
 const router = Router();
+
+validateUuidParams(router, { id: "Listing not found" });
 
 function paramId(req: Request): string {
   const { id } = req.params;
@@ -44,26 +58,60 @@ router.get("/cities", async (_req, res) => {
   res.json({ cities });
 });
 
+function parseUserId(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  if (!isUuid(value)) {
+    throw new HttpError(400, "Invalid query parameter: userId");
+  }
+  return value;
+}
+
+function parseIds(value: unknown): string[] | undefined {
+  if (typeof value !== "string") return undefined;
+  const list = value.split(",").filter((id) => id.length > 0);
+  if (!list.every(isUuid)) {
+    throw new HttpError(400, "Invalid query parameter: ids");
+  }
+  return list;
+}
+
 router.get("/", async (req, res) => {
   const { q, category, city, min, max, sort, userId, ids, limit, offset } =
     req.query;
+  const sortValue = parseSort(sort);
+  const rawCursor =
+    typeof req.query.cursor === "string" && req.query.cursor.length > 0
+      ? req.query.cursor
+      : undefined;
+  const cursorMode =
+    req.query.pagination === "cursor" || rawCursor !== undefined;
+  const effectiveSort = sortValue ?? "newest";
+  const cursor = rawCursor
+    ? decodeCursor(rawCursor, effectiveSort, cursorValueKind(effectiveSort))
+    : undefined;
 
-  const { rows, total } = await listListings({
+  const viewerId = (await userBlockingActive()) ? optionalUserId(req) : null;
+
+  const { rows, total, nextCursor } = await listListings({
+    cursorMode,
+    cursor,
+    excludeSellersBlockedBy: viewerId ?? undefined,
     q: typeof q === "string" ? q : undefined,
-    categoryId: parseNumber(category),
+    categoryId: parseQueryInt("category", category),
     city: typeof city === "string" ? city : undefined,
     minPrice: parseNumber(min),
     maxPrice: parseNumber(max),
-    sort: parseSort(sort),
-    userId: typeof userId === "string" ? userId : undefined,
-    ids:
-      typeof ids === "string"
-        ? ids.split(",").filter((id) => id.length > 0)
-        : undefined,
-    limit: parseNumber(limit),
-    offset: parseNumber(offset) ?? 0,
+    sort: sortValue,
+    userId: parseUserId(userId),
+    ids: parseIds(ids),
+    limit: parseQueryInt("limit", limit),
+    offset: parseQueryInt("offset", offset) ?? 0,
   });
 
+  if (cursorMode) {
+    res.json({ listings: rows, total, nextCursor: nextCursor ?? null });
+    return;
+  }
   res.json({ listings: rows, total });
 });
 
@@ -120,77 +168,95 @@ function validateImages(
     .map((img) => ({ url: img.url, position: img.position }));
 }
 
-router.post("/", requireAuth, async (req: AuthenticatedRequest, res) => {
-  const fields = validateListingBody(req.body);
-  if (!fields) {
-    res.status(400).json({ error: "Invalid listing data" });
-    return;
-  }
+router.post(
+  "/",
+  requireAuth,
+  requireNotBanned,
+  async (req: AuthenticatedRequest, res) => {
+    const fields = validateListingBody(req.body);
+    if (!fields) {
+      res.status(400).json({ error: "Invalid listing data" });
+      return;
+    }
+    await assertListingAllowed(fields);
 
-  const { id } = await createListing({ userId: req.user!.id, ...fields });
+    const { id } = await createListing({ userId: req.user!.id, ...fields });
 
-  const images = validateImages(req.body);
-  if (images && images.length > 0) {
-    await replaceListingImages(id, images);
-  }
+    const images = validateImages(req.body);
+    if (images && images.length > 0) {
+      await replaceListingImages(id, images);
+    }
 
-  broadcastToAll("listing:new", { listingId: id });
+    broadcastToAll("listing:new", { listingId: id });
 
-  res.status(201).json({ id });
-});
+    res.status(201).json({ id });
+  },
+);
 
-router.put("/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
-  const ownerId = await getListingOwnerId(paramId(req));
-  if (!ownerId) {
-    res.status(404).json({ error: "Listing not found" });
-    return;
-  }
-  if (ownerId !== req.user!.id && req.user!.role !== "admin") {
-    res
-      .status(403)
-      .json({ error: "You don't have permission to edit this listing" });
-    return;
-  }
+router.put(
+  "/:id",
+  requireAuth,
+  requireNotBanned,
+  async (req: AuthenticatedRequest, res) => {
+    const ownerId = await getListingOwnerId(paramId(req));
+    if (!ownerId) {
+      res.status(404).json({ error: "Listing not found" });
+      return;
+    }
+    if (ownerId !== req.user!.id && req.user!.role !== "admin") {
+      res
+        .status(403)
+        .json({ error: "You don't have permission to edit this listing" });
+      return;
+    }
 
-  const fields = validateListingBody(req.body);
-  if (!fields) {
-    res.status(400).json({ error: "Invalid listing data" });
-    return;
-  }
+    const fields = validateListingBody(req.body);
+    if (!fields) {
+      res.status(400).json({ error: "Invalid listing data" });
+      return;
+    }
+    await assertListingAllowed(fields);
 
-  const bodyStatus = (req.body as Record<string, unknown>)?.status;
-  const status = typeof bodyStatus === "string" ? bodyStatus : undefined;
+    const bodyStatus = (req.body as Record<string, unknown>)?.status;
+    const status = typeof bodyStatus === "string" ? bodyStatus : undefined;
 
-  await updateListing(paramId(req), { ...fields, status });
+    await updateListing(paramId(req), { ...fields, status });
 
-  const images = validateImages(req.body);
-  if (images !== undefined) {
-    await replaceListingImages(paramId(req), images);
-  }
+    const images = validateImages(req.body);
+    if (images !== undefined) {
+      await replaceListingImages(paramId(req), images);
+    }
 
-  res.status(204).send();
-});
+    res.status(204).send();
+  },
+);
 
-router.delete("/:id", requireAuth, async (req: AuthenticatedRequest, res) => {
-  const ownerId = await getListingOwnerId(paramId(req));
-  if (!ownerId) {
-    res.status(404).json({ error: "Listing not found" });
-    return;
-  }
-  if (ownerId !== req.user!.id && req.user!.role !== "admin") {
-    res
-      .status(403)
-      .json({ error: "You don't have permission to delete this listing" });
-    return;
-  }
+router.delete(
+  "/:id",
+  requireAuth,
+  requireNotBanned,
+  async (req: AuthenticatedRequest, res) => {
+    const ownerId = await getListingOwnerId(paramId(req));
+    if (!ownerId) {
+      res.status(404).json({ error: "Listing not found" });
+      return;
+    }
+    if (ownerId !== req.user!.id && req.user!.role !== "admin") {
+      res
+        .status(403)
+        .json({ error: "You don't have permission to delete this listing" });
+      return;
+    }
 
-  await deleteListing(paramId(req));
-  res.status(204).send();
-});
+    await deleteListing(paramId(req));
+    res.status(204).send();
+  },
+);
 
 router.post(
   "/:id/reports",
   requireAuth,
+  requireNotBanned,
   async (req: AuthenticatedRequest, res) => {
     const { reason } = req.body ?? {};
     if (typeof reason !== "string" || !reason.trim()) {

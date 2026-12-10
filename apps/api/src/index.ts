@@ -1,5 +1,6 @@
 import "dotenv/config";
 import app from "./app.js";
+import { logStartupWarnings } from "./startupChecks.js";
 import { initWebSocketServer } from "./ws/server.js";
 
 const port = process.env.PORT ? Number(process.env.PORT) : 4000;
@@ -9,3 +10,5 @@ const server = app.listen(port, () => {
 });
 
 initWebSocketServer(server);
+
+void logStartupWarnings();

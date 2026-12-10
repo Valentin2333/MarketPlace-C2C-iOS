@@ -1,18 +1,18 @@
 import { OAuth2Client } from "google-auth-library";
+import { envList, envString } from "../config/env.js";
 
 let client: OAuth2Client | null = null;
-let cachedClientId: string | null = null;
 
-function getClient(): { client: OAuth2Client; clientId: string } {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  if (!clientId) {
-    throw new Error("GOOGLE_CLIENT_ID is not set");
-  }
-  if (!client || cachedClientId !== clientId) {
-    client = new OAuth2Client(clientId);
-    cachedClientId = clientId;
-  }
-  return { client, clientId };
+function getClient(): OAuth2Client {
+  if (!client) client = new OAuth2Client();
+  return client;
+}
+
+export function googleAudiences(): string[] {
+  const list = envList("GOOGLE_CLIENT_IDS");
+  if (list.length > 0) return list;
+  const single = envString("GOOGLE_CLIENT_ID");
+  return single ? [single] : [];
 }
 
 export interface GoogleIdentity {
@@ -26,14 +26,17 @@ export interface GoogleIdentity {
 export async function verifyGoogleIdToken(
   credential: string,
 ): Promise<GoogleIdentity> {
-  const { client, clientId } = getClient();
-  const ticket = await client.verifyIdToken({
+  const audience = googleAudiences();
+  if (audience.length === 0) {
+    throw new Error("GOOGLE_CLIENT_IDS or GOOGLE_CLIENT_ID must be set");
+  }
+  const ticket = await getClient().verifyIdToken({
     idToken: credential,
-    audience: clientId,
+    audience,
   });
 
   const payload = ticket.getPayload();
-  if (!payload || !payload.sub || !payload.email) {
+  if (!payload?.sub || !payload.email) {
     throw new Error("Google token is missing required fields");
   }
 

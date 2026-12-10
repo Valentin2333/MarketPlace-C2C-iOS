@@ -12,6 +12,9 @@
     "migrate": "tsx src/migrate.ts",
     "migrate:test": "tsx scripts/migrateTest.ts",
     "get-gmail-token": "tsx scripts/getGmailRefreshToken.ts",
+    "seed:categories": "tsx scripts/seedCategories.ts",
+    "demo:seed": "tsx scripts/seedDemo.ts",
+    "demo:reset": "tsx scripts/resetDemo.ts",
     "test": "tsx scripts/test.ts",
     "test:watch": "vitest",
     "test:local": "tsc -b ../../packages/shared && tsx scripts/testLocal.ts"
@@ -23,6 +26,7 @@
     "dotenv": "^16.4.5",
     "express": "^5.2.1",
     "express-rate-limit": "^8.6.1",
+    "file-type": "22.3.0",
     "google-auth-library": "^11.0.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^1.4.5-lts.1",

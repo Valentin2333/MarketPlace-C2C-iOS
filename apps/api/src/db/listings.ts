@@ -1,4 +1,5 @@
 import { pool } from "./pool.js";
+import { encodeCursor, type CursorKey } from "../http/cursor.js";
 
 export interface ListingImageRow {
   url: string;
@@ -36,16 +37,64 @@ export interface ListingFilters {
   city?: string;
   minPrice?: number;
   maxPrice?: number;
-  sort?: "newest" | "oldest" | "price_asc" | "price_desc";
+  sort?: ListingSort;
   limit?: number;
   offset?: number;
+  cursorMode?: boolean;
+  cursor?: CursorKey;
+  excludeSellersBlockedBy?: string;
+}
+
+export type ListingSort = "newest" | "oldest" | "price_asc" | "price_desc";
+
+export interface ListingsPage {
+  rows: ListingSummaryRow[];
+  total: number | null;
+  nextCursor?: string | null;
+}
+
+const ORDER_CLAUSES: Record<ListingSort, string> = {
+  newest: "ORDER BY l.created_at DESC, l.id DESC",
+  oldest: "ORDER BY l.created_at ASC, l.id ASC",
+  price_asc: "ORDER BY l.price ASC NULLS LAST, l.id ASC",
+  price_desc: "ORDER BY l.price DESC NULLS LAST, l.id DESC",
+};
+
+export function cursorValueKind(sort: ListingSort): "timestamp" | "number" {
+  return sort === "newest" || sort === "oldest" ? "timestamp" : "number";
+}
+
+function keysetCondition(
+  sort: ListingSort,
+  cursor: CursorKey,
+  addParam: (value: unknown) => string,
+): string {
+  const id = `${addParam(cursor.id)}::uuid`;
+  if (sort === "newest" || sort === "oldest") {
+    const ts = `${addParam(cursor.value)}::timestamptz`;
+    const op = sort === "newest" ? "<" : ">";
+    return `(l.created_at, l.id) ${op} (${ts}, ${id})`;
+  }
+  const op = sort === "price_asc" ? ">" : "<";
+  if (cursor.value === null) {
+    return `(l.price IS NULL AND l.id ${op} ${id})`;
+  }
+  const price = `${addParam(cursor.value)}::numeric`;
+  return `(l.price IS NULL OR l.price ${op} ${price} OR (l.price = ${price} AND l.id ${op} ${id}))`;
+}
+
+interface CursorColumns {
+  cursorTs: string;
+  cursorPrice: string | null;
 }
 
 export async function listListings(
   filters: ListingFilters,
-): Promise<{ rows: ListingSummaryRow[]; total: number | null }> {
+): Promise<ListingsPage> {
   const conditions: string[] = [];
   const params: unknown[] = [];
+  const sort: ListingSort = filters.sort ?? "newest";
+  const cursorMode = filters.cursorMode === true;
 
   function addParam(value: unknown): string {
     params.push(value);
@@ -60,7 +109,9 @@ export async function listListings(
 
   if (filters.ids) {
     if (filters.ids.length === 0) {
-      return { rows: [], total: 0 };
+      return cursorMode
+        ? { rows: [], total: 0, nextCursor: null }
+        : { rows: [], total: 0 };
     }
     conditions.push(`l.id = ANY(${addParam(filters.ids)})`);
   }
@@ -82,23 +133,31 @@ export async function listListings(
     conditions.push(`l.price <= ${addParam(filters.maxPrice)}`);
   }
 
+  if (filters.excludeSellersBlockedBy) {
+    conditions.push(
+      `NOT EXISTS (SELECT 1 FROM user_blocks ub WHERE ub.blocker_id = ${addParam(filters.excludeSellersBlockedBy)} AND ub.blocked_id = l.user_id)`,
+    );
+  }
+
+  const filterWhere = conditions.length
+    ? `WHERE ${conditions.join(" AND ")}`
+    : "";
+  const filterParams = [...params];
+
+  if (cursorMode && filters.cursor) {
+    conditions.push(keysetCondition(sort, filters.cursor, addParam));
+  }
   const whereClause = conditions.length
     ? `WHERE ${conditions.join(" AND ")}`
     : "";
 
-  const orderClause =
-    filters.sort === "oldest"
-      ? "ORDER BY l.created_at ASC"
-      : filters.sort === "price_asc"
-        ? "ORDER BY l.price ASC NULLS LAST"
-        : filters.sort === "price_desc"
-          ? "ORDER BY l.price DESC NULLS LAST"
-          : "ORDER BY l.created_at DESC";
-
   const limit = filters.limit ?? 1000;
-  const offset = filters.offset ?? 0;
-  const limitParam = addParam(limit);
+  const offset = cursorMode ? 0 : (filters.offset ?? 0);
+  const limitParam = addParam(cursorMode ? limit + 1 : limit);
   const offsetParam = addParam(offset);
+  const cursorColumns = cursorMode
+    ? `, to_json(l.created_at) #>> '{}' AS "cursorTs", l.price::text AS "cursorPrice"`
+    : "";
 
   const rowsResult = await pool.query(
     `SELECT l.id, l.title, l.price, l.city, l.created_at,
@@ -108,26 +167,49 @@ export async function listListings(
                 ORDER BY li.position
               ) FILTER (WHERE li.id IS NOT NULL),
               '[]'
-            ) AS images
+            ) AS images${cursorColumns}
      FROM listings l
      LEFT JOIN listing_images li ON li.listing_id = l.id
      ${whereClause}
      GROUP BY l.id
-     ${orderClause}
+     ${ORDER_CLAUSES[sort]}
      LIMIT ${limitParam} OFFSET ${offsetParam}`,
     params,
   );
 
   let total: number | null = null;
-  if (offset === 0) {
+  const firstPage = cursorMode ? !filters.cursor : offset === 0;
+  if (firstPage) {
     const countResult = await pool.query<{ count: string }>(
-      `SELECT COUNT(*) FROM listings l ${whereClause}`,
-      params.slice(0, params.length - 2),
+      `SELECT COUNT(*) FROM listings l ${filterWhere}`,
+      filterParams,
     );
     total = Number(countResult.rows[0].count);
   }
 
-  return { rows: rowsResult.rows as ListingSummaryRow[], total };
+  if (!cursorMode) {
+    return { rows: rowsResult.rows as ListingSummaryRow[], total };
+  }
+
+  const fetched = rowsResult.rows as (ListingSummaryRow & CursorColumns)[];
+  const hasMore = fetched.length > limit;
+  const pageRows = hasMore ? fetched.slice(0, limit) : fetched;
+  const last = pageRows[pageRows.length - 1];
+  const nextCursor =
+    hasMore && last
+      ? encodeCursor(sort, {
+          value:
+            cursorValueKind(sort) === "timestamp"
+              ? last.cursorTs
+              : last.cursorPrice,
+          id: last.id,
+        })
+      : null;
+  const rows = pageRows.map(
+    ({ cursorTs: _ts, cursorPrice: _price, ...row }) => row,
+  );
+
+  return { rows, total, nextCursor };
 }
 
 export async function getListingById(
