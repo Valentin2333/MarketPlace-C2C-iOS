@@ -201,6 +201,46 @@ test.describe("Browse and favorites", () => {
     await checkA11y();
   });
 
+  test("a toast has no close button and swipes away", async ({
+    page,
+    loginAs,
+  }, testInfo) => {
+    const listing = testInfo.project.name.endsWith("dark")
+      ? seeded("Free moving boxes")
+      : seeded("iPhone 14, 128 GB");
+    await loginAs("demo");
+    const shell = new MobileShell(page);
+    await shell.open(`/listings/${listing.id}`);
+    const add = page.getByRole("button", {
+      name: `Add to favorites, ${listing.title}`,
+    });
+    const remove = page.getByRole("button", {
+      name: `Remove from favorites, ${listing.title}`,
+    });
+    await expect(add.or(remove)).toBeVisible({ timeout: 15_000 });
+    if (await add.isVisible()) await add.click();
+    await expect(remove).toBeVisible({ timeout: 15_000 });
+    await shell.goToTab("Favorites");
+    await page
+      .getByRole("button", { name: `Remove from favorites, ${listing.title}` })
+      .click();
+    const toast = page.getByTestId("toast");
+    await expect(toast).toContainText("Removed from favorites.");
+    await expect(toast.getByRole("button", { name: "Dismiss" })).toHaveCount(0);
+    const box = await toast.boundingBox();
+    if (!box) throw new Error("toast has no box");
+    await page.mouse.move(box.x + 40, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 40, box.y + box.height / 2 + 40, {
+      steps: 5,
+    });
+    await page.mouse.move(box.x + 40, box.y + box.height / 2 + 120, {
+      steps: 5,
+    });
+    await page.mouse.up();
+    await expect(toast).toHaveCount(0, { timeout: 2_000 });
+  });
+
   test("favorite while signed out, log in, see it in Favorites, unfavorite", async ({
     page,
     api,

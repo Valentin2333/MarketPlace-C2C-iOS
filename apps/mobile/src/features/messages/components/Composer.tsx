@@ -1,3 +1,4 @@
+import { type ComponentRef, useLayoutEffect, useRef } from "react";
 import {
   Platform,
   TextInput,
@@ -6,7 +7,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColorTokens } from "@/theme";
-import { bottomBarClearance, IconButton, Text } from "@/ui";
+import { IconButton, Text, useWebTabBarTop } from "@/ui";
 import { copy } from "../copy";
 
 export type ComposerProps = {
@@ -25,6 +26,28 @@ type WebKeyPress = TextInputKeyPressEvent["nativeEvent"] & {
 
 const MAX_LINES = 5;
 const BODY_LINE_HEIGHT = 22;
+const VERTICAL_PADDING = 20;
+const MIN_HEIGHT = 44;
+const MAX_HEIGHT = BODY_LINE_HEIGHT * MAX_LINES + VERTICAL_PADDING;
+const WEB_GAP_ABOVE_TAB_BAR = 12;
+
+function useWebAutoHeight() {
+  const ref = useRef<ComponentRef<typeof TextInput>>(null);
+  useLayoutEffect(() => {
+    if (Platform.OS !== "web") return;
+    const element = ref.current as unknown as HTMLTextAreaElement | null;
+    if (!element?.style) return;
+    element.style.height = "0px";
+    const next = Math.min(
+      MAX_HEIGHT,
+      Math.max(MIN_HEIGHT, element.scrollHeight),
+    );
+    element.style.height = `${next}px`;
+    element.style.overflowY =
+      element.scrollHeight > MAX_HEIGHT ? "auto" : "hidden";
+  });
+  return ref;
+}
 
 export function Composer({
   value,
@@ -36,10 +59,12 @@ export function Composer({
 }: ComposerProps) {
   const tokens = useColorTokens();
   const insets = useSafeAreaInsets();
+  const webTabBarTop = useWebTabBarTop();
+  const inputRef = useWebAutoHeight();
   const canSend = !disabled && value.trim().length > 0;
   const bottomPadding =
     Platform.OS === "web"
-      ? bottomBarClearance - 16
+      ? webTabBarTop + WEB_GAP_ABOVE_TAB_BAR
       : keyboardVisible
         ? 8
         : Math.max(insets.bottom, 8);
@@ -72,6 +97,7 @@ export function Composer({
       ) : null}
       <View className="flex-row items-end gap-2">
         <TextInput
+          ref={inputRef}
           testID="composer-input"
           value={value}
           onChangeText={onChangeText}
@@ -85,7 +111,7 @@ export function Composer({
           accessibilityLabel={copy.composerLabel}
           accessibilityState={{ disabled }}
           maxLength={2000}
-          style={{ maxHeight: BODY_LINE_HEIGHT * MAX_LINES + 20 }}
+          style={{ maxHeight: MAX_HEIGHT }}
           className="min-h-11 flex-1 rounded-2xl border border-border bg-bg px-4 py-2.5 text-body text-label web:outline-none web:focus-visible:border-tint"
         />
         <IconButton

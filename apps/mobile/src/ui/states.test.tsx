@@ -276,18 +276,30 @@ describe("Toasts and confirm", () => {
     expect(screen.queryByText("Removed from favorites.")).toBeNull();
   });
 
-  it("gives a toast with an action its own dismiss button", async () => {
-    const onUndo = jest.fn();
-    await renderToastHost();
-    await act(async () => {
-      showToast({
-        message: "Listing hidden.",
-        action: { label: "Undo", onPress: onUndo },
+  it("shows no close button and hides the toast after five seconds", async () => {
+    jest.useFakeTimers();
+    try {
+      const onUndo = jest.fn();
+      await renderToastHost();
+      await act(async () => {
+        showToast({
+          message: "Listing hidden.",
+          action: { label: "Undo", onPress: onUndo },
+        });
       });
-    });
-    await fireEvent.press(screen.getByRole("button", { name: "Dismiss" }));
-    expect(onUndo).not.toHaveBeenCalled();
-    expect(screen.queryByText("Listing hidden.")).toBeNull();
+      expect(screen.queryByRole("button", { name: "Dismiss" })).toBeNull();
+      await act(async () => {
+        jest.advanceTimersByTime(4900);
+      });
+      expect(screen.getByText("Listing hidden.")).toBeOnTheScreen();
+      await act(async () => {
+        jest.advanceTimersByTime(200);
+      });
+      expect(screen.queryByText("Listing hidden.")).toBeNull();
+      expect(onUndo).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("resolves confirm through the native alert", async () => {

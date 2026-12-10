@@ -62,6 +62,7 @@ export {
 } from "./errorKinds";
 export { appFonts } from "./fonts";
 export { GlassSurface, type GlassSurfaceProps } from "./GlassSurface";
+export { HeaderAction, type HeaderActionProps } from "./HeaderAction";
 export { HeartButton } from "./HeartButton";
 export type { HeartButtonProps } from "./HeartButton.types";
 export { Icon } from "./Icon";
@@ -128,11 +129,12 @@ export {
   resolveQueryView,
 } from "./QueryState";
 export {
-  bottomBarClearance,
   KeyboardScreen,
   type KeyboardScreenProps,
   ScreenScroll,
   type ScreenScrollProps,
+  useBottomBarClearance,
+  useWebTabBarTop,
 } from "./Screen";
 export { SearchField, type SearchFieldProps } from "./SearchField";
 export {

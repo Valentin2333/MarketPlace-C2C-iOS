@@ -17,5 +17,4 @@ input:-webkit-autofill {
 
 textarea {
   resize: none;
-  field-sizing: content;
 }

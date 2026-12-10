@@ -1,5 +1,5 @@
-import { useEffect, useSyncExternalStore } from "react";
-import { Platform, View } from "react-native";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { Animated, PanResponder, Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { announce, useScreenReaderEnabled } from "@/platform/a11y";
 import { haptics } from "@/platform/haptics";
@@ -20,6 +20,66 @@ import { ToastLayer } from "./ToastLayer";
 
 const NATIVE_TAB_BAR_CLEARANCE = 64;
 const DEFAULT_DISMISS_LABEL = "Dismiss";
+const SWIPE_DISTANCE = 48;
+const SWIPE_VELOCITY = 0.5;
+const DRAG_START = 8;
+
+function useSwipeToDismiss(onDismiss: () => void) {
+  const drag = useRef(new Animated.ValueXY()).current;
+  const dismissRef = useRef(onDismiss);
+  dismissRef.current = onDismiss;
+  const responder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gesture) =>
+        Math.abs(gesture.dx) > DRAG_START || gesture.dy > DRAG_START,
+      onPanResponderMove: (_, gesture) => {
+        const horizontal = Math.abs(gesture.dx) > Math.abs(gesture.dy);
+        drag.setValue(
+          horizontal
+            ? { x: gesture.dx, y: 0 }
+            : { x: 0, y: Math.max(0, gesture.dy) },
+        );
+      },
+      onPanResponderRelease: (_, gesture) => {
+        const horizontal = Math.abs(gesture.dx) > Math.abs(gesture.dy);
+        const distance = horizontal ? Math.abs(gesture.dx) : gesture.dy;
+        const velocity = horizontal ? Math.abs(gesture.vx) : gesture.vy;
+        if (distance > SWIPE_DISTANCE || velocity > SWIPE_VELOCITY) {
+          Animated.timing(drag, {
+            toValue: horizontal
+              ? { x: Math.sign(gesture.dx) * 500, y: 0 }
+              : { x: 0, y: 200 },
+            duration: 160,
+            useNativeDriver: Platform.OS !== "web",
+          }).start(() => dismissRef.current());
+          return;
+        }
+        Animated.spring(drag, {
+          toValue: { x: 0, y: 0 },
+          useNativeDriver: Platform.OS !== "web",
+        }).start();
+      },
+      onPanResponderTerminate: () => {
+        Animated.spring(drag, {
+          toValue: { x: 0, y: 0 },
+          useNativeDriver: Platform.OS !== "web",
+        }).start();
+      },
+    }),
+  ).current;
+  const opacity = drag.x.interpolate({
+    inputRange: [-200, 0, 200],
+    outputRange: [0, 1, 0],
+    extrapolate: "clamp",
+  });
+  return {
+    handlers: responder.panHandlers,
+    style: {
+      opacity,
+      transform: [{ translateX: drag.x }, { translateY: drag.y }],
+    },
+  };
+}
 
 const toneIcon: Record<
   ToastTone,
@@ -40,6 +100,7 @@ function ToastView({
 }) {
   const persistent = Boolean(toast.action) && screenReader;
   const tone = toneIcon[toast.tone ?? "neutral"];
+  const swipe = useSwipeToDismiss(() => overlayStore.removeToast(toast.id));
 
   useEffect(() => {
     announce(
@@ -59,32 +120,40 @@ function ToastView({
   }, [toast, persistent]);
 
   return (
-    <ToastFrame className="w-full max-w-[440px] flex-row items-center gap-1 rounded-2xl border border-separator bg-elevated py-2 pr-1 pl-4 shadow-lg">
-      {tone ? <Icon name={tone.icon} size={18} color={tone.color} /> : null}
-      <Text variant="subheadline" className="flex-1 py-1.5 pl-2">
-        {toast.message}
-      </Text>
-      {toast.action ? (
-        <>
-          <Button
-            label={toast.action.label}
-            variant="plain"
-            size="small"
-            onPress={() => {
-              overlayStore.removeToast(toast.id);
-              toast.action?.onPress();
-            }}
-          />
-          <IconButton
-            icon="close"
-            accessibilityLabel={toast.dismissLabel ?? DEFAULT_DISMISS_LABEL}
-            size={44}
-            color="labelSecondary"
-            onPress={() => overlayStore.removeToast(toast.id)}
-          />
-        </>
-      ) : null}
-    </ToastFrame>
+    <Animated.View
+      testID="toast"
+      style={[{ width: "100%", maxWidth: 440 }, swipe.style]}
+      {...swipe.handlers}
+    >
+      <ToastFrame className="w-full select-none flex-row items-center gap-1 rounded-2xl border border-separator bg-elevated py-2 pr-2 pl-4 shadow-lg">
+        {tone ? <Icon name={tone.icon} size={18} color={tone.color} /> : null}
+        <Text variant="subheadline" className="flex-1 py-1.5 pl-2">
+          {toast.message}
+        </Text>
+        {toast.action ? (
+          <>
+            <Button
+              label={toast.action.label}
+              variant="plain"
+              size="small"
+              onPress={() => {
+                overlayStore.removeToast(toast.id);
+                toast.action?.onPress();
+              }}
+            />
+            {persistent ? (
+              <IconButton
+                icon="close"
+                accessibilityLabel={toast.dismissLabel ?? DEFAULT_DISMISS_LABEL}
+                size={44}
+                color="labelSecondary"
+                onPress={() => overlayStore.removeToast(toast.id)}
+              />
+            ) : null}
+          </>
+        ) : null}
+      </ToastFrame>
+    </Animated.View>
   );
 }
 

@@ -408,7 +408,7 @@ function ThreadView({ listingId, otherId }: ThreadRouteParams) {
                   onRetry={controller.query.loadOlder}
                 />
               }
-              contentContainerClassName="pb-2"
+              contentContainerClassName="pt-4 pb-2"
               className="flex-1"
             />
           )}
