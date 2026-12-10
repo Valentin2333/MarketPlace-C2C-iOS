@@ -1,10 +1,8 @@
-import { MessageScreen } from "@/ui";
+import { useLocalSearchParams } from "expo-router";
+import { RegisterScreen } from "@/features/auth";
+import { parseReturnTo } from "@/features/session";
 
 export default function RegisterRoute() {
-  return (
-    <MessageScreen
-      title="Create account"
-      body="Creating an account is coming soon. You can keep browsing listings meanwhile."
-    />
-  );
+  const params = useLocalSearchParams();
+  return <RegisterScreen returnTo={parseReturnTo(params.returnTo)} />;
 }
