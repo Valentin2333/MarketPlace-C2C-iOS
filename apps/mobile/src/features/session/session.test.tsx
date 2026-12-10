@@ -21,6 +21,7 @@ import { SessionProvider } from "./components/SessionProvider";
 import { SignedInOnly } from "./components/SignedInOnly";
 import { useRequireAuth } from "./hooks/useRequireAuth";
 import { useSession, useSessionReady } from "./hooks/useSession";
+import { setCurrentPath } from "./model/currentPath";
 import { resetSessionStore, sessionStore } from "./model/sessionStore";
 
 const mockPush = jest.fn();
@@ -75,6 +76,7 @@ afterEach(() => app.data.queryClient.clear());
 
 describe("useRequireAuth", () => {
   it("routes a guest to login with the current path as returnTo", async () => {
+    setCurrentPath(mockPathname);
     sessionStore.setState({ status: "signedOut" });
     const { result } = await renderHook(() => useRequireAuth());
 

@@ -1,5 +1,6 @@
-import { usePathname, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useCallback } from "react";
+import { getCurrentPath } from "../model/currentPath";
 import {
   LOGIN_PATH,
   parseReturnTo,
@@ -27,18 +28,18 @@ function settledStatus(): Promise<SessionStatus> {
 
 export function useRequireAuth(): RequireAuth {
   const router = useRouter();
-  const pathname = usePathname();
   return useCallback(
     async (options = {}) => {
       const status = await settledStatus();
       if (status === "signedIn") return true;
       if (status === "signedOut") {
         const returnTo =
-          parseReturnTo(options.returnTo) ?? returnToOrDefault(pathname);
+          parseReturnTo(options.returnTo) ??
+          returnToOrDefault(getCurrentPath());
         router.push({ pathname: LOGIN_PATH, params: { returnTo } });
       }
       return false;
     },
-    [router, pathname],
+    [router],
   );
 }

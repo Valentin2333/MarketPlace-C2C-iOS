@@ -4,6 +4,7 @@ import { useStore } from "zustand";
 import { useAppData, useRealtimeLifecycle } from "@/data";
 import { subscribeToAppState } from "@/platform/app-state";
 import { showToast } from "@/ui";
+import { setCurrentPath } from "../model/currentPath";
 import { LOGIN_PATH, returnToOrDefault } from "../model/returnTo";
 import { setActiveSessionController } from "../model/runtime";
 import { createSessionController } from "../model/sessionController";
@@ -22,6 +23,10 @@ function SessionNotices() {
   const notice = useStore(sessionStore, (state) => state.notice);
   const router = useRouter();
   const pathname = usePathname();
+
+  useEffect(() => {
+    setCurrentPath(pathname);
+  }, [pathname]);
 
   useEffect(() => {
     if (notice !== "expired") return;
