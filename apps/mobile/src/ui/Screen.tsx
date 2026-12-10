@@ -1,16 +1,32 @@
-import type { ComponentRef, ReactNode, Ref } from "react";
+import { type ComponentRef, type ReactNode, type Ref, useContext } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   type ScrollViewProps,
 } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { WEB_TAB_BAR_HEIGHT } from "@/theme";
 import { cx } from "./cx";
 import { PullToRefresh } from "./PullToRefresh";
 
-export const bottomBarClearance =
-  Platform.OS === "web" ? WEB_TAB_BAR_HEIGHT + 24 : 24;
+const WEB_TAB_BAR_MIN_BOTTOM = 12;
+const NATIVE_CLEARANCE = 24;
+const WEB_CLEARANCE_GAP = 24;
+
+export function useWebTabBarTop(): number {
+  const insets = useContext(SafeAreaInsetsContext);
+  return (
+    WEB_TAB_BAR_HEIGHT + Math.max(WEB_TAB_BAR_MIN_BOTTOM, insets?.bottom ?? 0)
+  );
+}
+
+export function useBottomBarClearance(): number {
+  const tabBarTop = useWebTabBarTop();
+  return Platform.OS === "web"
+    ? tabBarTop + WEB_CLEARANCE_GAP
+    : NATIVE_CLEARANCE;
+}
 
 export type ScreenScrollProps = Omit<ScrollViewProps, "refreshControl"> & {
   children: ReactNode;
@@ -30,6 +46,7 @@ export function ScreenScroll({
   contentContainerStyle,
   ...props
 }: ScreenScrollProps) {
+  const bottomBarClearance = useBottomBarClearance();
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"

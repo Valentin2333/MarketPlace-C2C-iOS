@@ -8,7 +8,6 @@ import { useRequireAuth, useSession } from "@/features/session";
 import { useIsOnline } from "@/platform/network";
 import {
   Button,
-  bottomBarClearance,
   Card,
   EmptyState,
   Icon,
@@ -18,6 +17,7 @@ import {
   SectionHeader,
   SkeletonList,
   Text,
+  useBottomBarClearance,
 } from "@/ui";
 import { MyListingRow } from "../components/MyListingRow";
 import { userListingImageUrls } from "../hooks/serverImages";
@@ -201,6 +201,7 @@ function ListingList({
   onEndReached,
   loadingMore,
 }: ListingListProps) {
+  const bottomBarClearance = useBottomBarClearance();
   const count = total ?? listings.length;
   const listHeader = useMemo(
     () => (

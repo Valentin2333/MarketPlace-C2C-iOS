@@ -11,7 +11,7 @@ import { useColorTokens, WEB_PHONE_COLUMN } from "@/theme";
 import { Button } from "./Button";
 import { ListingGridSkeleton } from "./ListingCard";
 import { PullToRefresh } from "./PullToRefresh";
-import { bottomBarClearance } from "./Screen";
+import { useBottomBarClearance } from "./Screen";
 import { Text } from "./Text";
 
 export function gridColumns(width: number, accessibilitySize: boolean): number {
@@ -61,6 +61,7 @@ export function ListingGrid<T>({
   columns,
   testID,
 }: ListingGridProps<T>) {
+  const bottomBarClearance = useBottomBarClearance();
   const tokens = useColorTokens();
   const window = useWindowDimensions();
   const [measured, setMeasured] = useState<number | null>(null);

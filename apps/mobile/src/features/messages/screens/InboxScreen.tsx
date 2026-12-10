@@ -4,11 +4,11 @@ import { useCallback, useRef, useState } from "react";
 import { FlatList, type ListRenderItem, View } from "react-native";
 import { REGISTER_PATH, useRequireAuth, useSession } from "@/features/session";
 import {
-  bottomBarClearance,
   deviceLocale,
   EmptyState,
   PullToRefresh,
   QueryState,
+  useBottomBarClearance,
 } from "@/ui";
 import { ConversationRow } from "../components/ConversationRow";
 import {
@@ -60,6 +60,7 @@ function GuestInbox() {
 }
 
 function SignedInInbox() {
+  const bottomBarClearance = useBottomBarClearance();
   const router = useRouter();
   const [focused, setFocused] = useState(false);
   const query = useConversationList({ focused });
