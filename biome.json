@@ -14,7 +14,8 @@
       "!**/.expo",
       "!**/.turbo",
       "!**/coverage",
-      "!**/.claude"
+      "!**/.claude",
+      "!apps/mobile/src/theme/theme.generated.css"
     ]
   },
   "formatter": {
