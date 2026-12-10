@@ -416,15 +416,44 @@ Numbering follows `MIGRATION_PLAN.md` §7 (blocking 0007, message reports 0008, 
 
 The five files now exist in `apps/api/migrations/` with the SQL shown below, minus the comments (the repo has a no-comments rule). They have been applied **only** to the throwaway embedded Postgres used by `pnpm --filter @marketplace/api test:local`. No shared, remote or Neon database has been touched. Each one is additive, so none of them runs a `DROP`, `DELETE`, `UPDATE` or type change.
 
-To roll one back, run its SQL by hand and then `DELETE FROM schema_migrations WHERE filename = '<file>';`. Turn the matching flag off **before** rolling back.
+To roll one back:
+1. Turn the matching flag off.
+2. Run the rollback SQL from the table by hand.
+3. Run `DELETE FROM schema_migrations WHERE filename = '<file>';`.
+4. **Restart the API.** It caches its column and table checks (`hasColumn` and `hasTable`) for the life of the process. Until it restarts, it would keep using a column or table that no longer exists.
 
 | File | What it does | Code behaviour if not applied | Rollback (owner runs manually) | Status |
 |---|---|---|---|---|
-| `0007_user_blocks.sql` | New `user_blocks` table, with a PK `(blocker_id, blocked_id)`, a no-self-block CHECK, a `blocked_id` index and cascades on user delete | Keep `USER_BLOCKING_ENABLED` off; the code then never queries the table | `DROP TABLE IF EXISTS user_blocks;` | **Awaiting owner review** |
-| `0008_message_reports.sql` | New `message_reports` table, with a reason CHECK, a body snapshot, `SET NULL` on message, listing and sender delete, a unique `(message_id, reporter_id)`, and indexes on reporter and on open reports | Keep `MESSAGE_REPORTS_ENABLED` off; the code then never queries the table | `DROP TABLE IF EXISTS message_reports;` (discards the stored reports) | **Awaiting owner review** |
+| `0007_user_blocks.sql` | New `user_blocks` table, with a PK `(blocker_id, blocked_id)`, a no-self-block CHECK, a `blocked_id` index and cascades on user delete | The feature stays off even with `USER_BLOCKING_ENABLED=true` (cached `hasTable` check), and a `[startup]` warning is logged | `DROP TABLE IF EXISTS user_blocks;` | **Awaiting owner review** |
+| `0008_message_reports.sql` | New `message_reports` table, with a reason CHECK, a body snapshot, `SET NULL` on message, listing and sender delete, a unique `(message_id, reporter_id)`, and indexes on reporter and on open reports | The feature stays off even with `MESSAGE_REPORTS_ENABLED=true` (cached `hasTable` check), and a `[startup]` warning is logged | `DROP TABLE IF EXISTS message_reports;` (discards the stored reports) | **Awaiting owner review** |
 | `0009_sign_in_with_apple.sql` | Nullable `users.apple_id text UNIQUE`, plus a new `apple_credentials` table (AES-256-GCM ciphertext of Apple's refresh token, cascades on user delete) | `POST /auth/apple` returns 404, because it is gated on the flag **and** on the column existing | `DROP TABLE IF EXISTS apple_credentials; ALTER TABLE users DROP COLUMN IF EXISTS apple_id;` Apple-only users have no password, so they can no longer sign in afterwards | **Awaiting owner review** |
 | `0010_pagination_indexes.sql` | Three btree indexes: partial `(created_at, id)` and `(price, id)` on active listings, and `(listing_id, created_at, id)` on messages | Works without it; it only affects performance | `DROP INDEX IF EXISTS listings_active_created_id_idx, listings_active_price_id_idx, messages_listing_created_id_idx;` | **Awaiting owner review** |
 | `0011_refresh_token_revoked_reason.sql` | Nullable `refresh_tokens.revoked_reason` with a CHECK on the 6 reasons (including `account_linked`); existing rows stay NULL | Refresh falls back to today's behaviour: SELECT then UPDATE, with no grace window (detected through `information_schema`) | `ALTER TABLE refresh_tokens DROP COLUMN IF EXISTS revoked_reason;` | **Awaiting owner review** |
+
+### 6.2 Decisions from the backend security review (2026-12-10)
+
+These record the reviewer's decisions on the open questions raised when the backend work was handed over.
+
+1. **Apple, existing unverified email:** this stays a 409, and nothing is linked. The account is now resolved **before** Apple's code exchange, so a 409 never mints an Apple refresh token. Apple's errors map as follows:
+   - `invalid_grant`, or any other 4xx from the token endpoint: 401 "Invalid Apple credential".
+   - A network failure or a 5xx: 502.
+2. **Google link revoke reason:** `account_linked` is added to the 0011 `revoked_reason` CHECK. The BC-20 Google link uses it. This was safe because 0011 is not applied to any shared database.
+3. **Refresh grace replay:** a replay inside the 10 s grace window succeeds. This is accepted as part of BC-21 for v1, and `REFRESH_ROTATION_GRACE_SECONDS` stays at 10. Refresh-token families with reuse detection are on the roadmap as R-08.
+4. **WebSocket:**
+   - The API's own `http://` host stays allowed as an origin.
+   - `strict=1` without a token still connects anonymously, as BC-06 specifies. Such a socket gets only public events (`listing:new`). A test asserts that it never receives `message:new`, `message:read` or `report:new`.
+5. **Google `azp`:** it is not checked, and the reviewer accepted that.
+6. **`FRONTEND_ORIGIN`:** if it, `CORS_ORIGINS` and `CORS_ORIGIN_REGEX` are all unset, every browser origin is denied, as before. The API now logs a `[startup]` warning in that case, and the apps/api README notes the behaviour change.
+7. **Content filter:** ambiguous terms are out of the built-in list: pistol, shotgun, silencer, counterfeit and kill-phrases (`pipe` was never in it). The README lists them as suggested `CONTENT_FILTER_EXTRA_TERMS` for the owner to decide on.
+
+Other review fixes on the same branch:
+- **Uploads:** the server sniffs magic bytes with `file-type`. Only JPEG, PNG, WebP, HEIC/HEIF and GIF are accepted, and the key extension and `ContentType` come from the sniffed type. SVG gets 415 `UNSUPPORTED_IMAGE_TYPE`, and a declared type that doesn't match the bytes gets 415 `IMAGE_TYPE_MISMATCH`.
+- **`CORS_ORIGIN_REGEX`:** it is compiled as `^(?:inner)$`, so every branch of an alternation is anchored.
+- **Feature tables:** blocking and message reports also need their table to exist, through a cached `hasTable` check. Without it the feature stays off, and the API logs a startup warning.
+- **Message reports:** only the receiver of a message may report it; the sender gets 403 `NOT_MESSAGE_RECEIVER`.
+- **Demo scripts:** they refuse `host` or `hostaddr` in the URL query string, and they refuse when `PGHOST` or `PGHOSTADDR` is set.
+- **Blocked pairs:** `message:read` is not sent across a blocked pair.
+- **Errors and cursors:** pg errors 22007 and 22008 map to 400. Cursor timestamps must be strict ISO 8601 values that round-trip.
 
 ### `0007_user_blocks.sql` (BC-22)
 
