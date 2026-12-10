@@ -312,6 +312,47 @@ describe("Thread blocking", () => {
     );
     expect(screen.getByLabelText("Message").props.editable).not.toBe(false);
   });
+
+  it("restores the composer after a USER_BLOCKED refusal once the user is unblocked", async () => {
+    let blocked = false;
+    await renderThread(
+      { userBlocking: true },
+      {
+        [`POST ${threadPath}`]: {
+          status: 403,
+          body: {
+            error: "You can't message this user.",
+            code: "USER_BLOCKED",
+          },
+        },
+        "GET /users/me/blocks": () => ({
+          status: 200,
+          body: { users: blocked ? [blockedEntry] : [] },
+        }),
+        [`POST /users/${otherId}/block`]: () => {
+          blocked = true;
+          return { status: 204 };
+        },
+        [`DELETE /users/${otherId}/block`]: () => {
+          blocked = false;
+          return { status: 204 };
+        },
+      },
+    );
+    await fireEvent.changeText(screen.getByLabelText("Message"), "Hi");
+    await fireEvent.press(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByTestId("blocked-banner")).toBeOnTheScreen();
+
+    await choose(await headerMenu(), "Block user");
+    await waitFor(async () => {
+      expect(labels(await headerMenu())).toContain("Unblock");
+    });
+    await choose(await headerMenu(), "Unblock");
+    await waitFor(() =>
+      expect(screen.queryByTestId("blocked-banner")).toBeNull(),
+    );
+    expect(screen.getByLabelText("Message").props.editable).not.toBe(false);
+  });
 });
 
 describe("Inbox long-press blocking", () => {
