@@ -49,10 +49,12 @@ function RootLayout() {
   const fontsReady = useAppFonts();
   const [sessionReady, setSessionReady] = useState(false);
   const onSessionReady = useCallback(() => setSessionReady(true), []);
+  const [appearanceReady, setAppearanceReady] = useState(false);
+  const onAppearanceReady = useCallback(() => setAppearanceReady(true), []);
 
   useEffect(() => {
-    if (fontsReady && sessionReady) hideSplash();
-  }, [fontsReady, sessionReady]);
+    if (fontsReady && sessionReady && appearanceReady) hideSplash();
+  }, [fontsReady, sessionReady, appearanceReady]);
 
   useEffect(() => {
     const timer = setTimeout(hideSplash, SPLASH_MAX_MS);
@@ -67,7 +69,7 @@ function RootLayout() {
         <ThemeProvider value={navigationTheme(scheme)}>
           <UIProvider describeError={describeApiError}>
             <SessionProvider onReady={onSessionReady}>
-              <AppearanceSync />
+              <AppearanceSync onReady={onAppearanceReady} />
               <SessionGate>
                 <Stack screenOptions={{ headerShown: false }}>
                   <Stack.Screen name="(tabs)" />

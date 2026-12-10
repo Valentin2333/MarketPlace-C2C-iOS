@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { haptics } from "@/platform/haptics";
 import { keyValueStorage } from "@/platform/storage";
 import type { Appearance } from "@/theme";
@@ -21,9 +21,13 @@ export function useAppearance(): [Appearance, (next: Appearance) => void] {
   return [appearance, change];
 }
 
-export function AppearanceSync() {
+export type AppearanceSyncProps = { onReady?: () => void };
+
+export function AppearanceSync({ onReady }: AppearanceSyncProps) {
+  const ready = useRef(onReady);
+  ready.current = onReady;
   useEffect(() => {
-    void restoreAppearance(keyValueStorage);
+    void restoreAppearance(keyValueStorage).finally(() => ready.current?.());
   }, []);
   return null;
 }
