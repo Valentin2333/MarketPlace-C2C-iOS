@@ -17,6 +17,8 @@ export const authCopy = {
   emailNotSent:
     "Your account was created, but we couldn't send the email. Tap Resend.",
   turnstileWait: "Please wait for the human verification to finish.",
+  turnstileUnavailable:
+    "Human verification isn't available right now, so you can't continue. Please try again later.",
   turnstileFailed: "Verification failed. Please try again.",
   turnstileUnreachable:
     "Couldn't reach the verification service. Please try again.",

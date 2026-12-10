@@ -27,7 +27,7 @@ import {
   turnstileMessage,
 } from "../model/errors";
 import { fieldMessage } from "../model/forms";
-import { TurnstileField } from "../turnstile/TurnstileField";
+import { TurnstileSlot } from "../turnstile/TurnstileSlot";
 
 export type LoginScreenProps = {
   returnTo: string | null;
@@ -116,6 +116,11 @@ export function LoginScreen({ returnTo, email }: LoginScreenProps) {
   const onSubmit = handleSubmit(
     async (values) => {
       setNotice(null);
+      if (turnstile.unavailable) {
+        haptics.notify("error");
+        setNotice({ tone: "danger", message: authCopy.turnstileUnavailable });
+        return;
+      }
       if (turnstile.waiting) {
         haptics.notify("error");
         setNotice({ tone: "warning", message: authCopy.turnstileWait });
@@ -202,16 +207,12 @@ export function LoginScreen({ returnTo, email }: LoginScreenProps) {
           />
         )}
       />
-      {turnstile.required && turnstile.siteKey ? (
-        <TurnstileField
-          siteKey={turnstile.siteKey}
-          resetSignal={turnstile.resetSignal}
-          onToken={turnstile.setToken}
-          onError={() =>
-            setNotice({ tone: "danger", message: authCopy.turnstileFailed })
-          }
-        />
-      ) : null}
+      <TurnstileSlot
+        gate={turnstile}
+        onError={() =>
+          setNotice({ tone: "danger", message: authCopy.turnstileFailed })
+        }
+      />
       <Button
         label={
           countdown.active
@@ -221,7 +222,7 @@ export function LoginScreen({ returnTo, email }: LoginScreenProps) {
         size="large"
         fullWidth
         loading={busy}
-        disabled={!online || countdown.active}
+        disabled={!online || countdown.active || turnstile.unavailable}
         onPress={() => void onSubmit()}
         testID="login-submit"
       />

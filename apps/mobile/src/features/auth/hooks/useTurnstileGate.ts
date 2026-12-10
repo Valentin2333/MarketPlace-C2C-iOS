@@ -7,6 +7,7 @@ export type TurnstileGate = TurnstileSettings & {
   token: string | null;
   resetSignal: number;
   waiting: boolean;
+  unavailable: boolean;
   setToken(token: string | null): void;
   reset(): void;
 };
@@ -27,6 +28,7 @@ export function useTurnstileGate(): TurnstileGate {
     token,
     resetSignal,
     waiting: settings.required && settings.siteKey !== null && token === null,
+    unavailable: settings.required && settings.siteKey === null,
     setToken,
     reset,
   };

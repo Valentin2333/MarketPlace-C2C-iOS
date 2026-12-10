@@ -28,7 +28,7 @@ import {
   turnstileMessage,
 } from "../model/errors";
 import { fieldMessage } from "../model/forms";
-import { TurnstileField } from "../turnstile/TurnstileField";
+import { TurnstileSlot } from "../turnstile/TurnstileSlot";
 
 export type RegisterScreenProps = {
   returnTo: string | null;
@@ -80,6 +80,11 @@ export function RegisterScreen({ returnTo }: RegisterScreenProps) {
   const onSubmit = handleSubmit(
     async (values) => {
       setNotice(null);
+      if (turnstile.unavailable) {
+        haptics.notify("error");
+        setNotice({ tone: "danger", message: authCopy.turnstileUnavailable });
+        return;
+      }
       if (turnstile.waiting) {
         haptics.notify("error");
         setNotice({ tone: "warning", message: authCopy.turnstileWait });
@@ -225,16 +230,12 @@ export function RegisterScreen({ returnTo }: RegisterScreenProps) {
         autoComplete: "new-password",
         autoCapitalize: "none",
       })}
-      {turnstile.required && turnstile.siteKey ? (
-        <TurnstileField
-          siteKey={turnstile.siteKey}
-          resetSignal={turnstile.resetSignal}
-          onToken={turnstile.setToken}
-          onError={() =>
-            setNotice({ tone: "danger", message: authCopy.turnstileFailed })
-          }
-        />
-      ) : null}
+      <TurnstileSlot
+        gate={turnstile}
+        onError={() =>
+          setNotice({ tone: "danger", message: authCopy.turnstileFailed })
+        }
+      />
       <View className="gap-1">
         <Text variant="footnote" tone="secondary">
           {authCopy.agree}
@@ -263,7 +264,7 @@ export function RegisterScreen({ returnTo }: RegisterScreenProps) {
         size="large"
         fullWidth
         loading={busy}
-        disabled={!online || countdown.active}
+        disabled={!online || countdown.active || turnstile.unavailable}
         onPress={() => void onSubmit()}
         testID="register-submit"
       />
