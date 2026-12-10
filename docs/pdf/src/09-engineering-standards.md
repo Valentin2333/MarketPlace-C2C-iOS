@@ -149,8 +149,8 @@ stateDiagram-v2
 |---|---|
 | Secrets | Never in the repository or in `EXPO_PUBLIC_*` variables; stored in Render, Vercel, EAS and GitHub secret stores; rotation runbook in `environments.md` |
 | Accounts | Two-factor authentication on every vendor account; least privilege (for example App Manager rather than Admin in App Store Connect) |
-| Dependencies | Renovate with a 24-hour minimum release age; `pnpm audit` in CI; pnpm 12 blocks dependency build scripts unless allow-listed [S160](99-sources.md#s160) |
-| Standard | Annual review against OWASP MASVS [S155](99-sources.md#s155) (chapter 3) |
+| Dependencies | Renovate with a 24-hour minimum release age; `pnpm audit` in CI; pnpm 12 blocks dependency build scripts unless allow-listed [S155](99-sources.md#s155) |
+| Standard | Annual review against OWASP MASVS [S151](99-sources.md#s151) (chapter 3) |
 | Personal data | No tokens, emails, passwords or message text in logs or crash reports |
 | Production data | Never copied to local machines or the demo |
 
@@ -183,4 +183,4 @@ After every SEV 1 or SEV 2: a short blameless post-incident review within five w
 | 5. Read | This PDF, `docs/architecture/README.md` and the ADR index |
 | 6. First task | A small, reviewed change that touches tests and docs |
 | 7. Access | Expo and Sentry invitations; Apple TestFlight access when the account exists |
-| 8. iPhone builds | Through EAS: development builds on a device need the paid Apple account; simulator builds do not [S82](99-sources.md#s82) |
+| 8. iPhone builds | Through EAS: development builds on a device need the paid Apple account; simulator builds do not [S81](99-sources.md#s81) |

@@ -1,0 +1,25 @@
+{
+  "name": "@marketplace/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Playwright end-to-end tests against the Expo web export and the web app, on a local API with embedded Postgres. Maestro flows for later iOS runs.",
+  "scripts": {
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "e2e:smoke": "playwright test --grep @smoke",
+    "e2e:install": "playwright install chromium",
+    "stack": "node stack/cli.ts",
+    "lint": "biome check .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@marketplace/tsconfig": "workspace:*",
+    "@playwright/test": "1.65.2",
+    "@types/node": "catalog:",
+    "@types/pg": "^8.20.3",
+    "pg": "^8.23.1",
+    "typescript": "catalog:"
+  }
+}

@@ -2,32 +2,42 @@
 
 This folder has the source of the technical documentation PDF for the MarketPlace iPhone app (Expo SDK 58, React Native 0.88). It is written for clients, investors and other non-developers, with enough detail for developers.
 
-**Status (2026-12-09).** The content is written: Markdown and Mermaid only. The PDF build pipeline (`pnpm docs:pdf`) is **planned** under task T6 and does not exist yet. No `package.json`, fonts or build scripts are in this folder.
+**Status (2026-12-10).** The content is written: Markdown and Mermaid only. The build pipeline lives in `tooling/docs-pdf` (`@marketplace/docs-pdf`, TypeScript only) and writes `MarketPlace-iOS-Technical-Documentation.pdf` into this folder.
+
+| Command (repo root) | What it does |
+|---|---|
+| `pnpm docs:pdf` | Checks the sources, renders the Mermaid diagrams (cached by content hash in `tooling/docs-pdf/.cache`), builds one HTML file and prints the PDF with Playwright Chromium. Needs `pnpm exec playwright install chromium` once. |
+| `pnpm docs:pdf:check` | Structure only, no browser: front matter, links, citation IDs, a diagram and a summary in every chapter, a caption under every diagram, every source cited and source IDs without gaps, the timeline first. Runs in the CI lint job. |
+| `pnpm docs:pdf:verify [pages…]` | Reads the PDF back with pdfjs (TOC, page footers, chapter pages, figure captions, sparse pages) and renders the given pages to PNG in `tooling/docs-pdf/.cache/verify`. |
+
+The build fails with the file and line for any broken link, unknown citation or diagram that does not render. It also prints a note for diagrams that print below 60 % of their natural size; split those. Two layout aids change only how a diagram is laid out, never its content: a top-down flowchart or a timeline that would print below 75 % is rendered sideways (`LR` or `TD`) when that prints larger, and a diagram that would leave a large gap on the page before it is scaled down to fit that gap if it stays at 42 % or more.
+
+**When to regenerate the PDF.** The PDF is committed, but regenerate and commit it only at milestones (a review, a release, a hand-over), not on every source edit: each rebuild adds about 8 MB to the repository history. Between milestones, `pnpm docs:pdf:check` in CI keeps the sources valid.
 
 ## 1. Chapters
 
-The chapters are in `src/`. The build joins them in file-name order. There are 50 diagrams in total.
+The chapters are in `src/`. The build joins them in file-name order. There are 58 diagrams in total.
 
 | File | Chapter | Diagrams |
 |---|---|---|
 | `00-cover.md` | Cover, how to read this document, chapter map | 1 |
-| `01-timeline-and-summary.md` | 1. Timeline and executive summary (the document opens with the timeline) | 3 |
-| `02-user-flows-and-screens.md` | 2. User flows and screens | 13 |
-| `03-architecture.md` | 3. Architecture | 12 |
+| `01-timeline-and-summary.md` | 1. Timeline and executive summary (the document opens with the timeline) | 4 |
+| `02-user-flows-and-screens.md` | 2. User flows and screens | 16 |
+| `03-architecture.md` | 3. Architecture | 14 |
 | `04-design-system.md` | 4. Design system | 3 |
 | `05-ios-vs-android.md` | 5. iOS vs Android | 2 |
 | `06-testing-strategy.md` | 6. Testing strategy | 2 |
-| `07-deployment-procedure.md` | 7. Deployment procedure (App Store) | 2 |
-| `08-release-and-maintenance.md` | 8. Release and maintenance | 4 |
+| `07-deployment-procedure.md` | 7. Deployment procedure (App Store) | 3 |
+| `08-release-and-maintenance.md` | 8. Release and maintenance | 5 |
 | `09-engineering-standards.md` | 9. Senior developer responsibilities and engineering standards | 2 |
 | `10-costs-and-accounts.md` | 10. Costs and accounts | 2 |
 | `11-risks-and-open-questions.md` | 11. Risks and open questions | 2 |
 | `90-glossary.md` | Glossary (about 168 terms) | 1 |
-| `99-sources.md` | Sources S1 to S165 | 1 |
+| `99-sources.md` | Sources S1 to S160 | 1 |
 
 ## 2. Pipeline notes
 
-These notes are for whoever builds the PDF pipeline (T6).
+These are the rules the pipeline (T6) relies on.
 
 ### 2.1 Front matter
 
@@ -82,7 +92,7 @@ Screenshots are **placeholders**: the app screens are not built yet. Each one is
 ```markdown
 ![Browse — light](../../assets/screens/browse-light.png)
 
-*Figure 2.10: Browse (BRW-01). Two-column grid, search at the top, the floating tab bar at the bottom.*
+*Figure 2.16: Browse (BRW-01). Two-column grid, search at the top, the floating tab bar at the bottom.*
 ```
 
 The paths are relative to `docs/pdf/src/`, so the files belong in `docs/assets/screens/`. That folder does not exist yet. Capture iPhone screenshots in portrait, with the status bar shown, using demo data only (no real users).
@@ -91,27 +101,27 @@ There are 21 files.
 
 | File | Screen ID | Used in |
 |---|---|---|
-| `browse-light.png` | BRW-01 | Figure 2.10, Figure 4.3 |
+| `browse-light.png` | BRW-01 | Figure 2.16, Figure 4.3 |
 | `browse-dark.png` | BRW-01 | Figure 4.4 |
-| `filters-light.png` | BRW-02 | Figure 2.11 |
-| `listing-detail-light.png` | BRW-03 | Figure 2.12, Figure 4.5 |
+| `filters-light.png` | BRW-02 | Figure 2.17 |
+| `listing-detail-light.png` | BRW-03 | Figure 2.18, Figure 4.5 |
 | `listing-detail-dark.png` | BRW-03 | Figure 4.6 |
-| `favorites-light.png` | FAV-01 | Figure 2.13 |
-| `sell-light.png` | SEL-01 | Figure 2.14 |
-| `new-listing-light.png` | SEL-02 | Figure 2.15 |
-| `inbox-light.png` | INB-01 | Figure 2.16 |
-| `chat-light.png` | INB-02 | Figure 2.17, Figure 4.7 |
+| `favorites-light.png` | FAV-01 | Figure 2.19 |
+| `sell-light.png` | SEL-01 | Figure 2.20 |
+| `new-listing-light.png` | SEL-02 | Figure 2.21 |
+| `inbox-light.png` | INB-01 | Figure 2.22 |
+| `chat-light.png` | INB-02 | Figure 2.23, Figure 4.7 |
 | `chat-dark.png` | INB-02 | Figure 4.8 |
-| `profile-light.png` | PRO-01 | Figure 2.18 |
-| `settings-light.png` | PRO-03 | Figure 2.19 |
-| `delete-account-light.png` | PRO-06 | Figure 2.20 |
-| `login-light.png` | AUT-01 | Figure 2.21, Figure 4.9 |
+| `profile-light.png` | PRO-01 | Figure 2.24 |
+| `settings-light.png` | PRO-03 | Figure 2.25 |
+| `delete-account-light.png` | PRO-06 | Figure 2.26 |
+| `login-light.png` | AUT-01 | Figure 2.27, Figure 4.9 |
 | `login-dark.png` | AUT-01 | Figure 4.10 |
-| `report-light.png` | RPT-01 | Figure 2.22 |
-| `camera-explainer-light.png` | PRM-01 | Figure 2.23 |
-| `moderation-light.png` | ADM-01 | Figure 2.24 |
-| `suspended-light.png` | SYS-02 | Figure 2.25 |
-| `update-required-light.png` | SYS-05 | Figure 2.26 |
+| `report-light.png` | RPT-01 | Figure 2.28 |
+| `camera-explainer-light.png` | PRM-01 | Figure 2.29 |
+| `moderation-light.png` | ADM-01 | Figure 2.30 |
+| `suspended-light.png` | SYS-02 | Figure 2.31 |
+| `update-required-light.png` | SYS-05 | Figure 2.32 |
 
 Until the screenshots exist, the build should show a grey box with the caption instead of failing.
 
@@ -126,12 +136,12 @@ These were researched on 2026-12-09 and no official source settled them. The tex
 | Apple enrollment | How long Apple's own enrollment review takes (the D-U-N-S part is documented) | Ch 1, 7 |
 | App name | Whether "MarketPlace" is free in App Store Connect | Ch 7 |
 | App Privacy | Whether a typed city should be declared as "Coarse location" (owner's call) | Ch 7 |
-| Encryption | Whether the year-end self-classification report applies (S59 says "might") | Ch 7, Q16 in ch 11 |
+| Encryption | Whether the year-end self-classification report applies (S58 says "might") | Ch 7, Q16 in ch 11 |
 | Guideline 1.2 | Any number behind "timely responses" to reports | Ch 11 (Q6 proposes a 24-hour target) |
 | Apple design tools | Whether SF Symbols 8 and Icon Composer 2 are out of beta | Ch 11 |
 | Signing lifetimes | Exact validity of distribution certificates and App Store profiles (the technotes say "typically" one year) | Ch 7, 11 |
-| Certificate limit | Apple allows one distribution certificate of each type per team, Expo's docs say up to three per account (S51 vs S80) | Ch 7, 11 (N5), 99 |
-| Accessibility Nutrition Labels | When they become required (S35 gives no date) | Ch 6 |
+| Certificate limit | Apple allows one distribution certificate of each type per team, Expo's docs say up to three per account (S50 vs S79) | Ch 7, 11 (N5), 99 |
+| Accessibility Nutrition Labels | When they become required (S34 gives no date) | Ch 6 |
 | iPhone SE | Whether it runs iOS 27 | Ch 6 |
 | Play target API | The next deadline after API 36 (none announced) | Ch 11 |
 | Android 18 | Its API level | Ch 11 |

@@ -30,17 +30,17 @@ flowchart TB
 | Layer | Tool | Scope | Where | Runs |
 |---|---|---|---|---|
 | **Unit** | Vitest 5.1.2 | `packages/shared` (schemas, formatting), `packages/api-client` (refresh single-flight, error mapping, WebSocket back-off), API helpers | `packages/*/src/**/*.test.ts` | Every pull request |
-| **Component** | jest-expo ~58.0.16, Jest 30, React Native Testing Library 14.1.1 [S96](99-sources.md#s96) [S164](99-sources.md#s164) | Design-system components and feature screens in loading, empty, error, offline and success states; 44-pt target check | `apps/mobile/src/**/*.test.tsx` | Every pull request |
+| **Component** | jest-expo ~58.0.16, Jest 30, React Native Testing Library 14.1.1 [S95](99-sources.md#s95) [S159](99-sources.md#s159) | Design-system components and feature screens in loading, empty, error, offline and success states; 44-pt target check | `apps/mobile/src/**/*.test.tsx` | Every pull request |
 | **Integration (API)** | Vitest + Supertest | Every route against a real Postgres: auth, listings, uploads, chat, admin, the new block and report routes | `apps/api/tests/` | Every pull request (Postgres 16 service in CI) |
 | **Contract** | Vitest + strict zod schemas from `@marketplace/shared` | Real API responses must match the shared schemas exactly; an unknown field fails | `apps/api/tests/contract/` | Every pull request |
 | **End-to-end, web** | Playwright 1.65.2 | Journeys J1–J8 against the exported web preview and a local API with seeded data; also against the Vercel preview | `apps/mobile/e2e-web/` | Nightly and on demand |
-| **End-to-end, iPhone** | Maestro on EAS Workflows [S84](99-sources.md#s84) [S165](99-sources.md#s165) | Smoke flows on an iOS simulator build | `apps/mobile/.maestro/` | Written now; run once EAS Workflows is set up |
+| **End-to-end, iPhone** | Maestro on EAS Workflows [S83](99-sources.md#s83) [S160](99-sources.md#s160) | Smoke flows on an iOS simulator build | `apps/mobile/.maestro/` | Written now; run once EAS Workflows is set up |
 
 **Why two test runners.** Vitest is the organisation default, but Expo's supported path for React Native components is jest-expo; Vitest has no official React Native support (D9).
 
 **Local database.** API tests need a real Postgres: a local Postgres 16 or a Neon development branch on a developer machine, and a Postgres 16 service container in CI. Tests never touch the demo or production databases.
 
-**Maestro status.** Expo documents Maestro on EAS Workflows with a simulator build profile (`withoutCredentials: true`, `ios.simulator: true`); the Maestro job is labelled **alpha** [S84](99-sources.md#s84) [S85](99-sources.md#s85), **as of 2026-12-09**. Simulator builds need no Apple Developer account [S82](99-sources.md#s82).
+**Maestro status.** Expo documents Maestro on EAS Workflows with a simulator build profile (`withoutCredentials: true`, `ios.simulator: true`); the Maestro job is labelled **alpha** [S83](99-sources.md#s83) [S84](99-sources.md#s84), **as of 2026-12-09**. Simulator builds need no Apple Developer account [S81](99-sources.md#s81).
 
 ## 6.2 End-to-end flows mapped to journeys
 
@@ -60,7 +60,7 @@ flowchart TB
 
 | Dimension | Range | Why |
 |---|---|---|
-| iOS version | **iOS 16.4** (Expo SDK 58 minimum [S69](99-sources.md#s69)) to **iOS 27.x** (27.2.1 current, 27.3 RC on 7 Dec 2026 [S9](99-sources.md#s9)) | Oldest and newest supported; Liquid Glass exists only on iOS 26+, so 16.4–18 must show solid fallbacks |
+| iOS version | **iOS 16.4** (Expo SDK 58 minimum [S68](99-sources.md#s68)) to **iOS 27.x** (27.2.1 current, 27.3 RC on 7 Dec 2026 [S9](99-sources.md#s9)) | Oldest and newest supported; Liquid Glass exists only on iOS 26+, so 16.4–18 must show solid fallbacks |
 | Small screen | iPhone SE (4.7-inch) | Smallest layout; whether it runs iOS 27 is **unconfirmed**, so test on the newest iOS it supports |
 | Standard | 6.1-inch "Dynamic Island, medium display" class | The screenshot class Apple requires [S12](99-sources.md#s12) |
 | Large | Pro Max and iPhone Air ("large display" class) [S12](99-sources.md#s12) | Two-column grid stretch, landscape off |
@@ -83,7 +83,7 @@ flowchart TB
 | Reduce Motion, Reduce Transparency, Increase Contrast | Manual pass | Before each store release |
 | Web preview | Keyboard-only pass; 200 % zoom | Phase 4 and major releases |
 
-App Store Connect has optional **Accessibility Nutrition Labels**; Apple says they will become required later but gives no date [S35](99-sources.md#s35) (**unconfirmed** date).
+App Store Connect has optional **Accessibility Nutrition Labels**; Apple says they will become required later but gives no date [S34](99-sources.md#s34) (**unconfirmed** date).
 
 ## 6.5 Performance testing
 
@@ -108,9 +108,9 @@ App Store Connect has optional **Accessibility Nutrition Labels**; Apple says th
 | Devices | Up to 30 per tester | Same |
 | Plan for MarketPlace | Every production build | One public-link group as soon as Beta App Review passes, to catch Guideline 1.2 and 4.8 issues early |
 
-The in-app rating prompt has no effect in TestFlight builds [S66](99-sources.md#s66).
+The in-app rating prompt has no effect in TestFlight builds [S65](99-sources.md#s65).
 
-**Google Play** (only if Android is added): internal, closed and open testing tracks. A new **personal** Play account must run a closed test with at least **12 testers opted in for 14 days** before it can publish to production [S102](99-sources.md#s102).
+**Google Play** (only if Android is added): internal, closed and open testing tracks. A new **personal** Play account must run a closed test with at least **12 testers opted in for 14 days** before it can publish to production [S99](99-sources.md#s99).
 
 ## 6.7 Manual QA and release checklist
 

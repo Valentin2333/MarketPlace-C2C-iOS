@@ -1,13 +1,10 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import net from "node:net";
-import os from "node:os";
-import path from "node:path";
-import EmbeddedPostgres from "embedded-postgres";
+import {
+  type EmbeddedDatabase,
+  startEmbeddedPostgres,
+} from "./embeddedPostgres.js";
 import { binPath, runNode } from "./nodeBin.js";
 
 const DB_NAME = "marketplace_test";
-const DB_USER = "postgres";
-const DB_PASSWORD = "postgres";
 
 const CI_ENV: Record<string, string> = {
   PORT: "4001",
@@ -26,21 +23,6 @@ const CI_ENV: Record<string, string> = {
   TURNSTILE_SECRET_KEY: "",
 };
 
-function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.unref();
-    server.on("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      server.close(() => {
-        if (address && typeof address === "object") resolve(address.port);
-        else reject(new Error("Could not determine a free port"));
-      });
-    });
-  });
-}
-
 async function run(
   label: string,
   args: string[],
@@ -51,31 +33,12 @@ async function run(
 }
 
 async function main(): Promise<number> {
-  const tempRoot = await mkdtemp(path.join(os.tmpdir(), "marketplace-pg-"));
-  const port = await freePort();
-  const postgresLog: string[] = [];
+  let database: EmbeddedDatabase | undefined;
 
-  const pg = new EmbeddedPostgres({
-    databaseDir: path.join(tempRoot, "data"),
-    port,
-    user: DB_USER,
-    password: DB_PASSWORD,
-    persistent: false,
-    initdbFlags: ["--encoding=UTF8", "--locale=C"],
-    postgresFlags: ["-c", "fsync=off", "-c", "synchronous_commit=off"],
-    onLog: (message) => postgresLog.push(String(message)),
-    onError: (error) => postgresLog.push(String(error)),
-  });
-
-  let started = false;
   const cleanup = async (): Promise<void> => {
-    if (started) {
-      started = false;
-      await pg.stop().catch((error: unknown) => {
-        console.error("[test:local] Could not stop Postgres:", error);
-      });
-    }
-    await rm(tempRoot, { recursive: true, force: true });
+    const current = database;
+    database = undefined;
+    await current?.stop();
   };
 
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
@@ -85,17 +48,15 @@ async function main(): Promise<number> {
   }
 
   try {
-    console.log(`[test:local] Starting PostgreSQL 16 on 127.0.0.1:${port}`);
-    await pg.initialise();
-    await pg.start();
-    started = true;
-    await pg.createDatabase(DB_NAME);
+    console.log("[test:local] Starting PostgreSQL 16 on 127.0.0.1");
+    database = await startEmbeddedPostgres({ database: DB_NAME });
+    console.log(`[test:local] PostgreSQL is on port ${database.port}`);
 
     const { NODE_ENV: _nodeEnv, ...inheritedEnv } = process.env;
     const env: NodeJS.ProcessEnv = {
       ...inheritedEnv,
       ...CI_ENV,
-      DATABASE_URL: `postgresql://${DB_USER}:${DB_PASSWORD}@127.0.0.1:${port}/${DB_NAME}?sslmode=disable`,
+      DATABASE_URL: database.url,
     };
     const migrateCode = await run(
       "Running migrations (migrate:test)",
@@ -111,8 +72,8 @@ async function main(): Promise<number> {
     );
   } catch (error) {
     console.error("[test:local] Failed:", error);
-    if (postgresLog.length > 0) {
-      console.error(`[test:local] Postgres log:\n${postgresLog.join("\n")}`);
+    if (database && database.logs.length > 0) {
+      console.error(`[test:local] Postgres log:\n${database.logs.join("\n")}`);
     }
     return 1;
   } finally {

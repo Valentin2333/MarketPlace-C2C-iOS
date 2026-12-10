@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/*
   - tooling/*
+  - e2e
 
 catalog:
   typescript: ~6.0.3
@@ -21,6 +22,7 @@ allowBuilds:
   lefthook: false
   "@sentry/cli": false
   "@parcel/watcher": false
+  puppeteer: false
   "@embedded-postgres/windows-x64": true
   "@embedded-postgres/linux-x64": true
   "@embedded-postgres/linux-arm64": true

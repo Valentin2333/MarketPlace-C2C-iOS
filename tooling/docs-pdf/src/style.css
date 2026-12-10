@@ -1,0 +1,646 @@
+/* Print stylesheet for the technical documentation PDF. Chromium only. */
+
+:root {
+  --ink: #1b2230;
+  --muted: #5a6578;
+  --rule: #d5dbe5;
+  --accent: #2b55c6;
+  --accent-dark: #1c3a8a;
+  --accent-soft: #e9effc;
+  --surface: #f5f7fb;
+  --warm: #fdf3dc;
+  --warm-ink: #7a5200;
+  --sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+}
+
+/* Page boxes: A4, running header (document left, chapter right), page numbers bottom right. */
+@page {
+  size: A4;
+  margin: 20mm 17mm 18mm 17mm;
+
+  @top-left {
+    font-family: "Inter", sans-serif;
+    font-size: 7.5pt;
+    color: #5a6578;
+    vertical-align: bottom;
+    padding-bottom: 3mm;
+  }
+
+  @top-right {
+    font-family: "Inter", sans-serif;
+    font-size: 7.5pt;
+    font-weight: 600;
+    color: #1c3a8a;
+    vertical-align: bottom;
+    padding-bottom: 3mm;
+  }
+
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: "Inter", sans-serif;
+    font-size: 7.5pt;
+    color: #5a6578;
+    vertical-align: top;
+    padding-top: 3mm;
+  }
+}
+
+@page cover {
+  margin: 0;
+
+  @top-left {
+    content: none;
+  }
+  @top-right {
+    content: none;
+  }
+  @bottom-right {
+    content: none;
+  }
+}
+
+@page toc {
+  @top-right {
+    content: "Contents";
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--sans);
+  font-size: 9.6pt;
+  line-height: 1.5;
+  color: var(--ink);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  font-feature-settings: "cv11", "ss01";
+}
+
+body {
+  margin: 0;
+}
+
+p,
+ul,
+ol,
+blockquote,
+.table-wrap,
+figure {
+  margin: 0 0 3.2mm;
+}
+
+p {
+  orphans: 3;
+  widows: 3;
+}
+
+li {
+  margin-bottom: 1mm;
+}
+
+li > p {
+  margin-bottom: 1mm;
+}
+
+ul,
+ol {
+  padding-left: 6mm;
+}
+
+strong {
+  font-weight: 600;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a.external {
+  overflow-wrap: anywhere;
+}
+
+/* Citations: compact accent chips that stay on one line. */
+a.cite {
+  font-size: 0.78em;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 2px;
+  padding: 0 0.3em;
+  white-space: nowrap;
+  vertical-align: 0.08em;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--surface);
+  border: 0.5px solid var(--rule);
+  border-radius: 2px;
+  padding: 0 0.25em;
+  overflow-wrap: anywhere;
+}
+
+/* "As of" marks for facts that change. */
+.asof {
+  background: var(--warm);
+  color: var(--warm-ink);
+  border-radius: 2px;
+  padding: 0 0.3em;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+strong > .asof {
+  font-weight: 700;
+}
+
+/* Headings: keep them with the content that follows. */
+h1,
+h2,
+h3,
+h4 {
+  break-after: avoid-page;
+  break-inside: avoid;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+h2 {
+  font-size: 14pt;
+  font-weight: 700;
+  margin: 7mm 0 3mm;
+  padding-bottom: 1.5mm;
+  border-bottom: 0.6pt solid var(--rule);
+}
+
+h3 {
+  font-size: 11.5pt;
+  font-weight: 600;
+  margin: 5mm 0 2mm;
+  color: var(--accent-dark);
+}
+
+h4 {
+  font-size: 10pt;
+  font-weight: 600;
+  margin: 4mm 0 1.5mm;
+}
+
+h2 + *,
+h3 + *,
+h4 + * {
+  break-before: avoid-page;
+}
+
+blockquote {
+  border-left: 1mm solid var(--accent);
+  background: var(--surface);
+  padding: 2.5mm 4mm;
+  margin-left: 0;
+  margin-right: 0;
+  break-inside: avoid;
+}
+
+blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+hr {
+  border: 0;
+  border-top: 0.6pt solid var(--rule);
+  margin: 5mm 0;
+}
+
+/* Tables: small type, repeated header row, rows never split. */
+.table-wrap {
+  width: 100%;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.5pt;
+  line-height: 1.38;
+}
+
+thead {
+  display: table-header-group;
+}
+
+tr {
+  break-inside: avoid;
+}
+
+th {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-weight: 600;
+  text-align: left;
+  border-bottom: 0.8pt solid var(--accent);
+}
+
+th,
+td {
+  padding: 1.3mm 2mm;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+td {
+  border-bottom: 0.4pt solid var(--rule);
+}
+
+td.id-cell {
+  white-space: nowrap;
+}
+
+tbody tr:nth-child(even) td {
+  background: #fafbfd;
+}
+
+thead:has(th:empty:only-child),
+thead:has(th:first-child:empty + th:last-child:empty) {
+  display: none;
+}
+
+/* Chapters. */
+.chapter {
+  break-before: page;
+}
+
+.chapter-head {
+  margin: 6mm 0 6mm;
+  padding-bottom: 4mm;
+  border-bottom: 2pt solid var(--accent);
+}
+
+.chapter-label {
+  margin: 0 0 1mm;
+  font-size: 8.5pt;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.chapter-head h1 {
+  margin: 0;
+  font-size: 24pt;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.chapter-num {
+  color: var(--accent);
+  margin-right: 2mm;
+}
+
+/* The per-chapter summary box. */
+.summary {
+  display: block;
+  margin: 0 0 6mm;
+  padding: 4mm 5mm 4mm 5mm;
+  background: linear-gradient(90deg, var(--accent-soft), #f6f8fe);
+  border-left: 1.6mm solid var(--accent);
+  border-radius: 0 2mm 2mm 0;
+  break-inside: avoid;
+}
+
+.summary-label {
+  margin: 0 0 1mm;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.summary-text {
+  margin: 0;
+  font-size: 10.5pt;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* Diagrams. */
+figure {
+  break-inside: avoid;
+  margin: 3mm 0 5mm;
+}
+
+figcaption {
+  margin-top: 2mm;
+  font-size: 8.3pt;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
+}
+
+figcaption em {
+  font-style: normal;
+}
+
+.diagram-canvas {
+  padding: 3mm;
+  border: 0.5pt solid var(--rule);
+  border-radius: 2mm;
+  background: #fff;
+}
+
+.diagram-canvas svg {
+  display: block;
+  margin: 0 auto;
+  height: auto;
+  max-height: 230mm;
+}
+
+/* Screenshots: phone-shaped frames, five to a row. */
+figure.shot {
+  float: left;
+  width: 18.2%;
+  margin: 0 0.9% 4mm;
+}
+
+figure.shot + :not(figure.shot) {
+  clear: both;
+}
+
+.shot-image,
+.shot-placeholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1179 / 2556;
+  border-radius: 4mm;
+  border: 1mm solid #20242c;
+  background: #fff;
+  overflow: hidden;
+}
+
+.shot-image {
+  object-fit: cover;
+}
+
+.shot-placeholder {
+  position: relative;
+  background: repeating-linear-gradient(135deg, #f2f4f8 0 3mm, #eceff5 3mm 6mm);
+  text-align: center;
+}
+
+.shot-notch {
+  position: absolute;
+  top: 2mm;
+  left: 50%;
+  width: 14mm;
+  height: 3.2mm;
+  margin-left: -7mm;
+  border-radius: 2mm;
+  background: #20242c;
+}
+
+.shot-label {
+  position: absolute;
+  top: 42%;
+  left: 3mm;
+  right: 3mm;
+  font-size: 7.4pt;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.shot-note {
+  position: absolute;
+  top: 52%;
+  left: 3mm;
+  right: 3mm;
+  font-size: 6pt;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.shot-file {
+  position: absolute;
+  bottom: 4mm;
+  left: 2mm;
+  right: 2mm;
+  font-family: var(--mono);
+  font-size: 5pt;
+  color: var(--muted);
+}
+
+figure.shot figcaption {
+  min-height: 5.8em;
+  text-align: left;
+  font-size: 7.4pt;
+}
+
+/* Code blocks highlighted at build time. */
+.code-block pre {
+  font-family: var(--mono);
+  font-size: 8pt;
+  line-height: 1.45;
+  padding: 3mm 4mm;
+  border-radius: 1.5mm;
+  border: 0.5pt solid var(--rule);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+}
+
+.code-block pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Cover. */
+.cover {
+  page: cover;
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.cover-band {
+  height: 62mm;
+  background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+  padding: 18mm 20mm 0;
+}
+
+.cover-kicker {
+  color: #fff;
+  font-size: 10pt;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.cover-body {
+  flex: 1;
+  padding: 0 20mm;
+  margin-top: -30mm;
+}
+
+.cover-body h1 {
+  display: inline-block;
+  margin: 0 0 4mm;
+  padding: 6mm 8mm;
+  background: #fff;
+  border-radius: 2mm;
+  box-shadow: 0 1mm 4mm rgba(20, 30, 60, 0.18);
+  font-size: 30pt;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.cover-body h2 {
+  border: 0;
+  margin: 2mm 0 8mm;
+  padding: 0;
+  font-size: 13pt;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.cover-body table {
+  font-size: 8.8pt;
+}
+
+.cover-body td:first-child {
+  width: 34mm;
+  color: var(--accent-dark);
+  white-space: nowrap;
+}
+
+.cover-body tbody tr:nth-child(even) td {
+  background: none;
+}
+
+.cover-body blockquote {
+  margin-top: 6mm;
+  font-size: 8.8pt;
+}
+
+.cover-foot {
+  margin: 0;
+  padding: 0 20mm 12mm;
+  font-size: 7.5pt;
+  color: var(--muted);
+}
+
+/* Table of contents with page numbers filled in after the first print pass. */
+.toc {
+  page: toc;
+  break-before: page;
+}
+
+.toc-heading {
+  font-size: 24pt;
+  margin: 6mm 0 6mm;
+  padding-bottom: 4mm;
+  border-bottom: 2pt solid var(--accent);
+}
+
+.toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.toc li {
+  margin: 0;
+  break-inside: avoid;
+}
+
+.toc a {
+  display: flex;
+  align-items: baseline;
+  color: var(--ink);
+}
+
+.toc li.toc-1 {
+  margin-top: 2.6mm;
+  font-size: 10pt;
+  font-weight: 600;
+}
+
+.toc li.toc-1 + li.toc-1 {
+  margin-top: 1.2mm;
+}
+
+.toc-2 {
+  font-size: 8.6pt;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.toc-2 a {
+  color: #343c4b;
+  padding-left: 9mm;
+}
+
+.toc-num {
+  flex: none;
+  min-width: 9mm;
+  color: var(--accent);
+}
+
+.toc-2 .toc-num {
+  min-width: 10mm;
+  color: var(--muted);
+}
+
+.toc-title {
+  flex: none;
+  max-width: 140mm;
+}
+
+.toc-leader {
+  flex: 1;
+  margin: 0 1.5mm;
+  border-bottom: 0.7pt dotted #aab2c0;
+  transform: translateY(-0.6mm);
+}
+
+.toc-page {
+  flex: none;
+  min-width: 7mm;
+  text-align: right;
+}
+
+/* Glossary and sources. */
+.page-ch90 table tbody td:first-child {
+  font-weight: 600;
+  width: 32mm;
+}
+
+.page-ch99 table {
+  font-size: 7.8pt;
+}
+
+.page-ch99 table tbody td:first-child {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.page-ch99 table tbody td:nth-child(3) {
+  width: 62mm;
+}
+
+.page-ch99 table tbody td:nth-child(3) a {
+  overflow-wrap: anywhere;
+}
