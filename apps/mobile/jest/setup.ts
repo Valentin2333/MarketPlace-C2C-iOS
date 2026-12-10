@@ -18,6 +18,24 @@ jest.mock("expo-secure-store", () => {
   };
 });
 
+jest.mock("expo-image-picker", () => ({
+  getCameraPermissionsAsync: jest.fn(async () => ({
+    granted: false,
+    status: "undetermined",
+    canAskAgain: true,
+  })),
+  requestCameraPermissionsAsync: jest.fn(async () => ({
+    granted: false,
+    status: "denied",
+    canAskAgain: true,
+  })),
+  launchCameraAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+  launchImageLibraryAsync: jest.fn(async () => ({
+    canceled: true,
+    assets: null,
+  })),
+}));
+
 jest.mock("expo-symbols", () => {
   const { View } = jest.requireActual("react-native");
   return { SymbolView: View };
