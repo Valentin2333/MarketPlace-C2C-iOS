@@ -212,10 +212,15 @@ router.patch(
     const otherId = paramValue(req, "otherId");
     await markThreadRead(listingId, req.user!.id, otherId);
 
-    sendToUser(otherId, "message:read", {
-      listingId,
-      readerId: req.user!.id,
-    });
+    const blocked =
+      (await userBlockingActive()) &&
+      (await isBlockedPair(req.user!.id, otherId));
+    if (!blocked) {
+      sendToUser(otherId, "message:read", {
+        listingId,
+        readerId: req.user!.id,
+      });
+    }
 
     res.status(204).send();
   },

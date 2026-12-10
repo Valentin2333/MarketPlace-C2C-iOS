@@ -11,6 +11,7 @@ import {
   setEnv,
   type TestUser,
 } from "./helpers.js";
+import { delay, openSocket, startWsServer, waitUntil } from "./wsHarness.js";
 
 let restore: (() => void) | undefined;
 
@@ -178,6 +179,39 @@ describe("user blocking (B14)", () => {
       .set(...auth(alice))
       .send({ body: "back" });
     expect(send.status).toBe(201);
+  });
+
+  it("does not send message:read across a blocked pair", async () => {
+    restore = setEnv({ USER_BLOCKING_ENABLED: "true" });
+    const server = await startWsServer();
+    const bobSocket = openSocket(server.url(`/ws?token=${bob.accessToken}`));
+    expect(await bobSocket.opened).toBe(true);
+    try {
+      await request(app)
+        .post(`/users/${bob.id}/block`)
+        .set(...auth(alice));
+      const blockedRead = await request(app)
+        .patch(`/messages/${listingId}/${bob.id}/read`)
+        .set(...auth(alice));
+      expect(blockedRead.status).toBe(204);
+      await delay(150);
+      expect(
+        bobSocket.frames.some((frame) => frame.event === "message:read"),
+      ).toBe(false);
+
+      await request(app)
+        .delete(`/users/${bob.id}/block`)
+        .set(...auth(alice));
+      await request(app)
+        .patch(`/messages/${listingId}/${bob.id}/read`)
+        .set(...auth(alice));
+      await waitUntil(() =>
+        bobSocket.frames.some((frame) => frame.event === "message:read"),
+      );
+    } finally {
+      bobSocket.ws.close();
+      await server.close();
+    }
   });
 
   it("ignores existing blocks while the flag is off", async () => {
