@@ -5,7 +5,7 @@ import {
   usePublicUser,
 } from "@marketplace/api-client/query";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { View } from "react-native";
 import { describeApiError, useFeatureFlags } from "@/data";
 import { useRequireAuth, useSession } from "@/features/session";
@@ -55,18 +55,28 @@ export function ReportSheetScreen(props: ReportSheetScreenProps) {
   }
 
   if (id === null || (kind === "user" && id === user?.id)) {
-    return (
-      <SheetScreen title={copy.titles[kind]} onDismiss={onDismiss}>
-        <EmptyState
-          icon="warning"
-          title={copy.invalid}
-          action={{ label: copy.done, onPress: onDismiss, variant: "tinted" }}
-        />
-      </SheetScreen>
-    );
+    return <InvalidTarget kind={kind} onDismiss={onDismiss} />;
   }
 
   return <ReportForm {...props} id={id} />;
+}
+
+function InvalidTarget({
+  kind,
+  onDismiss,
+}: {
+  kind: ReportKind;
+  onDismiss: () => void;
+}) {
+  return (
+    <SheetScreen title={copy.titles[kind]} onDismiss={onDismiss}>
+      <EmptyState
+        icon="warning"
+        title={copy.invalid}
+        action={{ label: copy.done, onPress: onDismiss, variant: "tinted" }}
+      />
+    </SheetScreen>
+  );
 }
 
 type ReportFormProps = ReportSheetScreenProps & { id: string };
@@ -84,7 +94,8 @@ function useTargetContext(props: ReportFormProps) {
           queryKeys.messages.thread(listingId, otherId),
         )
       : undefined;
-  const quote = thread?.find((message) => message.id === id)?.body ?? null;
+  const quoted = thread?.find((message) => message.id === id);
+  const quote = quoted?.body ?? null;
   const subject =
     kind === "listing"
       ? (listing.data?.title ?? null)
@@ -96,7 +107,10 @@ function useTargetContext(props: ReportFormProps) {
       ? { id: personId, name: person.data?.name ?? null }
       : null;
   const blockTarget = target && target.id !== user?.id ? target : null;
-  return { subject, quote, blockTarget };
+  const ownTarget = user
+    ? seller?.id === user.id || quoted?.sender_id === user.id
+    : false;
+  return { subject, quote, blockTarget, ownTarget };
 }
 
 function ReportForm(props: ReportFormProps) {
@@ -106,18 +120,31 @@ function ReportForm(props: ReportFormProps) {
   const online = useIsOnline();
   const requireAuth = useRequireAuth();
   const { submit, pending } = useSubmitReport(kind, id);
-  const { subject, quote, blockTarget } = useTargetContext(props);
+  const { subject, quote, blockTarget, ownTarget } = useTargetContext(props);
+  const inFlight = useRef(false);
+  const done = useRef(false);
 
   const onSubmit = async () => {
-    if (reason === null || pending) return;
+    if (reason === null || pending || inFlight.current || done.current) return;
+    inFlight.current = true;
+    try {
+      await send(reason);
+    } finally {
+      inFlight.current = false;
+    }
+  };
+
+  const send = async (chosen: string) => {
     if (!(await requireAuth())) return;
     if (!online) {
       showToast({ message: moderationCopy.offline.action, tone: "danger" });
       return;
     }
     try {
-      const outcome = await submit(reason);
+      const outcome = await submit(chosen);
+      if (done.current) return;
       if (outcome === "sent") {
+        done.current = true;
         haptics.notify("success");
         setSent(true);
         return;
@@ -128,6 +155,7 @@ function ReportForm(props: ReportFormProps) {
       });
       onDismiss();
     } catch (error) {
+      if (done.current) return;
       haptics.notify("error");
       showToast({
         message: describeApiError(error).serverMessage ?? copy.failed,
@@ -135,6 +163,10 @@ function ReportForm(props: ReportFormProps) {
       });
     }
   };
+
+  if (ownTarget && !sent) {
+    return <InvalidTarget kind={kind} onDismiss={onDismiss} />;
+  }
 
   if (sent) {
     return (
