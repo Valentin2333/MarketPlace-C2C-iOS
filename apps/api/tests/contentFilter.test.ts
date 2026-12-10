@@ -30,18 +30,33 @@ describe("content filter matching (B16)", () => {
     expect(normalizeText("Cocaïne!")).toBe(" cocaine ");
     expect(containsBlockedTerm("c.o.c.a.i.n.e for sale")).toBe(true);
     expect(containsBlockedTerm("Selling a HANDGUN")).toBe(true);
-    expect(containsBlockedTerm("two pistols")).toBe(true);
+    expect(containsBlockedTerm("two handguns")).toBe(true);
   });
 
   it("does not match inside other words", () => {
     expect(containsBlockedTerm("A trifle bowl and a hammock")).toBe(false);
-    expect(containsBlockedTerm("Pistolera brand jacket")).toBe(false);
+    expect(containsBlockedTerm("Glockenspiel for kids")).toBe(false);
+  });
+
+  it("leaves ambiguous terms to the owner's extra list", () => {
+    for (const text of [
+      "Water pistol for the beach",
+      "Shotgun seat in the car",
+      "Exhaust silencer for a Golf",
+      "Counterfeit detector pen",
+      "Tobacco pipe stand",
+    ]) {
+      expect(containsBlockedTerm(text)).toBe(text.includes("Tobacco"));
+    }
   });
 
   it("adds CONTENT_FILTER_EXTRA_TERMS", () => {
-    restore = setEnv({ CONTENT_FILTER_EXTRA_TERMS: "rare parrot, ivory" });
+    restore = setEnv({
+      CONTENT_FILTER_EXTRA_TERMS: "rare parrot, ivory, pistol",
+    });
     expect(containsBlockedTerm("Carved IVORY statue")).toBe(true);
     expect(containsBlockedTerm("rare  parrot")).toBe(true);
+    expect(containsBlockedTerm("two pistols")).toBe(true);
   });
 });
 
