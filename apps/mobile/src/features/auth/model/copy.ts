@@ -38,6 +38,11 @@ export const authCopy = {
   resendEmail: "Resend email",
   backToLogin: "Back to log in",
   verifyChecking: "Verifying your email…",
+  verifySwitchTitle: "Switch accounts?",
+  verifySwitchBody: (email: string | null) =>
+    `You're logged in${email ? ` as ${email}` : ""}. Verifying this email logs you out and into the account the link belongs to.`,
+  verifySwitchConfirm: "Verify and switch",
+  verifySwitchCancel: "Stay logged in",
   verifyDone: "Your email is verified. Taking you in…",
   verifyInvalid: "This verification link is invalid or has expired.",
   sendNewLink: "Send a new link",

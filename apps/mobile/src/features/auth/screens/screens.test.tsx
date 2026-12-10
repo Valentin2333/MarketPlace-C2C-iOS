@@ -289,6 +289,45 @@ describe("ResetPasswordScreen", () => {
   });
 });
 
+describe("VerifyEmailScreen while signed in", () => {
+  const routes = {
+    routes: {
+      "POST /auth/verify-email/confirm": { status: 200, body: session },
+    },
+  };
+
+  beforeEach(() => {
+    mockSession.status = "signedIn";
+    mockSession.user = { ...testUser, email: "other@example.com" };
+  });
+
+  it("asks before switching accounts and can stay logged in", async () => {
+    await show(<VerifyEmailScreen token={token} />, routes);
+
+    expect(screen.getByTestId("verify-switch")).toHaveTextContent(
+      /other@example.com/,
+    );
+    expect(app.fetch.calls).not.toContain("POST /auth/verify-email/confirm");
+
+    await act(async () => {
+      fireEvent.press(screen.getByText("Stay logged in"));
+    });
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/listings");
+    expect(mockActions.signIn).not.toHaveBeenCalled();
+  });
+
+  it("verifies and switches after confirming", async () => {
+    await show(<VerifyEmailScreen token={token} />, routes);
+    await act(async () => {
+      fireEvent.press(screen.getByText("Verify and switch"));
+    });
+
+    await waitFor(() =>
+      expect(mockActions.signIn).toHaveBeenCalledWith(null, testUser),
+    );
+  });
+});
+
 describe("VerifyEmailScreen", () => {
   it("confirms the email and signs the user in", async () => {
     await show(<VerifyEmailScreen token={token} />, {

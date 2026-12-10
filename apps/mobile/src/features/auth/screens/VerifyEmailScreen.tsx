@@ -11,7 +11,11 @@ import { type Href, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ActivityIndicator, View } from "react-native";
-import { DEFAULT_RETURN_TO, useAuthActions } from "@/features/session";
+import {
+  DEFAULT_RETURN_TO,
+  useAuthActions,
+  useSession,
+} from "@/features/session";
 import { haptics } from "@/platform/haptics";
 import { useIsOnline } from "@/platform/network";
 import { useColorTokens } from "@/theme";
@@ -35,7 +39,13 @@ export type VerifyEmailScreenProps = {
   token: string | null;
 };
 
-type Phase = "checking" | "done" | "invalid" | "offline" | "error";
+type Phase =
+  | "checking"
+  | "confirmSwitch"
+  | "done"
+  | "invalid"
+  | "offline"
+  | "error";
 
 function ResendForm() {
   const resend = useResendVerification();
@@ -104,6 +114,7 @@ export function VerifyEmailScreen({ token }: VerifyEmailScreenProps) {
   const tokens = useColorTokens();
   const verify = useVerifyEmail();
   const { signIn } = useAuthActions();
+  const { status, user } = useSession();
   const [phase, setPhase] = useState<Phase>(token ? "checking" : "invalid");
   const [message, setMessage] = useState<string | null>(null);
   const started = useRef(false);
@@ -129,10 +140,11 @@ export function VerifyEmailScreen({ token }: VerifyEmailScreenProps) {
   }, [token, verify, signIn]);
 
   useEffect(() => {
-    if (started.current) return;
+    if (started.current || !token || status === "restoring") return;
     started.current = true;
-    void run();
-  }, [run]);
+    if (status === "signedIn") setPhase("confirmSwitch");
+    else void run();
+  }, [run, status, token]);
 
   useEffect(() => {
     if (phase !== "done") return;
@@ -160,6 +172,26 @@ export function VerifyEmailScreen({ token }: VerifyEmailScreenProps) {
           {phase === "done" ? authCopy.verifyDone : authCopy.verifyChecking}
         </Text>
       </View>
+    );
+  }
+
+  if (phase === "confirmSwitch") {
+    return (
+      <EmptyState
+        icon="person"
+        title={authCopy.verifySwitchTitle}
+        body={authCopy.verifySwitchBody(user?.email ?? null)}
+        action={{
+          label: authCopy.verifySwitchConfirm,
+          onPress: () => void run(),
+        }}
+        secondaryAction={{
+          label: authCopy.verifySwitchCancel,
+          variant: "plain",
+          onPress: () => router.dismissTo(DEFAULT_RETURN_TO as Href),
+        }}
+        testID="verify-switch"
+      />
     );
   }
 
