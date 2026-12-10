@@ -74,6 +74,7 @@ type ReportFormProps = ReportSheetScreenProps & { id: string };
 function useTargetContext(props: ReportFormProps) {
   const { kind, id, listingId, otherId } = props;
   const client = useQueryClient();
+  const { user } = useSession();
   const listing = useListing(kind === "listing" ? id : "");
   const personId = kind === "user" ? id : kind === "message" ? otherId : null;
   const person = usePublicUser(personId ?? "");
@@ -88,10 +89,13 @@ function useTargetContext(props: ReportFormProps) {
     kind === "listing"
       ? (listing.data?.title ?? null)
       : (person.data?.name ?? null);
-  const blockTarget =
-    personId && kind !== "listing"
+  const seller = kind === "listing" ? (listing.data?.seller ?? null) : null;
+  const target = seller
+    ? { id: seller.id, name: seller.name }
+    : personId && kind !== "listing"
       ? { id: personId, name: person.data?.name ?? null }
       : null;
+  const blockTarget = target && target.id !== user?.id ? target : null;
   return { subject, quote, blockTarget };
 }
 

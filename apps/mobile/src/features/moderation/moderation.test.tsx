@@ -82,7 +82,6 @@ const metrics = {
 };
 
 let app: TestAppData;
-const realFetch = globalThis.fetch;
 
 function setup(
   routes: Record<string, FakeRoute> = {},
@@ -94,7 +93,6 @@ function setup(
     queryKeys.config(),
     createDefaultConfig({ features }),
   );
-  globalThis.fetch = app.fetch as unknown as typeof fetch;
 }
 
 function Providers({ children }: { children: ReactNode }) {
@@ -121,7 +119,6 @@ beforeEach(() => {
 
 afterEach(() => {
   app.data.queryClient.clear();
-  globalThis.fetch = realFetch;
 });
 
 describe("report sheet", () => {
@@ -147,6 +144,48 @@ describe("report sheet", () => {
     expect(mockRequireAuth).toHaveBeenCalled();
     expect(app.fetch.calls).toContain(`POST /listings/${LISTING}/reports`);
     expect(onDismiss).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["offers to block the seller", SELLER, true],
+    ["does not offer to block yourself", ME, false],
+  ])("after a listing report %s", async (_label, sellerId, offered) => {
+    setup(
+      {
+        [`POST /listings/${LISTING}/reports`]: { status: 201 },
+        "GET /users/me/blocks": { status: 200, body: { users: [] } },
+      },
+      { userBlocking: true },
+    );
+    app.data.queryClient.setQueryData(queryKeys.listings.detail(LISTING), {
+      id: LISTING,
+      title: "Road bike",
+      description: null,
+      price: 450,
+      city: "Sofia",
+      created_at: "2026-12-03T12:00:00.000Z",
+      categoryId: null,
+      category: null,
+      seller: { id: sellerId, name: "Maria", avatarUrl: null },
+      images: [],
+    });
+    await render(
+      <ReportSheetScreen kind="listing" id={LISTING} onDismiss={jest.fn()} />,
+      { wrapper: Providers },
+    );
+
+    await fireEvent.press(screen.getByRole("radio", { name: "Scam or fraud" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Submit" }));
+
+    expect(
+      await screen.findByText("Thanks. We'll review this listing."),
+    ).toBeOnTheScreen();
+    await waitFor(() =>
+      expect(app.fetch.calls).toContain("GET /users/me/blocks"),
+    );
+    expect(screen.queryByRole("button", { name: "Block Maria" }) !== null).toBe(
+      offered,
+    );
   });
 
   it("shows the already-reported info and closes on a 409", async () => {
