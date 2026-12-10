@@ -1,4 +1,4 @@
-import type { BrowserContext, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expect, test } from "../../fixtures/test.ts";
 import { MobileShell } from "../../pages/MobileShell.ts";
 
@@ -8,14 +8,6 @@ const PNG_FIXTURE = Buffer.from(
   ].join(""),
   "base64",
 );
-
-const INSTALL_MARKER_KEY = "marketplace.installed";
-
-async function markInstalled(context: BrowserContext): Promise<void> {
-  await context.addInitScript((key) => {
-    window.localStorage.setItem(key, "1");
-  }, INSTALL_MARKER_KEY);
-}
 
 function uniqueTitle(prefix: string): string {
   return `${prefix} ${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
@@ -55,12 +47,10 @@ test.describe("Sell tab", () => {
 
   test("create with a photo, edit the price, then delete", async ({
     page,
-    context,
     loginAs,
     checkA11y,
   }) => {
     test.setTimeout(90_000);
-    await markInstalled(context);
     await loginAs("demo");
     const title = uniqueTitle("E2E desk lamp");
 
@@ -125,20 +115,11 @@ test.describe("Sell tab", () => {
     await expect(row).toBeHidden();
   });
 
-  test("mark as sold", async () => {
-    test.fixme(
-      true,
-      "The API doesn't return a listing status yet (BC-13, lead decision 6), so Mark as sold is deferred",
-    );
-  });
-
   test("publishing an empty form shows inline validation errors", async ({
     page,
-    context,
     loginAs,
     checkA11y,
   }) => {
-    await markInstalled(context);
     await loginAs("demo");
     await openNewListing(page);
     await page.getByLabel("City").fill("");
