@@ -24,6 +24,10 @@ import { profileErrorView } from "../model/errors";
 
 export const DELETE_ACCOUNT_PATH = "/settings/delete-account";
 
+export function BlockedUsersRowSlot() {
+  return null;
+}
+
 function AccountSection() {
   const router = useRouter();
   const api = useApiClient();
@@ -65,6 +69,7 @@ function AccountSection() {
         onPress={() => void changePassword()}
         testID="change-password"
       />
+      <BlockedUsersRowSlot />
       <ListRow
         title="Delete account"
         icon="trash"
