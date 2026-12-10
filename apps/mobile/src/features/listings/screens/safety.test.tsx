@@ -231,6 +231,98 @@ describe("Listing detail report entry", () => {
   });
 });
 
+describe("Listing detail block entry", () => {
+  it("blocks the seller after a confirm", async () => {
+    signIn(meId);
+    mockRequireAuth.mockResolvedValue(true);
+    setup(
+      { userBlocking: true },
+      { [`POST /users/${sellerId}/block`]: { status: 204 } },
+    );
+    await render(<ListingDetailScreen id={listingId} />, {
+      wrapper: Providers,
+    });
+    await waitFor(() =>
+      expect(app.fetch.calls).toContain("GET /users/me/blocks"),
+    );
+    const actions = await openMenu();
+    expect(labels(actions)).toEqual(["Report listing", "Block seller"]);
+    await choose(actions, "Block seller");
+    expect(mockConfirm).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Block Maria Seller?" }),
+    );
+    expect(app.fetch.calls).toContain(`POST /users/${sellerId}/block`);
+  });
+
+  it("offers Unblock seller when the seller is already blocked", async () => {
+    signIn(meId);
+    mockRequireAuth.mockResolvedValue(true);
+    setup(
+      { userBlocking: true },
+      {
+        "GET /users/me/blocks": {
+          status: 200,
+          body: {
+            users: [
+              {
+                id: sellerId,
+                name: "Maria Seller",
+                avatarUrl: null,
+                blockedAt: "2026-12-01T00:00:00.000Z",
+              },
+            ],
+          },
+        },
+        [`DELETE /users/${sellerId}/block`]: { status: 204 },
+      },
+    );
+    await render(<ListingDetailScreen id={listingId} />, {
+      wrapper: Providers,
+    });
+    await waitFor(async () => {
+      expect(labels(await openMenu())).toEqual([
+        "Report listing",
+        "Unblock seller",
+      ]);
+    });
+    await choose(await openMenu(), "Unblock seller");
+    expect(mockConfirm).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Unblock Maria Seller?" }),
+    );
+    expect(app.fetch.calls).toContain(`DELETE /users/${sellerId}/block`);
+  });
+
+  it("sends a guest through log in before blocking", async () => {
+    setup({ userBlocking: true });
+    await render(<ListingDetailScreen id={listingId} />, {
+      wrapper: Providers,
+    });
+    const actions = await openMenu();
+    await choose(actions, "Block seller");
+    expect(mockRequireAuth).toHaveBeenCalled();
+    expect(mockConfirm).not.toHaveBeenCalled();
+    expect(app.fetch.calls).not.toContain(`POST /users/${sellerId}/block`);
+  });
+
+  it("hides Block seller while blocking is off and from the owner", async () => {
+    signIn(meId);
+    setup({ userBlocking: false });
+    const view = await render(<ListingDetailScreen id={listingId} />, {
+      wrapper: Providers,
+    });
+    expect(labels(await openMenu())).not.toContain("Block seller");
+    await view.unmount();
+    signIn(sellerId);
+    setup({ userBlocking: true });
+    await render(<ListingDetailScreen id={listingId} />, {
+      wrapper: Providers,
+    });
+    const owner = labels(await openMenu());
+    expect(owner).not.toContain("Block seller");
+    expect(owner).not.toContain("Unblock seller");
+  });
+});
+
 describe("Public profile menu", () => {
   it("offers Report user and Block when blocking is on", async () => {
     signIn(meId);

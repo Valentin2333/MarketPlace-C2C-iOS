@@ -58,6 +58,8 @@ export const listingsCopy = {
   reportUser: "Report user",
   block: "Block",
   unblock: "Unblock",
+  blockSeller: "Block seller",
+  unblockSeller: "Unblock seller",
   edit: "Edit",
   delete: "Delete",
   deleteTitle: "Delete this listing?",
