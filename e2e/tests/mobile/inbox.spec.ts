@@ -56,15 +56,6 @@ async function openInbox(page: Page): Promise<MobileShell> {
   return shell;
 }
 
-const INSTALL_MARKER_KEY = "marketplace.installed";
-const TAB_BAR = "[role=tablist]";
-
-test.beforeEach(async ({ context }) => {
-  await context.addInitScript((key) => {
-    window.localStorage.setItem(key, "1");
-  }, INSTALL_MARKER_KEY);
-});
-
 test.describe("Inbox and chat", () => {
   test("shows the seeded conversation and clears the unread badge when a thread opens", async ({
     page,
@@ -83,7 +74,7 @@ test.describe("Inbox and chat", () => {
     await expect(rowFor(page, fixtures.sellerBike.title)).toBeVisible();
     await expect(shell.tab("Inbox")).toHaveAttribute(
       "aria-label",
-      /^Inbox, \d+$/,
+      /^Inbox, \d+\+? unread$/,
     );
 
     const row = rowFor(page, listing.title);
@@ -174,14 +165,14 @@ test.describe("Inbox and chat", () => {
     await loginAs("demo");
     await openInbox(page);
     await expect(rowFor(page, fixtures.sellerBike.title)).toBeVisible();
-    await checkA11y({ exclude: [TAB_BAR] });
+    await checkA11y();
 
     await rowFor(page, fixtures.sellerBike.title).click();
     await expect(page.getByTestId("thread-screen")).toBeVisible();
     await expect(
       page.getByLabel(new RegExp(`^${seller.name}, .+: Saturday works`)),
     ).toBeVisible();
-    await checkA11y({ exclude: [TAB_BAR] });
+    await checkA11y();
   });
 
   test("a guest sees the log in prompt", async ({ page, checkA11y }) => {
