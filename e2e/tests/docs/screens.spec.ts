@@ -8,7 +8,7 @@ import { createUser } from "../../helpers/users.ts";
 const outputDir = process.env.DOCS_SCREENS;
 
 test.skip(!outputDir, "Set DOCS_SCREENS to an output folder to capture them");
-test.use({ deviceScaleFactor: 2 });
+test.use({ deviceScaleFactor: 2, viewport: { width: 393, height: 852 } });
 
 function theme(testInfo: TestInfo): "light" | "dark" {
   return testInfo.project.name.endsWith("dark") ? "dark" : "light";
