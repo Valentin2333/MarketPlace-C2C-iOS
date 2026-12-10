@@ -60,11 +60,14 @@ export const sellCopy = {
     "Take photos of your item. MarketPlace uses the camera only when you tap Take photo.",
   cameraDenied:
     "Camera access is off. Turn it on in Settings, or choose photos from your library instead.",
-  cameraUnavailable:
+  cameraRestricted:
     "The camera isn't available on this device. You can choose photos from your library instead.",
   continue: "Continue",
   notNow: "Not now",
   openSettings: "Open Settings",
+  ok: "OK",
+  publishUnconfirmed:
+    "We couldn't check whether your listing was already published. Check your connection and try again.",
   categoryLabel: "Category",
   categoryPlaceholder: "Choose a category",
   titleLabel: "Title",

@@ -1,14 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  queryKeys,
   useApiClient,
   useCreateListing,
   useUpdateListing,
 } from "@marketplace/api-client/query";
 import {
+  type ListingBody,
   type ListingFormValues,
   listingFormSchema,
   toListingBody,
 } from "@marketplace/shared";
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   type DefaultValues,
@@ -16,6 +19,7 @@ import {
   useForm,
 } from "react-hook-form";
 import { haptics } from "@/platform/haptics";
+import { useIsOnline } from "@/platform/network";
 import { confirm, showToast } from "@/ui";
 import { toUploadFile, UPLOAD_FILE_NAME } from "../media/uploadFile";
 import { sellCopy } from "../model/copy";
@@ -26,6 +30,7 @@ import {
   mapSubmitError,
   mapUploadError,
 } from "../model/listingForm";
+import { unusedUrls } from "../model/orphans";
 import {
   blockingPhoto,
   markPhotoFailed,
@@ -38,8 +43,8 @@ import {
   type SellPhoto,
   toImageInputs,
 } from "../model/photos";
-import { draftStore, orphanStore } from "./stores";
-import { useIsOnline } from "./useIsOnline";
+import { listingImageUrls, recentUserListings } from "./serverImages";
+import { draftStore, LAUNCH_ID, orphanStore } from "./stores";
 import { type PhotoList, usePhotoList } from "./usePhotoList";
 
 export type EditorPhase =
@@ -102,6 +107,10 @@ export function useListingEditor(options: ListingEditorOptions): ListingEditor {
   const [phase, setPhase] = useState<EditorPhase>({ kind: "idle" });
   const [banner, setBanner] = useState<EditorBanner>(null);
   const running = useRef(false);
+  const closed = useRef(false);
+  const ambiguousBody = useRef<ListingBody | null>(null);
+  const uncertain = useRef(false);
+  const queryClient = useQueryClient();
 
   const form = useForm<ListingFormValues>({
     resolver: zodResolver(listingFormSchema),
@@ -117,9 +126,11 @@ export function useListingEditor(options: ListingEditorOptions): ListingEditor {
       : form.formState.isDirty || photosChanged(originalUrls, photos.photos);
 
   const valuesKey = JSON.stringify(values);
+  const autosavePaused = phase.kind === "saving";
   useEffect(() => {
-    if (!autosave || valuesKey.length === 0) return;
+    if (!autosave || autosavePaused || valuesKey.length === 0) return;
     const handle = setTimeout(() => {
+      if (closed.current) return;
       const current = form.getValues() as ListingFormDraft;
       if (isDraftMeaningful(current, photos.photos, defaultCity)) {
         draftStore.save(userId, buildDraft(current, photos.photos));
@@ -128,7 +139,15 @@ export function useListingEditor(options: ListingEditorOptions): ListingEditor {
       }
     }, AUTOSAVE_DELAY_MS);
     return () => clearTimeout(handle);
-  }, [autosave, valuesKey, photos.photos, userId, defaultCity, form]);
+  }, [
+    autosave,
+    autosavePaused,
+    valuesKey,
+    photos.photos,
+    userId,
+    defaultCity,
+    form,
+  ]);
 
   const fail = useCallback((message: string, tone: "danger" | "warning") => {
     haptics.notify("error");
@@ -153,7 +172,7 @@ export function useListingEditor(options: ListingEditorOptions): ListingEditor {
         const { url } = await api.uploads.upload(file, {
           fileName: UPLOAD_FILE_NAME,
         });
-        await orphanStore.add([url]);
+        await orphanStore.add(userId, LAUNCH_ID, [url]);
         photos.update((list) => markPhotoUploaded(list, key, url));
       } catch (error) {
         const view = mapUploadError(error);
@@ -171,18 +190,31 @@ export function useListingEditor(options: ListingEditorOptions): ListingEditor {
       next = nextPhotoToUpload(photos.read());
     }
     return true;
-  }, [api, fail, mode, photos]);
+  }, [api, fail, mode, photos, userId]);
 
   const finish = useCallback(
-    async (id: string) => {
+    async (id: string, recovered = false) => {
+      closed.current = true;
+      ambiguousBody.current = null;
+      uncertain.current = false;
       const current = photos.read();
-      await orphanStore.remove(newUploadUrls(current));
+      await orphanStore.remove(userId, newUploadUrls(current));
       if (mode === "create") await draftStore.clear(userId);
       if (mode === "edit") {
         const removed = removedOriginalUrls(originalUrls, current);
         if (removed.length > 0) {
           api.uploads.delete(removed).catch(() => undefined);
         }
+      }
+      if (recovered) {
+        await Promise.all(
+          [
+            queryKeys.listings.feeds(),
+            queryKeys.listings.byUsers(),
+            queryKeys.listings.byIdsAll(),
+            queryKeys.listings.cities(),
+          ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+        );
       }
       haptics.notify("success");
       showToast({
@@ -194,20 +226,16 @@ export function useListingEditor(options: ListingEditorOptions): ListingEditor {
       form.reset(form.getValues());
       onDone(id);
     },
-    [api, form, mode, onDone, originalUrls, photos, userId],
+    [api, form, mode, onDone, originalUrls, photos, queryClient, userId],
   );
 
-  const recoverAmbiguousCreate = useCallback(
-    async (body: { title: string; price: number }): Promise<string | null> => {
+  const findPublished = useCallback(
+    async (body: ListingBody): Promise<string | null | "unknown"> => {
       try {
-        const page = await api.listings.list({
-          userId,
-          sort: "newest",
-          limit: 5,
-        });
-        return findRecentDuplicate(page.listings, body)?.id ?? null;
+        const listings = await recentUserListings(api, userId);
+        return findRecentDuplicate(listings, body)?.id ?? null;
       } catch {
-        return null;
+        return "unknown";
       }
     },
     [api, userId],
@@ -223,13 +251,26 @@ export function useListingEditor(options: ListingEditorOptions): ListingEditor {
       running.current = true;
       setBanner(null);
       try {
+        if (mode === "create" && ambiguousBody.current) {
+          setPhase({ kind: "saving" });
+          const found = await findPublished(ambiguousBody.current);
+          if (found === "unknown") {
+            fail(sellCopy.publishUnconfirmed, "danger");
+            return;
+          }
+          if (found) {
+            await finish(found, true);
+            return;
+          }
+          ambiguousBody.current = null;
+        }
         if (blockingPhoto(photos.read())?.status === "preparing") {
           setPhase({ kind: "preparing" });
           await photos.waitForPreparation();
         }
         const blocked = blockingPhoto(photos.read());
         if (blocked) {
-          fail(sellCopy.photoUnreadable, "danger");
+          fail(blocked.error ?? sellCopy.photoUnreadable, "danger");
           return;
         }
         if (!(await uploadPending())) return;
@@ -245,13 +286,20 @@ export function useListingEditor(options: ListingEditorOptions): ListingEditor {
           }
         } catch (error) {
           const view = mapSubmitError(error, mode);
+          if (view.kind === "ambiguous") uncertain.current = true;
           if (view.kind === "ambiguous" && mode === "create") {
-            const found = await recoverAmbiguousCreate(body);
-            if (found) {
-              await finish(found);
+            ambiguousBody.current = body;
+            const found = await findPublished(body);
+            if (found && found !== "unknown") {
+              await finish(found, true);
               return;
             }
-            fail(sellCopy.publishFailed, "danger");
+            fail(
+              found === "unknown"
+                ? sellCopy.publishUnconfirmed
+                : sellCopy.publishFailed,
+              "danger",
+            );
             return;
           }
           switch (view.kind) {
@@ -288,6 +336,7 @@ export function useListingEditor(options: ListingEditorOptions): ListingEditor {
     [
       createListing,
       fail,
+      findPublished,
       finish,
       form,
       listingId,
@@ -295,7 +344,6 @@ export function useListingEditor(options: ListingEditorOptions): ListingEditor {
       onGone,
       online,
       photos,
-      recoverAmbiguousCreate,
       updateListing,
       uploadPending,
     ],
@@ -307,16 +355,32 @@ export function useListingEditor(options: ListingEditorOptions): ListingEditor {
     })();
   }, [form, run]);
 
+  const liveUploadUrls = useCallback(async (): Promise<string[]> => {
+    if (mode === "edit" && listingId) {
+      return listingImageUrls(api, listingId);
+    }
+    const listings = await recentUserListings(api, userId);
+    return listings.flatMap((listing) =>
+      listing.images.map((image) => image.url),
+    );
+  }, [api, listingId, mode, userId]);
+
   const discardUploads = useCallback(async () => {
     const urls = newUploadUrls(photos.read());
     if (urls.length === 0) return;
     try {
-      await api.uploads.delete(urls);
-      await orphanStore.remove(urls);
+      const stale = uncertain.current
+        ? unusedUrls(urls, await liveUploadUrls())
+        : urls;
+      const live = urls.filter((url) => !stale.includes(url));
+      await orphanStore.remove(userId, live);
+      if (stale.length === 0) return;
+      await api.uploads.delete(stale);
+      await orphanStore.remove(userId, stale);
     } catch {
       return;
     }
-  }, [api, photos]);
+  }, [api, liveUploadUrls, photos, userId]);
 
   const requestClose = useCallback(async () => {
     if (phase.kind === "saving") return false;
@@ -328,6 +392,7 @@ export function useListingEditor(options: ListingEditorOptions): ListingEditor {
       destructive: true,
     });
     if (!discard) return false;
+    closed.current = true;
     await discardUploads();
     if (mode === "create") await draftStore.clear(userId);
     return true;

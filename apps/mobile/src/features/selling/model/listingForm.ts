@@ -152,9 +152,21 @@ export const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
 
 export function findRecentDuplicate(
   listings: readonly ListingSummary[],
-  body: { title: string; price: number },
+  body: {
+    title: string;
+    price: number;
+    images?: readonly { url: string }[];
+  },
   now: number = Date.now(),
 ): ListingSummary | null {
+  const uploaded = new Set((body.images ?? []).map((image) => image.url));
+  if (uploaded.size > 0) {
+    return (
+      listings.find((listing) =>
+        listing.images.some((image) => uploaded.has(image.url)),
+      ) ?? null
+    );
+  }
   const title = body.title.trim().toLowerCase();
   return (
     listings.find((listing) => {

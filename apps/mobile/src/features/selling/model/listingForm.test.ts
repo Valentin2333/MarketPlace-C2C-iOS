@@ -184,6 +184,27 @@ describe("findRecentDuplicate", () => {
     images: [],
   });
 
+  it("matches on the uploaded image URLs when the body has photos", () => {
+    const mine = {
+      ...summary("Renamed", 99, now - DUPLICATE_WINDOW_MS * 3),
+      images: [{ url: "https://cdn/u2.jpg", position: 0 }],
+    };
+    const lookalike = {
+      ...summary("Desk lamp", 12.5, now),
+      images: [{ url: "https://cdn/other.jpg", position: 0 }],
+    };
+    const body = {
+      title: "Desk lamp",
+      price: 12.5,
+      images: [
+        { url: "https://cdn/u1.jpg", position: 0 },
+        { url: "https://cdn/u2.jpg", position: 1 },
+      ],
+    };
+    expect(findRecentDuplicate([lookalike, mine], body, now)).toBe(mine);
+    expect(findRecentDuplicate([lookalike], body, now)).toBeNull();
+  });
+
   it("finds the same title and price created in the last 10 minutes", () => {
     const match = summary("Desk lamp", 12.5, now - 60_000);
     expect(
