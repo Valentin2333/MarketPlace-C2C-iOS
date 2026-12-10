@@ -8,8 +8,6 @@ export const routes = {
   photos: (id: string, index: number) =>
     `/listings/${id}/photos?index=${index}` as Href,
   edit: (id: string) => `/listings/${id}/edit` as Href,
-  reportListing: (id: string) => `/report/listing/${id}` as Href,
-  reportUser: (id: string) => `/report/user/${id}` as Href,
   thread: (listingId: string, otherId: string) =>
     `/messages/${listingId}/${otherId}` as Href,
   profile: (id: string) => `/profile/${id}` as Href,

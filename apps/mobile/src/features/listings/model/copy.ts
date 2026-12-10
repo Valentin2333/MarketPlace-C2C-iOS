@@ -56,6 +56,8 @@ export const listingsCopy = {
   more: "More actions",
   report: "Report listing",
   reportUser: "Report user",
+  block: "Block",
+  unblock: "Unblock",
   edit: "Edit",
   delete: "Delete",
   deleteTitle: "Delete this listing?",
