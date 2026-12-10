@@ -11,7 +11,7 @@ export function listingKey(listing: ListingSummary): string {
 
 export function useBrowseCards(allOwn = false) {
   const favorites = useFavoriteIdSet();
-  const isOwn = useIsOwnListing();
+  const { isOwn, known } = useIsOwnListing();
   const { actions } = useListingActions();
   return useCallback(
     (listing: ListingSummary) => (
@@ -19,9 +19,10 @@ export function useBrowseCards(allOwn = false) {
         listing={listing}
         favorited={favorites.has(listing.id)}
         own={allOwn || isOwn(listing.id)}
+        ownershipKnown={allOwn || known}
         actions={actions}
       />
     ),
-    [favorites, isOwn, allOwn, actions],
+    [favorites, isOwn, known, allOwn, actions],
   );
 }

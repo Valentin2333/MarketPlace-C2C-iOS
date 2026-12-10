@@ -10,7 +10,12 @@ import { useCallback, useMemo } from "react";
 import { usePaginationOptions } from "@/data";
 import { useSession } from "@/features/session";
 
-export function useIsOwnListing(): (listingId: string) => boolean {
+export interface OwnListingCheck {
+  isOwn: (listingId: string) => boolean;
+  known: boolean;
+}
+
+export function useIsOwnListing(): OwnListingCheck {
   const api = useApiClient();
   const queryClient = useQueryClient();
   const pagination = usePaginationOptions();
@@ -25,7 +30,7 @@ export function useIsOwnListing(): (listingId: string) => boolean {
     () => new Set(own.data?.listings.map((listing) => listing.id) ?? []),
     [own.data],
   );
-  return useCallback(
+  const isOwn = useCallback(
     (listingId: string) => {
       if (me === null) return false;
       if (ownIds.has(listingId)) return true;
@@ -36,4 +41,7 @@ export function useIsOwnListing(): (listingId: string) => boolean {
     },
     [me, ownIds, queryClient],
   );
+  const known =
+    status !== "restoring" && (me === null || own.isSuccess || own.isError);
+  return useMemo(() => ({ isOwn, known }), [isOwn, known]);
 }
