@@ -22,6 +22,7 @@ import {
   Button,
   Chip,
   confirm,
+  HeaderAction,
   KeyboardScreen,
   OfflineBanner,
   showToast,
@@ -128,22 +129,26 @@ function EditProfileForm() {
           title: profileCopy.editTitle,
           gestureEnabled: !dirty,
           headerLeft: () => (
-            <Button
-              label="Cancel"
-              variant="plain"
-              onPress={() => void cancel()}
-              testID="edit-cancel"
-            />
+            <HeaderAction side="left">
+              <Button
+                label="Cancel"
+                variant="plain"
+                onPress={() => void cancel()}
+                testID="edit-cancel"
+              />
+            </HeaderAction>
           ),
           headerRight: () => (
-            <Button
-              label="Save"
-              variant="plain"
-              loading={saving}
-              disabled={!online || saving || avatar.preparing}
-              onPress={() => void onSubmit()}
-              testID="edit-save-header"
-            />
+            <HeaderAction side="right">
+              <Button
+                label="Save"
+                variant="plain"
+                loading={saving}
+                disabled={!online || saving || avatar.preparing}
+                onPress={() => void onSubmit()}
+                testID="edit-save-header"
+              />
+            </HeaderAction>
           ),
         }}
       />

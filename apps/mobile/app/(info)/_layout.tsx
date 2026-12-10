@@ -1,17 +1,19 @@
 import { Stack, useRouter } from "expo-router";
-import { Button } from "@/ui";
+import { Button, HeaderAction } from "@/ui";
 
 function DoneButton() {
   const router = useRouter();
   return (
-    <Button
-      label="Done"
-      variant="plain"
-      onPress={() =>
-        router.canGoBack() ? router.back() : router.replace("/listings")
-      }
-      testID="info-done"
-    />
+    <HeaderAction side="right">
+      <Button
+        label="Done"
+        variant="plain"
+        onPress={() =>
+          router.canGoBack() ? router.back() : router.replace("/listings")
+        }
+        testID="info-done"
+      />
+    </HeaderAction>
   );
 }
 

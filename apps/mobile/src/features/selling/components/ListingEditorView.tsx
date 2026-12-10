@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import { View } from "react-native";
 import {
   Button,
+  HeaderAction,
   KeyboardScreen,
   Skeleton,
   SkeletonGroup,
@@ -44,26 +45,30 @@ export function ListingEditorView(props: ListingEditorViewProps) {
           presentation: "modal",
           gestureEnabled: !editor.dirty && !editor.busy,
           headerLeft: () => (
-            <Button
-              label={sellCopy.cancel}
-              variant="plain"
-              size="small"
-              disabled={editor.phase.kind === "saving"}
-              onPress={onCancel}
-            />
+            <HeaderAction side="left">
+              <Button
+                label={sellCopy.cancel}
+                variant="plain"
+                size="small"
+                disabled={editor.phase.kind === "saving"}
+                onPress={onCancel}
+              />
+            </HeaderAction>
           ),
           headerRight: () => (
-            <Button
-              label={actionLabel}
-              size="small"
-              loading={editor.busy}
-              disabled={!editor.online || editor.busy}
-              accessibilityHint={
-                editor.online ? undefined : sellCopy.offlineAction
-              }
-              testID="submit-listing"
-              onPress={editor.submit}
-            />
+            <HeaderAction side="right">
+              <Button
+                label={actionLabel}
+                size="small"
+                loading={editor.busy}
+                disabled={!editor.online || editor.busy}
+                accessibilityHint={
+                  editor.online ? undefined : sellCopy.offlineAction
+                }
+                testID="submit-listing"
+                onPress={editor.submit}
+              />
+            </HeaderAction>
           ),
         }}
       />
