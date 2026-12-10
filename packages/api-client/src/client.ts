@@ -58,10 +58,17 @@ import {
   type VerifyEmailConfirmBody,
 } from "@marketplace/shared";
 import {
+  type BlockedUsersResponse,
+  blockedUsersResponseSchema,
   type ConfigDefaultsOptions,
   type ConfigResponse,
   configResponseSchema,
   createDefaultConfig,
+  type MessageReportDetail,
+  type MessageReportGroupsResponse,
+  messageReportDetailSchema,
+  messageReportGroupsResponseSchema,
+  type ReportMessageBody,
 } from "@marketplace/shared/planned";
 import { isHttpStatus } from "./errors.ts";
 import {
@@ -561,6 +568,57 @@ export function createApiClient(options: ApiClientOptions) {
       ),
   };
 
+  const blocks = {
+    list: (o?: RequestOptions) =>
+      request<BlockedUsersResponse>(
+        {
+          method: "GET",
+          route: "GET /users/me/blocks",
+          path: "/users/me/blocks",
+          auth: true,
+          schema: blockedUsersResponseSchema,
+        },
+        o,
+      ),
+    block: (userId: string, o?: RequestOptions) =>
+      request<void>(
+        {
+          method: "POST",
+          route: "POST /users/:id/block",
+          path: `/users/${segment(userId)}/block`,
+          auth: true,
+          schema: null,
+        },
+        o,
+      ),
+    unblock: (userId: string, o?: RequestOptions) =>
+      request<void>(
+        {
+          method: "DELETE",
+          route: "DELETE /users/:id/block",
+          path: `/users/${segment(userId)}/block`,
+          auth: true,
+          schema: null,
+        },
+        o,
+      ),
+  };
+
+  const messageReports = {
+    create: (messageId: string, body: ReportMessageBody, o?: RequestOptions) =>
+      request<void>(
+        {
+          method: "POST",
+          route: "POST /messages/:messageId/reports",
+          path: `/messages/${segment(messageId)}/reports`,
+          json: body,
+          auth: true,
+          schema: null,
+        },
+        o,
+      ),
+  };
+
   const admin = {
     users: (query: AdminUsersQuery = {}, o?: RequestOptions) =>
       request<AdminUsersResponse>(
@@ -686,6 +744,50 @@ export function createApiClient(options: ApiClientOptions) {
         },
         o,
       ),
+    messageReports: (o?: RequestOptions) =>
+      request<MessageReportGroupsResponse>(
+        {
+          method: "GET",
+          route: "GET /admin/message-reports",
+          path: "/admin/message-reports",
+          auth: true,
+          schema: messageReportGroupsResponseSchema,
+        },
+        o,
+      ),
+    messageReport: (reportId: string, o?: RequestOptions) =>
+      request<MessageReportDetail>(
+        {
+          method: "GET",
+          route: "GET /admin/message-reports/:reportId",
+          path: `/admin/message-reports/${segment(reportId)}`,
+          auth: true,
+          schema: messageReportDetailSchema,
+        },
+        o,
+      ),
+    markMessageReportsSeen: (reportId: string, o?: RequestOptions) =>
+      request<void>(
+        {
+          method: "PATCH",
+          route: "PATCH /admin/message-reports/:reportId/seen",
+          path: `/admin/message-reports/${segment(reportId)}/seen`,
+          auth: true,
+          schema: null,
+        },
+        o,
+      ),
+    dismissMessageReports: (reportId: string, o?: RequestOptions) =>
+      request<void>(
+        {
+          method: "DELETE",
+          route: "DELETE /admin/message-reports/:reportId",
+          path: `/admin/message-reports/${segment(reportId)}`,
+          auth: true,
+          schema: null,
+        },
+        o,
+      ),
   };
 
   const config = {
@@ -757,6 +859,8 @@ export function createApiClient(options: ApiClientOptions) {
     uploads,
     favorites,
     messages,
+    blocks,
+    messageReports,
     admin,
     config,
     system,

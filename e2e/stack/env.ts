@@ -86,6 +86,9 @@ export function apiEnv(stack: StackInfo, port: number): NodeJS.ProcessEnv {
     GOOGLE_CLIENT_ID: "e2e-google-client-id",
     TURNSTILE_SECRET_KEY:
       turnstile === "cloudflare-test" ? TURNSTILE_TEST_SECRET_KEY : "",
+    USER_BLOCKING_ENABLED: "true",
+    MESSAGE_REPORTS_ENABLED: "true",
+    BAN_ENFORCEMENT_ENABLED: "true",
     E2E_MAILBOX: stack.mailboxFile,
     E2E_UPLOADS_DIR: stack.uploadsDir,
   };

@@ -20,7 +20,7 @@ import {
   navigationColors,
   useColorSchemeName,
 } from "@/theme";
-import { UIProvider, useAppFonts } from "@/ui";
+import { sheetOptions, UIProvider, useAppFonts } from "@/ui";
 
 initMonitoring();
 SplashScreen.preventAutoHideAsync();
@@ -89,6 +89,18 @@ function RootLayout() {
                       headerShown: false,
                       contentStyle: { backgroundColor: "#000" },
                     }}
+                  />
+                  <Stack.Screen
+                    name="(modals)/report/listing/[id]"
+                    options={sheetOptions({ detents: [0.6, 1] })}
+                  />
+                  <Stack.Screen
+                    name="(modals)/report/user/[id]"
+                    options={sheetOptions({ detents: [0.6, 1] })}
+                  />
+                  <Stack.Screen
+                    name="(modals)/report/message/[id]"
+                    options={sheetOptions({ detents: [0.6, 1] })}
                   />
                   <Stack.Screen
                     name="+not-found"

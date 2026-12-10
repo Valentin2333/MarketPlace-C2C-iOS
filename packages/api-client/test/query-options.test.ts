@@ -4,10 +4,13 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   adminListingReportOptions,
   adminListingReportsOptions,
+  adminMessageReportOptions,
+  adminMessageReportsOptions,
   adminUserReportOptions,
   adminUserReportsOptions,
   adminUserSearchOptions,
   adminUsersOptions,
+  blockedUsersOptions,
   categoriesOptions,
   chunkIds,
   citiesOptions,
@@ -415,5 +418,51 @@ describe("query options", () => {
     expect(adminUserSearchOptions(setup.api, "i").enabled).toBe(false);
     expect(adminListingReportOptions(setup.api, "x").enabled).toBe(false);
     expect(adminUserReportOptions(setup.api, "x").enabled).toBe(false);
+  });
+
+  it("unwraps blocked users and message reports and guards bad report ids", async () => {
+    const setup = setupClient();
+    const client = createQueryClient();
+    await signIn(setup);
+    setup.fake.on(
+      "GET",
+      "/users/me/blocks",
+      json(200, {
+        users: [
+          {
+            id: IDS.other,
+            name: "Ivan",
+            avatarUrl: null,
+            blockedAt: "2026-12-03T12:00:00.000Z",
+          },
+        ],
+      }),
+    );
+    setup.fake.on("GET", "/admin/message-reports", json(200, { reports: [] }));
+    setup.fake.on(
+      "GET",
+      `/admin/message-reports/${IDS.message}`,
+      json(200, {
+        message: { id: null, body: "Hi", sentAt: null },
+        sender: null,
+        listing: null,
+        reports: [],
+      }),
+    );
+
+    const blocked = await client.fetchQuery(blockedUsersOptions(setup.api));
+    const reports = await client.fetchQuery(
+      adminMessageReportsOptions(setup.api),
+    );
+    const detail = await client.fetchQuery(
+      adminMessageReportOptions(setup.api, IDS.message),
+    );
+
+    expect(blocked.map((user) => user.id)).toEqual([IDS.other]);
+    expect(blockedUsersOptions(setup.api).queryKey).toEqual(queryKeys.blocks());
+    expect(blockedUsersOptions(setup.api).staleTime).toBe(STALE_TIMES.blocks);
+    expect(reports).toEqual([]);
+    expect(detail.message.body).toBe("Hi");
+    expect(adminMessageReportOptions(setup.api, "x").enabled).toBe(false);
   });
 });
