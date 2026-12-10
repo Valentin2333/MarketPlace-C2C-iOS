@@ -36,6 +36,58 @@ jest.mock("expo-image-picker", () => ({
   })),
 }));
 
+jest.mock("expo-image-manipulator", () => {
+  const rendered = {
+    saveAsync: jest.fn(async () => ({
+      uri: "file:///manipulated.jpg",
+      width: 1,
+      height: 1,
+    })),
+  };
+  type MockContext = { resize: jest.Mock; renderAsync: jest.Mock };
+  const context: MockContext = {
+    resize: jest.fn((): MockContext => context),
+    renderAsync: jest.fn(async () => rendered),
+  };
+  return {
+    ImageManipulator: { manipulate: jest.fn(() => context) },
+    SaveFormat: { JPEG: "jpeg", PNG: "png", WEBP: "webp" },
+  };
+});
+
+jest.mock("expo-updates", () => ({ runtimeVersion: null }));
+
+jest.mock("expo-clipboard", () => ({
+  setStringAsync: jest.fn(async () => true),
+}));
+
+jest.mock("expo-crypto", () => ({
+  CryptoDigestAlgorithm: { SHA256: "SHA-256" },
+  randomUUID: jest.fn(() => "00000000-0000-4000-8000-000000000000"),
+  digestStringAsync: jest.fn(async () => "digest"),
+}));
+
+jest.mock("expo-web-browser", () => ({
+  maybeCompleteAuthSession: jest.fn(() => ({ type: "failed" })),
+  openBrowserAsync: jest.fn(async () => ({ type: "cancel" })),
+}));
+
+jest.mock("expo-auth-session/providers/google", () => ({
+  useIdTokenAuthRequest: jest.fn(() => [null, null, jest.fn()]),
+}));
+
+jest.mock("expo-apple-authentication", () => {
+  const { View } = jest.requireActual("react-native");
+  return {
+    AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 },
+    AppleAuthenticationButtonType: { SIGN_IN: 0, CONTINUE: 1 },
+    AppleAuthenticationButtonStyle: { WHITE: 0, WHITE_OUTLINE: 1, BLACK: 2 },
+    AppleAuthenticationButton: View,
+    isAvailableAsync: jest.fn(async () => false),
+    signInAsync: jest.fn(),
+  };
+});
+
 jest.mock("expo-symbols", () => {
   const { View } = jest.requireActual("react-native");
   return { SymbolView: View };
