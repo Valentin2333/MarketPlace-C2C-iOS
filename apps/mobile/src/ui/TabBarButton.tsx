@@ -29,15 +29,10 @@ export function TabBarButton({
       aria-selected={isFocused}
       aria-label={badge ? `${label}, ${badge} unread` : label}
       className={cx(
-        "min-h-11 flex-1 items-center justify-center gap-0.5 rounded-full px-1 py-1.5 outline-none transition-colors hover:bg-fill focus-visible:ring-2 focus-visible:ring-tint",
+        "min-h-11 flex-1 flex-col-reverse items-center justify-center gap-0.5 rounded-full px-1 py-1.5 outline-none transition-colors hover:bg-fill focus-visible:ring-2 focus-visible:ring-tint",
         isFocused && "bg-tint-muted hover:bg-tint-muted",
       )}
     >
-      <Icon
-        name={isFocused ? (selectedIcon ?? icon) : icon}
-        size={22}
-        color={isFocused ? "tint" : "labelSecondary"}
-      />
       <Text
         variant="caption2"
         weight={isFocused ? "semibold" : "medium"}
@@ -47,15 +42,22 @@ export function TabBarButton({
       >
         {badge ? `${label} ` : label}
       </Text>
-      {badge ? (
-        <View
-          aria-hidden
-          importantForAccessibility="no-hide-descendants"
-          className="absolute top-0.5 left-1/2 ml-2"
-        >
-          <Badge count={badge} />
-        </View>
-      ) : null}
+      <View className="relative">
+        <Icon
+          name={isFocused ? (selectedIcon ?? icon) : icon}
+          size={22}
+          color={isFocused ? "tint" : "labelSecondary"}
+        />
+        {badge ? (
+          <View
+            aria-hidden
+            importantForAccessibility="no-hide-descendants"
+            className="absolute -top-1 -right-2.5"
+          >
+            <Badge count={badge} />
+          </View>
+        ) : null}
+      </View>
     </Pressable>
   );
 }
