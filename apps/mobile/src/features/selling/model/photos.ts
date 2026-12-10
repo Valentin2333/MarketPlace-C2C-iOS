@@ -76,10 +76,11 @@ export function validatePickedImage(image: PickedImage): string | null {
   if (!(ALLOWED_IMAGE_TYPES as readonly string[]).includes(type)) {
     return UNSUPPORTED_TYPE_MESSAGE;
   }
-  if (
-    typeof image.fileSize === "number" &&
-    image.fileSize > IMAGE_LIMITS.uploadMaxBytes
-  ) {
+  return null;
+}
+
+export function preparedPhotoError(size: number | null): string | null {
+  if (typeof size === "number" && size > IMAGE_LIMITS.listing.maxBytes) {
     return validationMessage("validation.listingImage.tooLarge");
   }
   return null;
@@ -306,21 +307,6 @@ export function photosChanged(
     (photo, index) =>
       photo.remoteUrl === null || photo.remoteUrl !== originalUrls[index],
   );
-}
-
-export function fitWithin(
-  width: number,
-  height: number,
-  maxDimension: number = IMAGE_LIMITS.listing.maxDimension,
-): { width: number; height: number } | null {
-  if (width <= 0 || height <= 0) return null;
-  const longest = Math.max(width, height);
-  if (longest <= maxDimension) return null;
-  const scale = maxDimension / longest;
-  return {
-    width: Math.max(1, Math.round(width * scale)),
-    height: Math.max(1, Math.round(height * scale)),
-  };
 }
 
 export function photoLabel(

@@ -2,7 +2,6 @@ import {
   addPickedPhotos,
   blockingPhoto,
   existingPhotos,
-  fitWithin,
   imageTypeOf,
   MAX_PHOTOS,
   markPhotoFailed,
@@ -12,6 +11,7 @@ import {
   newUploadUrls,
   nextPhotoToUpload,
   photosChanged,
+  preparedPhotoError,
   removedOriginalUrls,
   removePhoto,
   type SellPhoto,
@@ -79,21 +79,24 @@ describe("validatePickedImage", () => {
     );
   });
 
-  it("enforces the 15 MB upload limit", () => {
+  it("lets a large source through because compression shrinks it", () => {
     expect(
       validatePickedImage({
         uri: "x",
-        mimeType: "image/png",
-        fileSize: 15 * MB,
+        mimeType: "image/heic",
+        fileSize: 40 * MB,
       }),
     ).toBeNull();
-    expect(
-      validatePickedImage({
-        uri: "x",
-        mimeType: "image/png",
-        fileSize: 15 * MB + 1,
-      }),
-    ).toBe("Each image must be smaller than 15 MB.");
+  });
+});
+
+describe("preparedPhotoError", () => {
+  it("applies the 15 MB limit to the compressed output", () => {
+    expect(preparedPhotoError(15 * MB)).toBeNull();
+    expect(preparedPhotoError(null)).toBeNull();
+    expect(preparedPhotoError(15 * MB + 1)).toBe(
+      "Each image must be smaller than 15 MB.",
+    );
   });
 });
 
@@ -202,14 +205,5 @@ describe("edit bookkeeping", () => {
     ]);
     expect(photosChanged(originalUrls, next)).toBe(true);
     expect(photosChanged(originalUrls, [...originals].reverse())).toBe(true);
-  });
-});
-
-describe("fitWithin", () => {
-  it("scales the longest edge down to the limit and keeps small images", () => {
-    expect(fitWithin(4032, 3024, 1280)).toEqual({ width: 1280, height: 960 });
-    expect(fitWithin(3024, 4032, 1280)).toEqual({ width: 960, height: 1280 });
-    expect(fitWithin(800, 600, 1280)).toBeNull();
-    expect(fitWithin(0, 600, 1280)).toBeNull();
   });
 });

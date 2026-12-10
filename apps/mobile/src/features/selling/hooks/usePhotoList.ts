@@ -1,8 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { haptics } from "@/platform/haptics";
+import {
+  IMAGE_PROFILES,
+  type PickedAsset,
+  preparePhoto,
+} from "@/platform/images";
 import { showToast } from "@/ui";
-import type { PickedAsset } from "../media/picker";
-import { preparePhoto } from "../media/prepare";
 import { sellCopy } from "../model/copy";
 import {
   addPickedPhotos,
@@ -10,6 +13,7 @@ import {
   markPhotoReady,
   markPhotoUnreadable,
   movePhoto,
+  preparedPhotoError,
   removePhoto,
   type SellPhoto,
   setCoverPhoto,
@@ -43,8 +47,15 @@ export function usePhotoList(initial: () => SellPhoto[]): PhotoList {
 
   const prepare = useCallback(
     (key: string, asset: PickedAsset) => {
-      const task = preparePhoto(asset)
+      const task = preparePhoto(asset, IMAGE_PROFILES.listing)
         .then((prepared) => {
+          const tooLarge = preparedPhotoError(prepared.size);
+          if (tooLarge) {
+            update((current) => markPhotoUnreadable(current, key, tooLarge));
+            haptics.notify("error");
+            showToast({ message: tooLarge, tone: "danger" });
+            return;
+          }
           update((current) => markPhotoReady(current, key, prepared.uri));
         })
         .catch(() => {

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import { z } from "zod";
 import { useRequireAuth, useSession } from "@/features/session";
 import { haptics } from "@/platform/haptics";
+import { useIsOnline } from "@/platform/network";
 import { ErrorState, KeyboardScreen, showToast, useErrorDescriber } from "@/ui";
 import {
   closeEditor,
@@ -11,7 +12,6 @@ import {
   ListingEditorView,
 } from "../components/ListingEditorView";
 import { nextPhotoKey } from "../hooks/stores";
-import { useIsOnline } from "../hooks/useIsOnline";
 import { sellCopy } from "../model/copy";
 import { listingFormFromDetail } from "../model/listingForm";
 import { existingPhotos } from "../model/photos";
