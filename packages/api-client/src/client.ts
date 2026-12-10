@@ -58,6 +58,7 @@ import {
   type VerifyEmailConfirmBody,
 } from "@marketplace/shared";
 import {
+  type AppleAuthBody,
   type ConfigDefaultsOptions,
   type ConfigResponse,
   configResponseSchema,
@@ -194,6 +195,8 @@ export function createApiClient(options: ApiClientOptions) {
       startSession("POST /auth/login", "/auth/login", body, o),
     loginWithGoogle: (body: GoogleAuthBody, o?: RequestOptions) =>
       startSession("POST /auth/google", "/auth/google", body, o),
+    apple: (body: AppleAuthBody, o?: RequestOptions) =>
+      startSession("POST /auth/apple", "/auth/apple", body, o),
     verifyEmail: (body: VerifyEmailConfirmBody, o?: RequestOptions) =>
       startSession(
         "POST /auth/verify-email/confirm",
