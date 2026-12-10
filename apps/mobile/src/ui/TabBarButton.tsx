@@ -14,6 +14,8 @@ export type TabBarButtonProps = Omit<PressableProps, "children"> & {
   isFocused?: boolean;
 };
 
+const columnReverse = { flexDirection: "column-reverse" } as const;
+
 export function TabBarButton({
   label,
   icon,
@@ -27,9 +29,10 @@ export function TabBarButton({
       {...pressableProps}
       role="tab"
       aria-selected={isFocused}
+      style={columnReverse}
       aria-label={badge ? `${label}, ${badge} unread` : label}
       className={cx(
-        "min-h-11 flex-1 flex-col-reverse items-center justify-center gap-0.5 rounded-full px-1 py-1.5 outline-none transition-colors hover:bg-fill focus-visible:ring-2 focus-visible:ring-tint",
+        "min-h-11 flex-1 items-center justify-center gap-0.5 rounded-full px-1 py-1.5 outline-none transition-colors hover:bg-fill focus-visible:ring-2 focus-visible:ring-tint",
         isFocused && "bg-tint-muted hover:bg-tint-muted",
       )}
     >
