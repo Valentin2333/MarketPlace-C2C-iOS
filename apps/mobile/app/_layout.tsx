@@ -13,6 +13,7 @@ import { SessionGate, SessionProvider } from "@/features/session";
 
 export { RootErrorBoundary as ErrorBoundary } from "@/features/session";
 
+import { GestureRoot } from "@/platform/gestures";
 import { initMonitoring, withMonitoring } from "@/platform/monitoring";
 import {
   type ColorScheme,
@@ -60,27 +61,29 @@ function RootLayout() {
   if (!fontsReady) return null;
 
   return (
-    <AppProviders>
-      <ThemeProvider value={navigationTheme(scheme)}>
-        <UIProvider describeError={describeApiError}>
-          <SessionProvider onReady={onSessionReady}>
-            <SessionGate>
-              <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen
-                  name="(auth)"
-                  options={{ presentation: "modal" }}
-                />
-                <Stack.Screen
-                  name="+not-found"
-                  options={{ headerShown: true, title: "Not found" }}
-                />
-              </Stack>
-            </SessionGate>
-          </SessionProvider>
-        </UIProvider>
-      </ThemeProvider>
-    </AppProviders>
+    <GestureRoot>
+      <AppProviders>
+        <ThemeProvider value={navigationTheme(scheme)}>
+          <UIProvider describeError={describeApiError}>
+            <SessionProvider onReady={onSessionReady}>
+              <SessionGate>
+                <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen
+                    name="(auth)"
+                    options={{ presentation: "modal" }}
+                  />
+                  <Stack.Screen
+                    name="+not-found"
+                    options={{ headerShown: true, title: "Not found" }}
+                  />
+                </Stack>
+              </SessionGate>
+            </SessionProvider>
+          </UIProvider>
+        </ThemeProvider>
+      </AppProviders>
+    </GestureRoot>
   );
 }
 
