@@ -26,8 +26,11 @@ import {
   type FakeRoute,
   type TestAppData,
 } from "@/data/testing";
+import { useAdminActions } from "./hooks/useAdminActions";
 import { useBlockUser } from "./hooks/useBlocks";
+import { useModerationBadgeCount } from "./hooks/useModerationBadge";
 import { ModerationScreen } from "./screens/ModerationScreen";
+import { MessageReportScreen } from "./screens/ReportDetailScreens";
 import { ReportSheetScreen } from "./screens/ReportSheetScreen";
 
 const ME = "11111111-1111-4111-8111-111111111111";
@@ -86,8 +89,63 @@ const metrics = {
 
 let app: TestAppData;
 
+const INVALID = "This can't be reported. It may have been removed.";
+
+function seedListing(sellerId: string) {
+  app.data.queryClient.setQueryData(queryKeys.listings.detail(LISTING), {
+    id: LISTING,
+    title: "Road bike",
+    description: null,
+    price: 450,
+    city: "Sofia",
+    created_at: "2026-12-03T12:00:00.000Z",
+    categoryId: null,
+    category: null,
+    seller: { id: sellerId, name: "Maria", avatarUrl: null },
+    images: [],
+  });
+}
+
+function signInAsAdmin() {
+  mockSession.isAdmin = true;
+  mockSession.user = { id: ME, role: "admin", name: "Ana", avatarUrl: null };
+}
+
+const messageGroup = {
+  reportId: MESSAGE,
+  messageId: MESSAGE,
+  listingId: LISTING,
+  listingTitle: "Road bike",
+  senderId: SELLER,
+  senderName: "Maria",
+  bodySnapshot: "Send me your card number",
+  count: 2,
+  unseenCount: 1,
+  reasons: ["scam"],
+  lastReportedAt: "2026-12-01T10:00:00.000Z",
+};
+
+const listingGroup = {
+  listingId: LISTING,
+  listingTitle: "Road bike",
+  count: 2,
+  unseenCount: 1,
+  reasons: ["scam", "other"],
+  lastReportedAt: "2026-12-01T10:00:00.000Z",
+};
+
+const userGroup = {
+  reportedId: SELLER,
+  reportedEmail: "maria@example.com",
+  reportedName: "Maria",
+  count: 1,
+  unseenCount: 2,
+  reasons: ["harassment"],
+  lastReportedAt: "2026-12-01T10:00:00.000Z",
+};
+
 function setup(
-  routes: Record<string, FakeRoute> = {},
+  routes: Record<string, FakeRoute | (() => Promise<FakeRoute>)> = {},
   features: Partial<ConfigFeatures> = {},
 ) {
   app?.data.queryClient.clear();
@@ -149,10 +207,7 @@ describe("report sheet", () => {
     expect(onDismiss).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ["offers to block the seller", SELLER, true],
-    ["does not offer to block yourself", ME, false],
-  ])("after a listing report %s", async (_label, sellerId, offered) => {
+  it("offers to block the seller after a listing report", async () => {
     setup(
       {
         [`POST /listings/${LISTING}/reports`]: { status: 201 },
@@ -160,18 +215,7 @@ describe("report sheet", () => {
       },
       { userBlocking: true },
     );
-    app.data.queryClient.setQueryData(queryKeys.listings.detail(LISTING), {
-      id: LISTING,
-      title: "Road bike",
-      description: null,
-      price: 450,
-      city: "Sofia",
-      created_at: "2026-12-03T12:00:00.000Z",
-      categoryId: null,
-      category: null,
-      seller: { id: sellerId, name: "Maria", avatarUrl: null },
-      images: [],
-    });
+    seedListing(SELLER);
     await render(
       <ReportSheetScreen kind="listing" id={LISTING} onDismiss={jest.fn()} />,
       { wrapper: Providers },
@@ -183,12 +227,89 @@ describe("report sheet", () => {
     expect(
       await screen.findByText("Thanks. We'll review this listing."),
     ).toBeOnTheScreen();
-    await waitFor(() =>
-      expect(app.fetch.calls).toContain("GET /users/me/blocks"),
+    expect(
+      await screen.findByRole("button", { name: "Block Maria" }),
+    ).toBeOnTheScreen();
+  });
+
+  it("shows the invalid state for your own listing", async () => {
+    setup();
+    seedListing(ME);
+    await render(
+      <ReportSheetScreen kind="listing" id={LISTING} onDismiss={jest.fn()} />,
+      { wrapper: Providers },
     );
-    expect(screen.queryByRole("button", { name: "Block Maria" }) !== null).toBe(
-      offered,
+
+    expect(screen.getByText(INVALID)).toBeOnTheScreen();
+    expect(screen.queryByRole("radio")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Submit" })).toBeNull();
+  });
+
+  it("shows the invalid state for your own message", async () => {
+    setup({}, { messageReports: true });
+    app.data.queryClient.setQueryData(
+      queryKeys.messages.thread(LISTING, SELLER),
+      [
+        {
+          id: MESSAGE,
+          sender_id: ME,
+          receiver_id: SELLER,
+          body: "Is it still available?",
+          created_at: "2026-12-03T12:00:00.000Z",
+          read_at: null,
+        },
+      ],
     );
+    await render(
+      <ReportSheetScreen
+        kind="message"
+        id={MESSAGE}
+        listingId={LISTING}
+        otherId={SELLER}
+        onDismiss={jest.fn()}
+      />,
+      { wrapper: Providers },
+    );
+
+    expect(screen.getByText(INVALID)).toBeOnTheScreen();
+    expect(screen.queryByRole("radio")).toBeNull();
+  });
+
+  it("sends one report on a double tap and keeps the thanks step", async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    setup({
+      [`POST /listings/${LISTING}/reports`]: async () => {
+        await gate;
+        return { status: 201 };
+      },
+    });
+    const onDismiss = jest.fn();
+    await render(
+      <ReportSheetScreen kind="listing" id={LISTING} onDismiss={onDismiss} />,
+      { wrapper: Providers },
+    );
+
+    await fireEvent.press(screen.getByRole("radio", { name: "Other" }));
+    const submit = screen.getByRole("button", { name: "Submit" });
+    await act(async () => {
+      fireEvent.press(submit);
+      fireEvent.press(submit);
+    });
+    await act(async () => release());
+
+    expect(
+      await screen.findByText("Thanks. We'll review this listing."),
+    ).toBeOnTheScreen();
+    expect(
+      app.fetch.calls.filter(
+        (call) => call === `POST /listings/${LISTING}/reports`,
+      ),
+    ).toHaveLength(1);
+    expect(mockRequireAuth).toHaveBeenCalledTimes(1);
+    expect(onDismiss).not.toHaveBeenCalled();
   });
 
   it("shows the already-reported info and closes on a 409", async () => {
@@ -417,6 +538,55 @@ describe("block cache effects", () => {
     );
   });
 
+  it("unblocks, dropping the entry and refreshing the profile grid and feeds", async () => {
+    setup(
+      {
+        [`DELETE /users/${SELLER}/block`]: { status: 204 },
+        "GET /users/me/blocks": {
+          status: 200,
+          body: {
+            users: [
+              {
+                id: SELLER,
+                name: "Maria",
+                avatarUrl: null,
+                blockedAt: "2026-12-01T10:00:00.000Z",
+              },
+            ],
+          },
+        },
+      },
+      { userBlocking: true },
+    );
+    const client = app.data.queryClient;
+    const empty = { pages: [], pageParams: [] };
+    client.setQueryData(queryKeys.listings.byUser(SELLER), empty);
+    client.setQueryData(queryKeys.listings.feed(), empty);
+    const { result } = await renderHook(() => useBlockUser(), {
+      wrapper: Providers,
+    });
+    await waitFor(() => expect(result.current.isBlocked(SELLER)).toBe(true));
+
+    let done = false;
+    await act(async () => {
+      done = await result.current.unblock({ id: SELLER, name: "Maria" });
+    });
+
+    expect(done).toBe(true);
+    expect(app.fetch.calls).toContain(`DELETE /users/${SELLER}/block`);
+    expect(
+      client.getQueryState(queryKeys.listings.byUser(SELLER))?.isInvalidated,
+    ).toBe(true);
+    expect(client.getQueryState(queryKeys.listings.feed())?.isInvalidated).toBe(
+      true,
+    );
+    expect(
+      client.getQueryState(queryKeys.blocks())?.isInvalidated ||
+        app.fetch.calls.filter((call) => call === "GET /users/me/blocks")
+          .length > 1,
+    ).toBe(true);
+  });
+
   it("does nothing when the user cancels or blocking is off", async () => {
     setup({}, { userBlocking: true });
     mockConfirm.mockResolvedValueOnce(false);
@@ -493,5 +663,270 @@ describe("admin guard", () => {
         expect.objectContaining({ destructive: true }),
       ),
     );
+  });
+});
+
+describe("admin actions", () => {
+  it("dismisses listing and message report groups from their queues", async () => {
+    setup(
+      {
+        [`DELETE /admin/reports/${LISTING}`]: { status: 204 },
+        [`DELETE /admin/message-reports/${MESSAGE}`]: { status: 204 },
+        "GET /admin/reports": { status: 200, body: { reports: [] } },
+        "GET /admin/message-reports": { status: 200, body: { reports: [] } },
+      },
+      { messageReports: true },
+    );
+    signInAsAdmin();
+    const client = app.data.queryClient;
+    client.setQueryData(queryKeys.admin.reports(), [listingGroup]);
+    client.setQueryData(queryKeys.admin.messageReports(), [messageGroup]);
+    const { result } = await renderHook(() => useAdminActions(), {
+      wrapper: Providers,
+    });
+
+    await act(async () => {
+      await result.current.dismiss("listing", LISTING);
+      await result.current.dismiss("message", MESSAGE);
+    });
+
+    expect(app.fetch.calls).toEqual(
+      expect.arrayContaining([
+        `DELETE /admin/reports/${LISTING}`,
+        `DELETE /admin/message-reports/${MESSAGE}`,
+      ]),
+    );
+    expect(client.getQueryData(queryKeys.admin.reports())).toEqual([]);
+    expect(client.getQueryData(queryKeys.admin.messageReports())).toEqual([]);
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Reports dismissed." }),
+    );
+  });
+
+  it("removes a listing and refreshes the listing queue", async () => {
+    setup({ [`DELETE /listings/${LISTING}`]: { status: 204 } });
+    signInAsAdmin();
+    const client = app.data.queryClient;
+    client.setQueryData(queryKeys.admin.reports(), [listingGroup]);
+    const { result } = await renderHook(() => useAdminActions(), {
+      wrapper: Providers,
+    });
+
+    let done = false;
+    await act(async () => {
+      done = await result.current.removeListing(LISTING);
+    });
+
+    expect(done).toBe(true);
+    expect(app.fetch.calls).toContain(`DELETE /listings/${LISTING}`);
+    expect(client.getQueryState(queryKeys.admin.reports())?.isInvalidated).toBe(
+      true,
+    );
+  });
+
+  it("bans a user and refreshes the user queues", async () => {
+    setup({
+      [`PATCH /users/${SELLER}/role`]: {
+        status: 200,
+        body: {
+          user: {
+            id: SELLER,
+            name: "Maria",
+            city: null,
+            avatarUrl: null,
+            role: "banned",
+          },
+        },
+      },
+    });
+    signInAsAdmin();
+    const client = app.data.queryClient;
+    client.setQueryData(queryKeys.admin.userReports(), [userGroup]);
+    client.setQueryData(queryKeys.admin.users("all"), {
+      pages: [[]],
+      pageParams: [0],
+    });
+    const { result } = await renderHook(() => useAdminActions(), {
+      wrapper: Providers,
+    });
+
+    await act(async () => {
+      await result.current.toggleBan({
+        id: SELLER,
+        label: "Maria",
+        banned: false,
+      });
+    });
+
+    expect(mockConfirm).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Ban Maria?" }),
+    );
+    expect(
+      client.getQueryData<{ role: string }>(queryKeys.users.detail(SELLER))
+        ?.role,
+    ).toBe("banned");
+    expect(
+      client.getQueryState(queryKeys.admin.userReports())?.isInvalidated,
+    ).toBe(true);
+    expect(
+      client.getQueryState(queryKeys.admin.users("all"))?.isInvalidated,
+    ).toBe(true);
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Maria has been banned." }),
+    );
+  });
+});
+
+describe("message report admin screens", () => {
+  it("lists reported messages and dismisses one from the queue", async () => {
+    let dismissed = false;
+    setup(
+      {
+        "GET /admin/message-reports": async () => ({
+          status: 200,
+          body: { reports: dismissed ? [] : [messageGroup] },
+        }),
+        [`DELETE /admin/message-reports/${MESSAGE}`]: async () => {
+          dismissed = true;
+          return { status: 204 };
+        },
+      },
+      { messageReports: true },
+    );
+    signInAsAdmin();
+    mockParams = { tab: "messages" };
+    await render(<ModerationScreen />, { wrapper: Providers });
+
+    expect(screen.getByRole("tab", { name: "Messages" })).toBeOnTheScreen();
+    expect(
+      await screen.findByText("“Send me your card number”"),
+    ).toBeOnTheScreen();
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Dismiss reports, From Maria" }),
+    );
+
+    await waitFor(() =>
+      expect(app.fetch.calls).toContain(
+        `DELETE /admin/message-reports/${MESSAGE}`,
+      ),
+    );
+    await waitFor(() =>
+      expect(screen.queryByText("“Send me your card number”")).toBeNull(),
+    );
+  });
+
+  it("shows a message report, marks it seen and leaves after dismissing", async () => {
+    setup(
+      {
+        [`GET /admin/message-reports/${MESSAGE}`]: {
+          status: 200,
+          body: {
+            message: {
+              id: MESSAGE,
+              body: "Send me your card number",
+              sentAt: "2026-12-01T09:00:00.000Z",
+            },
+            sender: { id: SELLER, name: "Maria", email: "maria@example.com" },
+            listing: { id: LISTING, title: "Road bike" },
+            reports: [
+              {
+                id: OTHER_LISTING,
+                reason: "scam",
+                created_at: "2026-12-01T10:00:00.000Z",
+                reporter_id: ME,
+                reporter_email: "ana@example.com",
+                reporter_name: "Ana",
+              },
+            ],
+          },
+        },
+        [`PATCH /admin/message-reports/${MESSAGE}/seen`]: { status: 204 },
+        [`DELETE /admin/message-reports/${MESSAGE}`]: { status: 204 },
+        "GET /admin/message-reports": { status: 200, body: { reports: [] } },
+      },
+      { messageReports: true },
+    );
+    signInAsAdmin();
+    await render(<MessageReportScreen reportId={MESSAGE} />, {
+      wrapper: Providers,
+    });
+
+    expect(
+      await screen.findByText("Send me your card number"),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Road bike")).toBeOnTheScreen();
+    await waitFor(() =>
+      expect(app.fetch.calls).toContain(
+        `PATCH /admin/message-reports/${MESSAGE}/seen`,
+      ),
+    );
+
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Dismiss reports" }),
+    );
+    await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
+    expect(app.fetch.calls).toContain(
+      `DELETE /admin/message-reports/${MESSAGE}`,
+    );
+  });
+
+  it("does not load the message report when its flag is off", async () => {
+    setup({}, { messageReports: false });
+    signInAsAdmin();
+    await render(<MessageReportScreen reportId={MESSAGE} />, {
+      wrapper: Providers,
+    });
+
+    expect(
+      screen.queryByRole("button", { name: "Dismiss reports" }),
+    ).toBeNull();
+    expect(app.fetch.calls).not.toContain(
+      `GET /admin/message-reports/${MESSAGE}`,
+    );
+  });
+});
+
+describe("moderation badge", () => {
+  const routes = {
+    "GET /admin/reports": { status: 200, body: { reports: [listingGroup] } },
+    "GET /admin/user-reports": { status: 200, body: { reports: [userGroup] } },
+    "GET /admin/message-reports": {
+      status: 200,
+      body: { reports: [messageGroup] },
+    },
+  };
+
+  it("stays at zero without fetching for a non-admin", async () => {
+    setup(routes, { messageReports: true });
+    const { result } = await renderHook(() => useModerationBadgeCount(), {
+      wrapper: Providers,
+    });
+
+    expect(result.current).toBe(0);
+    expect(app.fetch.calls.some((call) => call.includes("/admin/"))).toBe(
+      false,
+    );
+  });
+
+  it("counts listing and user reports but skips messages when the flag is off", async () => {
+    setup(routes, { messageReports: false });
+    signInAsAdmin();
+    const { result } = await renderHook(() => useModerationBadgeCount(), {
+      wrapper: Providers,
+    });
+
+    await waitFor(() => expect(result.current).toBe(3));
+    expect(app.fetch.calls).not.toContain("GET /admin/message-reports");
+  });
+
+  it("adds unseen message reports when the flag is on", async () => {
+    setup(routes, { messageReports: true });
+    signInAsAdmin();
+    const { result } = await renderHook(() => useModerationBadgeCount(), {
+      wrapper: Providers,
+    });
+
+    await waitFor(() => expect(result.current).toBe(4));
   });
 });
