@@ -126,7 +126,8 @@
 | — | Sell tab "Your listings" (SEL-01) | Added | Home for J3, so own listings aren't only on `/profile/:me/listings`. |
 | — | "What you can't sell" notice in the form + INF-04 | Added | **Proposed** (1.4.3, 1.1.3). |
 | — | Content filter on title/description (server, inline error) | Added | **Proposed** (1.2). |
-| — | Mark as sold | Deferred | The API doesn't return `status` (backend gap #19). |
+| — | Mark as sold | Deferred | Out of v1. The API doesn't return `status` (backend gap #19, BC-13), so SEL-01 shows no sold state, no Mark as sold action and has no e2e step. |
+| — | Item condition field | Dropped | Not in the API or the web form, so the iOS form doesn't ask for it. |
 
 ## 5. Favorites, messages and realtime
 
