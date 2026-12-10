@@ -97,6 +97,52 @@ describe("session", () => {
     expect(setup.api.getAccessToken()).toBe(verify.accessToken);
   });
 
+  it("accepts a token pair obtained outside the client", async () => {
+    const setup = setupClient();
+    const pair = tokenPair();
+    setup.fake.on("GET", "/auth/me", json(200, { user: me }));
+
+    await setup.api.setTokens(pair);
+    await setup.api.auth.me();
+
+    expect(setup.tokenStore.token).toBe(pair.refreshToken);
+    expect(setup.api.getAccessToken()).toBe(pair.accessToken);
+    expect(setup.fake.calls).toHaveLength(1);
+    expect(
+      setup.fake.callsTo("GET", "/auth/me")[0]?.headers.authorization,
+    ).toBe(`Bearer ${pair.accessToken}`);
+  });
+
+  it("replaces the current session with an external token pair", async () => {
+    const setup = setupClient();
+    await signIn(setup);
+    const replacement = tokenPair({ role: "admin" });
+
+    await setup.api.setTokens(replacement);
+
+    expect(setup.tokenStore.token).toBe(replacement.refreshToken);
+    expect(setup.api.getAccessToken()).toBe(replacement.accessToken);
+  });
+
+  it("rejects an empty token pair without touching the session", async () => {
+    const setup = setupClient();
+    const pair = await signIn(setup);
+
+    await expect(
+      setup.api.setTokens({ accessToken: "", refreshToken: "" }),
+    ).rejects.toThrow();
+    expect(setup.tokenStore.token).toBe(pair.refreshToken);
+    expect(setup.api.getAccessToken()).toBe(pair.accessToken);
+  });
+
+  it("reports a banned role in an external token pair", async () => {
+    const setup = setupClient();
+
+    await setup.api.setTokens(tokenPair({ role: "banned" }));
+
+    expect(setup.onBanned).toHaveBeenCalledOnce();
+  });
+
   it("sends the bearer token on authenticated routes only", async () => {
     const setup = setupClient();
     const pair = await signIn(setup);

@@ -1,10 +1,13 @@
-import { MessageScreen } from "@/ui";
+import { useLocalSearchParams } from "expo-router";
+import { LoginScreen, parseEmailParam } from "@/features/auth";
+import { parseReturnTo } from "@/features/session";
 
 export default function LoginRoute() {
+  const params = useLocalSearchParams();
   return (
-    <MessageScreen
-      title="Log in"
-      body="Logging in is coming soon. You can keep browsing listings meanwhile."
+    <LoginScreen
+      returnTo={parseReturnTo(params.returnTo)}
+      email={parseEmailParam(params.email)}
     />
   );
 }

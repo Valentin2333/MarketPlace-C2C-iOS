@@ -9,6 +9,7 @@ import {
 } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { AppProviders, describeApiError } from "@/data/providers";
+import { AppearanceSync } from "@/features/profile";
 import { SessionGate, SessionProvider } from "@/features/session";
 
 export { RootErrorBoundary as ErrorBoundary } from "@/features/session";
@@ -48,10 +49,12 @@ function RootLayout() {
   const fontsReady = useAppFonts();
   const [sessionReady, setSessionReady] = useState(false);
   const onSessionReady = useCallback(() => setSessionReady(true), []);
+  const [appearanceReady, setAppearanceReady] = useState(false);
+  const onAppearanceReady = useCallback(() => setAppearanceReady(true), []);
 
   useEffect(() => {
-    if (fontsReady && sessionReady) hideSplash();
-  }, [fontsReady, sessionReady]);
+    if (fontsReady && sessionReady && appearanceReady) hideSplash();
+  }, [fontsReady, sessionReady, appearanceReady]);
 
   useEffect(() => {
     const timer = setTimeout(hideSplash, SPLASH_MAX_MS);
@@ -66,6 +69,7 @@ function RootLayout() {
         <ThemeProvider value={navigationTheme(scheme)}>
           <UIProvider describeError={describeApiError}>
             <SessionProvider onReady={onSessionReady}>
+              <AppearanceSync onReady={onAppearanceReady} />
               <SessionGate>
                 <Stack screenOptions={{ headerShown: false }}>
                   <Stack.Screen name="(tabs)" />
@@ -101,6 +105,10 @@ function RootLayout() {
                   <Stack.Screen
                     name="(modals)/report/message/[id]"
                     options={sheetOptions({ detents: [0.6, 1] })}
+                  />
+                  <Stack.Screen
+                    name="(info)"
+                    options={{ presentation: "modal" }}
                   />
                   <Stack.Screen
                     name="+not-found"

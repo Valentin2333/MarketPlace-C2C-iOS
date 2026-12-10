@@ -58,6 +58,7 @@ import {
   type VerifyEmailConfirmBody,
 } from "@marketplace/shared";
 import {
+  type AppleAuthBody,
   type BlockedUsersResponse,
   blockedUsersResponseSchema,
   type ConfigDefaultsOptions,
@@ -201,6 +202,8 @@ export function createApiClient(options: ApiClientOptions) {
       startSession("POST /auth/login", "/auth/login", body, o),
     loginWithGoogle: (body: GoogleAuthBody, o?: RequestOptions) =>
       startSession("POST /auth/google", "/auth/google", body, o),
+    apple: (body: AppleAuthBody, o?: RequestOptions) =>
+      startSession("POST /auth/apple", "/auth/apple", body, o),
     verifyEmail: (body: VerifyEmailConfirmBody, o?: RequestOptions) =>
       startSession(
         "POST /auth/verify-email/confirm",
@@ -871,6 +874,8 @@ export function createApiClient(options: ApiClientOptions) {
     getFreshAccessToken: (o?: FreshTokenOptions): Promise<string | null> =>
       session.getFreshAccessToken(o),
     refreshAccessToken: (): Promise<string | null> => session.refresh(),
+    setTokens: async (pair: TokenPair): Promise<void> =>
+      session.setTokens(tokenPairSchema.parse(pair)),
     clearSession: (): Promise<void> => session.clear(),
   };
 }

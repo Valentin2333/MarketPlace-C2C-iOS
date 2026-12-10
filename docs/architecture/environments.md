@@ -152,6 +152,8 @@ Metro inlines `process.env.EXPO_PUBLIC_*` at build time, so each value is readab
 | `EXPO_PUBLIC_APPLE_SIGN_IN` | `false` | iOS (EAS `preview`): `true`; **web preview (Vercel): `false`** until a paid Apple account exists | `true` (on in **every** App Review build, lead decision 5) | EAS env, Vercel env |
 | `EXPO_PUBLIC_ANALYTICS` | `console` | `none` | `none` until a provider is chosen | same |
 
+> **Google sign-in (2026-12-10):** the app uses `expo-auth-session` rather than `@react-native-google-signin/google-signin`, so no `GOOGLE_IOS_URL_SCHEME` or Google config plugin is needed. It reads only `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (iOS) and `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (web preview); the iOS client's redirect is its reversed client ID, handled by `ASWebAuthenticationSession`. Rationale in [auth.md](auth.md) §4.
+
 ### 3.5 Mobile — build-time, not public
 
 Read by `app.config.ts`, `eas.json` or build tooling in Node; they reach the bundle only if someone copies them into `extra`, which is forbidden (values in `extra` are readable through `expo-constants`).
@@ -161,7 +163,6 @@ Read by `app.config.ts`, `eas.json` or build tooling in Node; they reach the bun
 | `APP_VARIANT` | `development` / `preview` / `production` | `eas.json` profile `env`; local shell; Vercel env (`preview`) | no |
 | `SENTRY_AUTH_TOKEN` | Sentry org token (source-map upload) | EAS env, visibility **sensitive**; GitHub secret for the EAS Update upload step | yes |
 | `SENTRY_ORG`, `SENTRY_PROJECT` | org and project slugs | EAS env / plugin config | no |
-| `GOOGLE_IOS_URL_SCHEME` | reversed iOS client id `com.googleusercontent.apps.<id>` | EAS env | no |
 | `EAS_PROJECT_ID` | UUID from `eas init` | EAS env / committed constant | no |
 
 ### 3.6 CI only (GitHub Actions)
@@ -246,7 +247,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-secure-store",
     "expo-localization",
     ["expo-image-picker", { photosPermission: "Choose photos of an item you are selling.", cameraPermission: "Take photos of an item you are selling." }],
-    ["@react-native-google-signin/google-signin", { iosUrlScheme: process.env.GOOGLE_IOS_URL_SCHEME }],
     ["@sentry/react-native/expo", { url: "https://sentry.io/", organization: process.env.SENTRY_ORG, project: process.env.SENTRY_PROJECT }],
     ...(appleSignIn ? ["expo-apple-authentication"] : []),
   ],
@@ -349,6 +349,7 @@ flowchart LR
 | Preview scope | per-PR URLs, same demo API, Turnstile **test** key, Google client id **unset** |
 | Protection | Vercel Authentication stays on for previews; reviewers get Shareable Links; Playwright sends `x-vercel-protection-bypass` with `VERCEL_AUTOMATION_BYPASS_SECRET` |
 | Plan | Hobby is non-commercial (research §8): fine for the demo, not for a production web build |
+| `/turnstile.html` headers | Send `Content-Security-Policy: frame-ancestors 'none'` for `/turnstile.html` (a `headers` entry with `source: "/turnstile.html"` in `vercel.json`). The page is only ever loaded top-level by the native WebView, posts the token only through `window.ReactNativeWebView` (no `window.parent` fallback since 2026-12-10), and must never be framed by another site. The native field also accepts messages only from the page's own origin and allows `http://` pages only when `EXPO_PUBLIC_APP_ENV=local`. To be applied in the Phase 3 Vercel config |
 
 The **web-app copy** is a second Vercel project with Root Directory `apps/web` (Vite, output `dist`) and the demo values in §3.3. It exists to show that the web app and the iOS app share the demo API and database. Vercel doesn't read `public/_redirects`, so it needs its own SPA rewrite. Settings: [repository-and-deployments.md](../runbooks/repository-and-deployments.md) §6.
 
