@@ -145,6 +145,52 @@ describe("WebSocket auth (B2, BC-06)", () => {
     socket.ws.close();
   });
 
+  it("strict mode without a token connects anonymously and only gets public events", async () => {
+    const anonymous = openSocket(server.url("/ws?strict=1"));
+    const receiver = openSocket(
+      server.url(`/ws?strict=1&token=${user.accessToken}`),
+    );
+    expect(await anonymous.opened).toBe(true);
+    expect(await receiver.opened).toBe(true);
+
+    const categoryId = await ensureTestCategory();
+    const other = await registerTestUser();
+    const listing = await request(app)
+      .post("/listings")
+      .set("Authorization", `Bearer ${other.accessToken}`)
+      .send({
+        title: "Lamp",
+        description: "",
+        price: 8,
+        city: "Sofia",
+        categoryId,
+      });
+    await request(app)
+      .post(`/messages/${listing.body.id}/${user.id}`)
+      .set("Authorization", `Bearer ${other.accessToken}`)
+      .send({ body: "private hello" });
+    await request(app)
+      .patch(`/messages/${listing.body.id}/${other.id}/read`)
+      .set("Authorization", `Bearer ${user.accessToken}`);
+    await request(app)
+      .post(`/listings/${listing.body.id}/reports`)
+      .set("Authorization", `Bearer ${user.accessToken}`)
+      .send({ reason: "scam" });
+
+    await waitUntil(() =>
+      receiver.frames.some((frame) => frame.event === "message:new"),
+    );
+    await waitUntil(() =>
+      anonymous.frames.some((frame) => frame.event === "listing:new"),
+    );
+    await delay(150);
+    expect(
+      [...new Set(anonymous.frames.map((frame) => frame.event))].sort(),
+    ).toEqual(["listing:new"]);
+    anonymous.ws.close();
+    receiver.ws.close();
+  });
+
   it("strict mode with an invalid subprotocol token closes with 4401", async () => {
     const socket = openSocket(server.url("/ws?strict=1"), {
       protocols: ["bearer", "not.a.jwt"],
