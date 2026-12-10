@@ -88,11 +88,8 @@ function EditProfileForm() {
       try {
         if (avatar.picked) {
           try {
-            avatarUrl = (
-              await api.uploads.upload(avatar.picked.file, {
-                fileName: "avatar.jpg",
-              })
-            ).url;
+            avatarUrl = (await api.uploads.upload(avatar.picked.upload.file))
+              .url;
           } catch (uploadError) {
             haptics.notify("error");
             setError(uploadErrorView(uploadError).message);
@@ -143,7 +140,7 @@ function EditProfileForm() {
               label="Save"
               variant="plain"
               loading={saving}
-              disabled={!online || saving}
+              disabled={!online || saving || avatar.preparing}
               onPress={() => void onSubmit()}
               testID="edit-save-header"
             />
@@ -152,8 +149,12 @@ function EditProfileForm() {
       />
       <KeyboardScreen contentContainerClassName="gap-5 px-4 py-6">
         {online ? null : <OfflineBanner message={profileCopy.offlineAction} />}
-        {error ? (
-          <Banner tone="danger" message={error} testID="form-banner" />
+        {(error ?? avatar.problem) ? (
+          <Banner
+            tone="danger"
+            message={error ?? avatar.problem ?? ""}
+            testID="form-banner"
+          />
         ) : null}
         <View className="items-center gap-2">
           <Pressable
@@ -174,6 +175,7 @@ function EditProfileForm() {
           <Button
             label={avatar.picked ? "Choose a different photo" : "Change photo"}
             variant="plain"
+            loading={avatar.preparing}
             onPress={avatar.choose}
             testID="avatar-button"
           />
@@ -250,7 +252,7 @@ function EditProfileForm() {
           size="large"
           fullWidth
           loading={saving}
-          disabled={!online || saving}
+          disabled={!online || saving || avatar.preparing}
           onPress={() => void onSubmit()}
           testID="edit-save"
         />

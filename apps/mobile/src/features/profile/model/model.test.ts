@@ -7,6 +7,7 @@ import {
   restoreAppearance,
   saveAppearance,
 } from "./appearance";
+import { avatarExtension, avatarFileName, avatarProblem } from "./avatar";
 import { citySuggestions, deleteConfirmed } from "./forms";
 
 jest.mock("@/theme", () => ({
@@ -40,6 +41,26 @@ describe("appearance", () => {
     await saveAppearance(storage, "system");
     expect(storage.values.has(APPEARANCE_KEY)).toBe(false);
     unsubscribe();
+  });
+});
+
+describe("avatar files", () => {
+  it("takes the extension from the actual type", () => {
+    expect(avatarFileName("image/png")).toBe("avatar.png");
+    expect(avatarFileName("image/webp")).toBe("avatar.webp");
+    expect(avatarFileName("image/jpeg")).toBe("avatar.jpg");
+    expect(avatarExtension("text/plain")).toBeNull();
+  });
+
+  it("rejects unsupported types and files over the avatar limit", () => {
+    expect(avatarProblem({ type: "image/jpeg", size: 1000 })).toBeNull();
+    expect(avatarProblem({ type: "image/jpeg", size: null })).toBeNull();
+    expect(avatarProblem({ type: "image/gif", size: 1000 })).toBe(
+      "unsupportedType",
+    );
+    expect(avatarProblem({ type: "image/png", size: 6 * 1024 * 1024 })).toBe(
+      "tooLarge",
+    );
   });
 });
 

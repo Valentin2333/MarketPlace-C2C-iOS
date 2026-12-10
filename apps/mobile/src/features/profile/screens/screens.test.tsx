@@ -53,23 +53,37 @@ jest.mock("@/platform/haptics", () => ({
   haptics: { selection: jest.fn(), impact: jest.fn(), notify: jest.fn() },
 }));
 
-jest.mock("@/platform/avatar-picker", () => ({
-  avatarPicker: {
-    cameraAvailable: false,
-    cameraAccess: async () => "granted",
-    requestCameraAccess: async () => "granted",
-    pick: async () => ({
-      uri: "file:///avatar.jpg",
-      mimeType: "image/jpeg",
-      size: 1000,
-      file: {
-        uri: "file:///avatar.jpg",
-        name: "avatar.jpg",
-        type: "image/jpeg",
-      },
-    }),
-    openSettings: async () => undefined,
+const mockPreparedSize = { value: 1000 };
+
+jest.mock("@/platform/images", () => ({
+  CameraUnavailableError: class extends Error {},
+  IMAGE_PROFILES: {
+    avatar: { maxDimension: 1024, quality: 0.8, maxBytes: 5242880 },
   },
+  isCameraAvailable: () => false,
+  pickFromLibrary: async () => [
+    {
+      uri: "file:///original.heic",
+      width: 4000,
+      height: 3000,
+      mimeType: "image/heic",
+      fileSize: 9000000,
+      fileName: "IMG_1.heic",
+    },
+  ],
+  takePhoto: async () => null,
+  preparePhoto: jest.fn(async () => ({
+    uri: "file:///avatar.jpg",
+    width: 1024,
+    height: 768,
+    size: mockPreparedSize.value,
+  })),
+}));
+
+jest.mock("@/platform/permissions", () => ({
+  cameraAccess: async () => "granted",
+  requestCameraAccess: async () => "granted",
+  openAppSettings: async () => undefined,
 }));
 
 jest.mock("@/ui", () => ({
@@ -256,6 +270,27 @@ describe("EditProfileScreen", () => {
     expect(app.fetch.calls).toEqual(
       expect.arrayContaining(["POST /uploads", "PATCH /users/me"]),
     );
+  });
+
+  it("resizes the photo with the avatar profile and rejects one still too large", async () => {
+    signIn();
+    const images = jest.requireMock("@/platform/images") as {
+      preparePhoto: jest.Mock;
+    };
+    mockPreparedSize.value = 6 * 1024 * 1024;
+    await show(<EditProfileScreen />);
+    await press("avatar-button");
+
+    expect(images.preparePhoto).toHaveBeenCalledWith(
+      expect.objectContaining({ width: 4000, height: 3000 }),
+      expect.objectContaining({ maxDimension: 1024 }),
+    );
+    expect(await screen.findByTestId("form-banner")).toHaveTextContent(
+      /too large/,
+    );
+    await press("edit-save");
+    expect(app.fetch.calls).not.toContain("POST /uploads");
+    mockPreparedSize.value = 1000;
   });
 
   it("keeps the form and shows an error when saving fails", async () => {

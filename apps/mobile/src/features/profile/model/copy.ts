@@ -37,6 +37,11 @@ export const profileCopy = {
     "Camera access is off. Turn it on in Settings, or choose photos from your library instead.",
   genericError: "Something went wrong. Please try again.",
   photoFailed: "We couldn't upload your photo. Please try again.",
+  photoTooLarge: "That photo is too large. Choose one under 5 MB.",
+  photoUnsupported:
+    "That file isn't a supported image. Choose a JPG, PNG or WebP photo.",
+  cameraUnavailable:
+    "The camera isn't available on this device. Choose a photo instead.",
   saveFailed: "We couldn't save your profile. Please try again.",
   editTitle: "Edit profile",
   cityHelper: "Optional. Buyers see this on your profile.",
