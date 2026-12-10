@@ -92,12 +92,15 @@ describe("query persistence", () => {
     expect(categories?.state.data).toEqual([{ id: 1 }]);
   });
 
-  it("busts the cache by app version and schema and keeps it for 24 h", () => {
+  it("busts the cache by app version, runtime version and schema and keeps it for 24 h", () => {
     const persister = createQueryPersister(createMemoryStorage());
-    const options = createPersistOptions(persister, "1.2.3");
+    const options = createPersistOptions(persister, "1.2.3", "fp-abc");
 
-    expect(cacheBuster("1.2.3")).toBe(`1.2.3:${CACHE_SCHEMA_VERSION}`);
-    expect(options.buster).toBe(`1.2.3:${CACHE_SCHEMA_VERSION}`);
+    expect(cacheBuster("1.2.3", "fp-abc")).toBe(
+      `1.2.3:fp-abc:${CACHE_SCHEMA_VERSION}`,
+    );
+    expect(cacheBuster("1.2.3", "fp-def")).not.toBe(options.buster);
+    expect(options.buster).toBe(`1.2.3:fp-abc:${CACHE_SCHEMA_VERSION}`);
     expect(options.maxAge).toBe(PERSIST_MAX_AGE_MS);
     expect(PERSIST_MAX_AGE_MS).toBe(24 * 60 * 60 * 1000);
   });
@@ -107,5 +110,35 @@ describe("query persistence", () => {
     await createQueryPersister(storage).removeClient();
 
     expect(storage.values.has(PERSIST_STORAGE_KEY)).toBe(false);
+  });
+
+  it("drops user-scoped queries and paused mutations on restore without a session", async () => {
+    const stored = {
+      timestamp: Date.now(),
+      buster: "b",
+      clientState: {
+        mutations: [{ mutationKey: ["favorites", "toggle"], state: {} }],
+        queries: [
+          { queryKey: queryKeys.favorites.ids(), queryHash: "f", state: {} },
+          { queryKey: queryKeys.categories(), queryHash: "c", state: {} },
+        ],
+      },
+    };
+    const storage = createMemoryStorage({
+      [PERSIST_STORAGE_KEY]: JSON.stringify(stored),
+    });
+
+    const guest = await createQueryPersister(storage, {
+      hasSession: async () => false,
+    }).restoreClient();
+    const member = await createQueryPersister(storage, {
+      hasSession: async () => true,
+    }).restoreClient();
+
+    expect(guest?.clientState.queries.map((q) => q.queryKey)).toEqual([
+      queryKeys.categories(),
+    ]);
+    expect(guest?.clientState.mutations).toEqual([]);
+    expect(member?.clientState.queries).toHaveLength(2);
   });
 });

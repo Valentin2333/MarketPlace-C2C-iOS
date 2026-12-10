@@ -2,6 +2,7 @@ import type { ApiClient } from "@marketplace/api-client";
 import {
   configOptions,
   type PaginationOptions,
+  STALE_TIMES,
 } from "@marketplace/api-client/query";
 import {
   type ConfigFeatures,
@@ -15,14 +16,14 @@ import { useMemo } from "react";
 import { env } from "@/config/env";
 import { useAppData } from "./context";
 
-export const CONFIG_REFRESH_INTERVAL_MS = 15 * 60_000;
+export const CONFIG_REFRESH_INTERVAL_MS: number = STALE_TIMES.config;
 
 export const fallbackConfig: ConfigResponse = createDefaultConfig({
   turnstileSiteKey: env.turnstileSiteKey ?? null,
 });
 
 export function appConfigOptions(api: ApiClient) {
-  return { ...configOptions(api), staleTime: CONFIG_REFRESH_INTERVAL_MS };
+  return configOptions(api);
 }
 
 export function fetchConfigNow(

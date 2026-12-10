@@ -111,6 +111,11 @@ export interface ListingsQuery {
   cursor?: string;
 }
 
+export interface ThreadQuery {
+  limit?: number;
+  before?: string;
+}
+
 export interface AdminUsersQuery {
   filter?: AdminUserFilter;
   limit?: number;
@@ -498,12 +503,18 @@ export function createApiClient(options: ApiClientOptions) {
         },
         o,
       ),
-    thread: (listingId: string, otherId: string, o?: RequestOptions) =>
+    thread: (
+      listingId: string,
+      otherId: string,
+      o?: RequestOptions,
+      query: ThreadQuery = {},
+    ) =>
       request<MessagesResponse>(
         {
           method: "GET",
           route: "GET /messages/:listingId/:otherId",
           path: threadPath(listingId, otherId),
+          query: { ...query },
           auth: true,
           schema: messagesResponseSchema,
         },

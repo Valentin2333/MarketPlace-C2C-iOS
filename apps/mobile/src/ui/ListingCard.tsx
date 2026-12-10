@@ -1,6 +1,6 @@
 import { Image } from "expo-image";
 import { memo, type ReactNode } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { durations } from "@/theme";
 import { Badge, type BadgeTone } from "./Badge";
 import { contextMenuProps, type MenuAction } from "./ContextMenu";
@@ -55,12 +55,11 @@ function ListingCardView({
         haptic="none"
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={listingCardLabel(
-          title,
-          priceText,
-          city,
-          badgeLabel,
-        )}
+        accessibilityLabel={
+          Platform.OS === "web"
+            ? undefined
+            : listingCardLabel(title, priceText, city, badgeLabel)
+        }
         accessibilityHint={accessibilityHint}
         {...contextMenuProps(menuActions, title)}
         className="gap-2"
@@ -76,7 +75,8 @@ function ListingCardView({
               contentFit="cover"
               cachePolicy="memory-disk"
               recyclingKey={imageUrl}
-              transition={durations.fast}
+              transition={Platform.OS === "web" ? 0 : durations.fast}
+              alt=""
               accessible={false}
             />
           ) : (
