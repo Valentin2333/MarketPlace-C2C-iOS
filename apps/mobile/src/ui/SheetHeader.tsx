@@ -25,7 +25,7 @@ export function SheetHeader({
           </Text>
         ) : null}
       </View>
-      {trailing}
+      {trailing ? <View className="justify-center">{trailing}</View> : null}
       <IconButton
         icon="close"
         variant="glass"
