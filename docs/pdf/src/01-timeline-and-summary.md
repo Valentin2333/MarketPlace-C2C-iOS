@@ -65,10 +65,10 @@ gantt
     Phase 3 Web demo deploy            :done, p3, 2026-12-10, 1d
     M3 Demo live                       :milestone, m3, 2026-12-10, 0d
     section Needs a Mac
-    Phase 4 device checks (not scheduled) :p4, after p3, 4d
-    section Store launch (needs an Apple account)
+    Phase 4 device checks              :p4, after p3, 4d
+    section Store launch
     Apple enrollment and accounts      :s1, after p4, 7d
-    Store build and TestFlight and App Review :s2, after s1, 10d
+    TestFlight and App Review :s2, after s1, 10d
     App Store release                  :milestone, s3, after s2, 0d
     section Maintenance
     Release train cycle 1              :r1, after s2, 10d
@@ -129,7 +129,7 @@ flowchart TB
     OWEB -. "code copied once, 81024de" .-> WEB
 ```
 
-*Figure 1.4: The iPhone app and the web demo talk to this project's own API. That API uses the original website's database, so the app and the website see the same listings, chats and accounts. The app never connects to the database directly, and the original website's code and hosting are not changed (decision D15).*
+*Figure 1.4: The app talks only to this project's API, which uses the original website's database, so both show the same data. The website itself is not changed (D15).*
 
 | Deliverable | Status | Where it runs |
 |---|---|---|

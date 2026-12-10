@@ -222,7 +222,7 @@ The **Human Interface Guidelines (HIG)** are Apple's design rules. Their current
 | Respect safe areas; adapt by size class, not device | Layouts follow size classes, which also prepares for iPhone Duo | [S42](99-sources.md#s42) |
 | Make motion optional | Reduce Motion fallbacks for every animation | [S43](99-sources.md#s43) |
 | Sign in with Apple button no smaller than other sign-in buttons | Apple and Google buttons share one size | [S47](99-sources.md#s47) |
-| Layered app icon (Icon Composer) for Liquid Glass effects | Icon to be designed in Icon Composer (needs a Mac) | [S48](99-sources.md#s48) |
+| Layered app icon (Icon Composer) for Liquid Glass effects | Today the icon, splash and web favicon use the original website's cart logo; a layered Icon Composer version needs a Mac | [S48](99-sources.md#s48) |
 
 ## 4.10 Styling stack: Uniwind and Tailwind 4 (ADR 0004)
 

@@ -502,7 +502,7 @@ The screenshots below are real captures of the web demo build, taken on 2026-12-
 
 ![Browse — light](../../assets/screens/browse-light.png)
 
-*Figure 2.16: Browse (BRW-01). The header shows the logo and "MarketPlace" with the page name underneath, as every tab does. Search and category chips at the top, a two-column grid, the floating tab bar at the bottom.*
+*Figure 2.16: Browse (BRW-01). Every tab header shows the logo, "MarketPlace" and the page name.*
 
 ![Filters — light](../../assets/screens/filters-light.png)
 
@@ -530,7 +530,7 @@ The screenshots below are real captures of the web demo build, taken on 2026-12-
 
 ![Chat — light](../../assets/screens/chat-light.png)
 
-*Figure 2.23: Chat thread (INB-02). The message box starts as one line and grows up to five lines. In the web version, Enter sends and Shift+Enter starts a new line.*
+*Figure 2.23: Chat thread (INB-02). The message box grows from one line to five.*
 
 ![Profile — light](../../assets/screens/profile-light.png)
 
@@ -554,7 +554,7 @@ The screenshots below are real captures of the web demo build, taken on 2026-12-
 
 ![Moderation — light](../../assets/screens/moderation-light.png)
 
-*Figure 2.29: Moderation (ADM-01), for admins only. Listings, Users and Messages segments; each report can be opened, dismissed or acted on.*
+*Figure 2.29: Moderation (ADM-01), for admins only: Listings, Users and Messages.*
 
 ![Account suspended — light](../../assets/screens/suspended-light.png)
 
@@ -562,7 +562,7 @@ The screenshots below are real captures of the web demo build, taken on 2026-12-
 
 ![Update required — light](../../assets/screens/update-required-light.png)
 
-*Figure 2.31: Update required (SYS-05), captured with the server's minimum supported version set above the app's. On the web the button reloads the page; on an iPhone it reads Update.*
+*Figure 2.31: Update required (SYS-05), with the server's minimum version set above the app's. The web shows Reload; an iPhone shows Update.*
 
 The camera explainer (PRM-01) has no screenshot: it appears only on an iPhone, and the app has not run on one yet.
 

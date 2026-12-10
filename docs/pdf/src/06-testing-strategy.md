@@ -140,32 +140,24 @@ The in-app rating prompt has no effect in TestFlight builds [S65](99-sources.md#
 
 ## 6.8 CI pipeline
 
-Every pull request runs the same jobs. A pull request cannot merge unless all blocking jobs pass.
+Every pull request runs the same jobs. A pull request should merge only when all of them pass.
 
 ```mermaid
 flowchart TB
     PR["Push to main or pull request"]
-    LINT["Lint and typecheck<br>Biome, PDF source check,<br>TypeScript everywhere"]
-    WEBJ["Frontend<br>web tests and build"]
-    PKG["Packages<br>shared and api-client tests"]
-    MOB["Mobile<br>token drift, typecheck, jest,<br>web export, bundle size"]
-    E2E["E2E<br>Playwright smoke"]
-    APIJ["Backend<br>Postgres, migrations,<br>tests and build"]
+    subgraph JOBS["Six jobs in parallel"]
+        LINT["Lint and typecheck"]
+        WEBJ["Frontend"]
+        PKG["Packages"]
+        MOB["Mobile"]
+        E2E["E2E smoke"]
+        APIJ["Backend"]
+    end
     GATE{"All jobs green?"}
     MERGE["Merge to main"]
     EAS["EAS Workflows, planned<br>simulator build and Maestro"]
-    PR --> LINT
-    PR --> WEBJ
-    PR --> PKG
-    PR --> MOB
-    PR --> E2E
-    PR --> APIJ
-    LINT --> GATE
-    WEBJ --> GATE
-    PKG --> GATE
-    MOB --> GATE
-    E2E --> GATE
-    APIJ --> GATE
+    PR --> JOBS
+    JOBS --> GATE
     GATE -- "yes" --> MERGE
     MERGE -.-> EAS
 ```
