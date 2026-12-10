@@ -41,7 +41,10 @@ describe("Button", () => {
     const button = screen.getByRole("button", { name: "Publishing…" });
     expect(button).toBeBusy();
     expect(button).toBeDisabled();
-    expect(screen.getByTestId("button-spinner")).toBeOnTheScreen();
+    expect(
+      screen.getByTestId("button-spinner", { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByTestId("button-spinner")).toBeNull();
     await fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();
   });

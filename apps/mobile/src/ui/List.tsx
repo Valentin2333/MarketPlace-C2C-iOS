@@ -1,5 +1,5 @@
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
-import { Switch, View } from "react-native";
+import { Platform, Switch, View } from "react-native";
 import { haptics } from "@/platform/haptics";
 import { type ColorToken, useColorTokens } from "@/theme";
 import { cx } from "./cx";
@@ -232,17 +232,37 @@ export function ToggleRow({
     >
       <RowBody title={title} subtitle={subtitle} icon={icon} />
       <View
+        aria-hidden
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        <Switch
-          value={value}
-          onValueChange={() => toggle()}
-          disabled={disabled}
-          trackColor={{ true: tokens.tint, false: tokens.fill }}
-          ios_backgroundColor={tokens.fill}
-          accessible={false}
-        />
+        {Platform.OS === "web" ? (
+          <View
+            className={cx(
+              "h-[31px] w-[51px] justify-center rounded-full p-0.5 transition-colors",
+              value
+                ? "items-end bg-tint"
+                : "items-start border border-border bg-fill",
+            )}
+          >
+            <View
+              className={cx(
+                "size-[25px] rounded-full shadow-sm",
+                value ? "bg-on-tint" : "bg-label-secondary",
+              )}
+            />
+          </View>
+        ) : (
+          <Switch
+            value={value}
+            onValueChange={() => toggle()}
+            disabled={disabled}
+            trackColor={{ true: tokens.tint, false: tokens.fill }}
+            ios_backgroundColor={tokens.fill}
+            accessible={false}
+            focusable={false}
+          />
+        )}
       </View>
     </PressableScale>
   );

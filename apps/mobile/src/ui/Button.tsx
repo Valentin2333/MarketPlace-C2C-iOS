@@ -99,7 +99,13 @@ export function Button({
       )}
     >
       {loading ? (
-        <ActivityIndicator color={tokens[color]} testID="button-spinner" />
+        <View
+          aria-hidden
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <ActivityIndicator color={tokens[color]} testID="button-spinner" />
+        </View>
       ) : icon ? (
         <Icon name={icon} size={size === "small" ? 15 : 18} color={color} />
       ) : null}

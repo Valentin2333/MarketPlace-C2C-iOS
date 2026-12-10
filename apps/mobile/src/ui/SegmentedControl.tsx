@@ -1,6 +1,5 @@
 import { Pressable, View } from "react-native";
 import { haptics } from "@/platform/haptics";
-import { fontScaleCaps } from "@/theme";
 import { cx } from "./cx";
 import { Text } from "./Text";
 
@@ -39,6 +38,7 @@ export function SegmentedControl<T extends string>({
             accessibilityRole="tab"
             accessibilityLabel={segment.accessibilityLabel ?? segment.label}
             accessibilityState={{ selected }}
+            aria-selected={selected}
             onPress={() => {
               if (selected) return;
               haptics.selection();
@@ -54,8 +54,6 @@ export function SegmentedControl<T extends string>({
               weight={selected ? "semibold" : "medium"}
               tone={selected ? "primary" : "secondary"}
               align="center"
-              numberOfLines={1}
-              maxFontSizeMultiplier={fontScaleCaps.control}
             >
               {segment.label}
             </Text>

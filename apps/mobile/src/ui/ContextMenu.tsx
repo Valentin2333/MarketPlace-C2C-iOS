@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import {
   type AccessibilityActionEvent,
   type AccessibilityActionInfo,
+  Platform,
   Pressable,
 } from "react-native";
 import { haptics } from "@/platform/haptics";
@@ -36,16 +37,26 @@ export function contextMenuProps(
   ReturnType<typeof menuAccessibilityActions> & {
     onLongPress: () => void;
     delayLongPress: number;
+    onContextMenu: (event: { preventDefault: () => void }) => void;
   }
 > {
   if (!actions || actions.length === 0) return {};
+  const open = () => showActionMenu({ title, actions });
   return {
     ...menuAccessibilityActions(actions),
     delayLongPress: 350,
     onLongPress: () => {
       haptics.impact("medium");
-      showActionMenu({ title, actions });
+      open();
     },
+    ...(Platform.OS === "web"
+      ? {
+          onContextMenu: (event: { preventDefault: () => void }) => {
+            event.preventDefault();
+            open();
+          },
+        }
+      : null),
   };
 }
 

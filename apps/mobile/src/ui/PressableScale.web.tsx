@@ -1,4 +1,8 @@
-import { type GestureResponderEvent, Pressable } from "react-native";
+import {
+  type AccessibilityState,
+  type GestureResponderEvent,
+  Pressable,
+} from "react-native";
 import { cx } from "./cx";
 import {
   type PressableScaleProps,
@@ -10,6 +14,36 @@ export {
   type PressableScaleProps,
   triggerHaptic,
 } from "./PressableScale.types";
+
+const selectableRoles = new Set(["tab", "option", "gridcell", "row"]);
+const checkableRoles = new Set([
+  "switch",
+  "checkbox",
+  "radio",
+  "menuitemcheckbox",
+]);
+
+function ariaState(
+  state: AccessibilityState | undefined,
+  role: string | undefined,
+) {
+  if (!state) return {};
+  const resolvedRole = role ?? "button";
+  const selectable = selectableRoles.has(resolvedRole);
+  return {
+    "aria-checked": checkableRoles.has(resolvedRole)
+      ? state.checked
+      : undefined,
+    "aria-selected": selectable ? state.selected : undefined,
+    "aria-pressed":
+      resolvedRole === "button" && state.selected !== undefined
+        ? state.selected
+        : undefined,
+    "aria-disabled": state.disabled,
+    "aria-busy": state.busy,
+    "aria-expanded": state.expanded,
+  };
+}
 
 export function PressableScale({
   haptic = "none",
@@ -27,6 +61,10 @@ export function PressableScale({
     <Pressable
       accessibilityRole="button"
       {...props}
+      {...ariaState(
+        props.accessibilityState,
+        props.accessibilityRole ?? props.role,
+      )}
       onPress={onPress ? handlePress : undefined}
       className={cx(
         "outline-none focus-visible:ring-2 focus-visible:ring-tint focus-visible:ring-offset-2",
