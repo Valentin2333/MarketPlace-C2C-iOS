@@ -154,6 +154,14 @@ export async function exchangeAppleAuthorizationCode(
     code,
     grant_type: "authorization_code",
   });
+  if (response.status >= 400 && response.status < 500) {
+    const body = (await response.json().catch(() => ({}))) as {
+      error?: unknown;
+    };
+    throw new AppleAuthError(
+      `Apple rejected the authorization code (${typeof body.error === "string" ? body.error : response.status})`,
+    );
+  }
   if (!response.ok) {
     throw new Error(`Apple token endpoint returned ${response.status}`);
   }

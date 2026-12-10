@@ -403,20 +403,9 @@ router.post(
       throw error;
     }
 
-    let appleRefreshToken: string;
-    try {
-      appleRefreshToken = await exchangeAppleAuthorizationCode(
-        authorizationCode,
-        identity.clientId,
-      );
-    } catch {
-      res
-        .status(502)
-        .json({ error: "Couldn't reach Apple. Please try again." });
-      return;
-    }
-
     let user = await findUserByAppleId(identity.appleId);
+    let linkTo: string | null = null;
+    let normalizedEmail = "";
     if (!user) {
       if (!identity.email) {
         res.status(401).json({ error: "Invalid Apple credential" });
@@ -426,7 +415,7 @@ router.post(
         res.status(403).json({ error: "Your Apple email is not verified" });
         return;
       }
-      const normalizedEmail = identity.email.trim().toLowerCase();
+      normalizedEmail = identity.email.trim().toLowerCase();
       const existing = await findUserByEmail(normalizedEmail);
       if (existing && !existing.email_verified) {
         res.status(409).json({
@@ -441,8 +430,29 @@ router.post(
         });
         return;
       }
-      user = existing
-        ? await linkAppleId(existing.id, identity.appleId)
+      linkTo = existing?.id ?? null;
+    }
+
+    let appleRefreshToken: string;
+    try {
+      appleRefreshToken = await exchangeAppleAuthorizationCode(
+        authorizationCode,
+        identity.clientId,
+      );
+    } catch (error) {
+      if (error instanceof AppleAuthError) {
+        res.status(401).json({ error: "Invalid Apple credential" });
+        return;
+      }
+      res
+        .status(502)
+        .json({ error: "Couldn't reach Apple. Please try again." });
+      return;
+    }
+
+    if (!user) {
+      user = linkTo
+        ? await linkAppleId(linkTo, identity.appleId)
         : await createAppleUser({
             email: normalizedEmail,
             appleId: identity.appleId,

@@ -162,6 +162,9 @@ describe("Sign in with Apple (B17)", () => {
       "SELECT 1 FROM users WHERE apple_id IS NOT NULL",
     );
     expect(linked.rowCount).toBe(0);
+    expect(appleCalls.some((call) => call.url.endsWith("/auth/token"))).toBe(
+      false,
+    );
   });
 
   it("rejects a nonce mismatch, a foreign audience and a bad signature with 401", async () => {
@@ -200,6 +203,32 @@ describe("Sign in with Apple (B17)", () => {
     });
     const response = await signIn(identityToken());
     expect(response.status).toBe(502);
+    const users = await pool.query("SELECT 1 FROM users");
+    expect(users.rowCount).toBe(0);
+  });
+
+  it("answers 502 when Apple can't be reached", async () => {
+    vi.mocked(globalThis.fetch).mockImplementation(async (input) => {
+      if (String(input).endsWith("/auth/keys")) {
+        return new Response(JSON.stringify({ keys: [jwk] }));
+      }
+      throw new TypeError("fetch failed");
+    });
+    expect((await signIn(identityToken())).status).toBe(502);
+  });
+
+  it("answers 401 when Apple rejects the code with invalid_grant", async () => {
+    vi.mocked(globalThis.fetch).mockImplementation(async (input) => {
+      if (String(input).endsWith("/auth/keys")) {
+        return new Response(JSON.stringify({ keys: [jwk] }));
+      }
+      return new Response(JSON.stringify({ error: "invalid_grant" }), {
+        status: 400,
+      });
+    });
+    const response = await signIn(identityToken());
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: "Invalid Apple credential" });
     const users = await pool.query("SELECT 1 FROM users");
     expect(users.rowCount).toBe(0);
   });
