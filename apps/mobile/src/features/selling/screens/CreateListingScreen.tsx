@@ -17,7 +17,7 @@ import { emptyListingForm } from "../model/listingForm";
 
 type DraftState =
   | { status: "loading" }
-  | { status: "ready"; draft: ListingDraft | null };
+  | { status: "ready"; userId: string; draft: ListingDraft | null };
 
 export const NEW_LISTING_PATH = "/sell/new";
 
@@ -43,7 +43,7 @@ export function CreateListingScreen() {
     let active = true;
     draftStore.load(userId).then((loaded) => {
       if (!active) return;
-      setDraft({ status: "ready", draft: loaded });
+      setDraft({ status: "ready", userId, draft: loaded });
       if (loaded) showToast({ message: sellCopy.draftRestored, tone: "info" });
     });
     return () => {
@@ -58,7 +58,7 @@ export function CreateListingScreen() {
     [router],
   );
 
-  if (!userId || draft.status === "loading") {
+  if (!userId || draft.status === "loading" || draft.userId !== userId) {
     return <ListingEditorSkeleton title={sellCopy.newTitle} />;
   }
 
@@ -67,6 +67,7 @@ export function CreateListingScreen() {
 
   return (
     <ListingEditorView
+      key={userId}
       mode="create"
       userId={userId}
       defaultCity={defaultCity}
