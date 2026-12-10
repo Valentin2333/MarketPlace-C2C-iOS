@@ -82,7 +82,7 @@ export function Badge({
       <View
         {...a11y}
         className={cx(
-          "h-5 min-w-5 items-center justify-center rounded-full px-1.5",
+          "min-h-5 min-w-5 items-center justify-center rounded-full px-1.5",
           solidClass[tone],
           className,
         )}

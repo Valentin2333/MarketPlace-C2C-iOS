@@ -102,7 +102,9 @@ export const contrastPairs: readonly ContrastPair[] = [
       (background): ContrastPair => ({ foreground, background, min: 4.5 }),
     ),
   ),
-  ...(["label", "labelSecondary", "tint"] as const).flatMap((foreground) =>
+  ...(
+    ["label", "labelSecondary", "labelTertiary", "tint", "danger"] as const
+  ).flatMap((foreground) =>
     (["fill", "glass", "skeleton"] as const).map(
       (background): ContrastPair => ({ foreground, background, min: 4.5 }),
     ),

@@ -71,7 +71,8 @@ export function Avatar({
           variant={initialsVariant[size]}
           tone="tint"
           weight="semibold"
-          maxFontSizeMultiplier={1}
+          numberOfLines={1}
+          adjustsFontSizeToFit
         >
           {initialsOf(name)}
         </Text>
