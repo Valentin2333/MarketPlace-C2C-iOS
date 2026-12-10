@@ -756,7 +756,7 @@ export function createApiClient(options: ApiClientOptions) {
     getFreshAccessToken: (o?: FreshTokenOptions): Promise<string | null> =>
       session.getFreshAccessToken(o),
     refreshAccessToken: (): Promise<string | null> => session.refresh(),
-    setTokens: (pair: TokenPair): Promise<void> =>
+    setTokens: async (pair: TokenPair): Promise<void> =>
       session.setTokens(tokenPairSchema.parse(pair)),
     clearSession: (): Promise<void> => session.clear(),
   };
