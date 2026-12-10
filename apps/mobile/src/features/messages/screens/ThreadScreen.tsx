@@ -174,12 +174,13 @@ function ThreadView({ listingId, otherId }: ThreadRouteParams) {
     listRef.current?.scrollToOffset({ offset: 0, animated: !reduceMotion });
   }, [reduceMotion]);
 
+  const threadReady = controller.query.status === "success";
   const onSend = useCallback(() => {
-    if (composerDisabledReason) return;
+    if (composerDisabledReason || !threadReady) return;
     controller.send(draft);
     setDraft("");
     scrollToLatest();
-  }, [composerDisabledReason, controller, draft, scrollToLatest]);
+  }, [composerDisabledReason, threadReady, controller, draft, scrollToLatest]);
 
   const onDeleteChat = useCallback(async () => {
     const deleted = await remove({ listingId, otherId, name: otherName });
@@ -418,7 +419,7 @@ function ThreadView({ listingId, otherId }: ThreadRouteParams) {
         value={draft}
         onChangeText={setDraft}
         onSend={onSend}
-        disabled={composerDisabledReason !== null}
+        disabled={composerDisabledReason !== null || !threadReady}
         disabledReason={composerDisabledReason}
         keyboardVisible={keyboardVisible}
       />
