@@ -12,7 +12,6 @@ import { View } from "react-native";
 import { useNewListingsAvailable } from "@/data";
 import { useIsOnline } from "@/features/favorites";
 import {
-  BrandTitle,
   deviceLocale,
   ListingGrid,
   ListingGridLoading,
@@ -128,9 +127,6 @@ export function BrowseScreen() {
       <Stack.Screen
         options={{
           title: listingsCopy.browseTitle,
-          headerTitle: () => <BrandTitle />,
-          headerTitleAlign: "center",
-          headerLargeTitleEnabled: false,
           headerRight: () => (
             <FiltersButton active={active.length} onPress={openFilters} />
           ),

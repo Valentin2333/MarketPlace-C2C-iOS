@@ -19,18 +19,36 @@ export function BrandMark({ size = 28 }: BrandMarkProps) {
 
 export const BRAND_NAME = "MarketPlace";
 
-export function BrandTitle() {
+export type BrandTitleProps = { subtitle?: string };
+
+export function BrandTitle({ subtitle }: BrandTitleProps) {
   return (
     <View
-      className="flex-row items-center gap-2"
+      className="items-center"
       accessible
       accessibilityRole="header"
-      accessibilityLabel={BRAND_NAME}
+      accessibilityLabel={subtitle ? `${subtitle}, ${BRAND_NAME}` : BRAND_NAME}
+      testID="brand-title"
     >
-      <BrandMark />
-      <Text variant="headline" weight="bold">
-        {BRAND_NAME}
-      </Text>
+      <View className="flex-row items-center gap-1.5">
+        <BrandMark size={subtitle ? 20 : 28} />
+        <Text variant={subtitle ? "subheadline" : "headline"} weight="bold">
+          {BRAND_NAME}
+        </Text>
+      </View>
+      {subtitle ? (
+        <Text variant="caption1" weight="semibold" tone="secondary">
+          {subtitle}
+        </Text>
+      ) : null}
     </View>
   );
 }
+
+export const brandedHeaderOptions = {
+  headerTitle: ({ children }: { children: string }) => (
+    <BrandTitle subtitle={children} />
+  ),
+  headerTitleAlign: "center",
+  headerLargeTitleEnabled: false,
+} as const;

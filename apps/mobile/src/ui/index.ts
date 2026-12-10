@@ -17,6 +17,8 @@ export {
   BrandMark,
   type BrandMarkProps,
   BrandTitle,
+  type BrandTitleProps,
+  brandedHeaderOptions,
 } from "./BrandMark";
 export {
   Button,
