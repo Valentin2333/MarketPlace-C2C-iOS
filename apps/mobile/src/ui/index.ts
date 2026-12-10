@@ -34,29 +34,32 @@ export {
   type MoreButtonProps,
   menuAccessibilityActions,
 } from "./ContextMenu";
-export { cx } from "./cx";
+export { cx, webHitArea } from "./cx";
 export {
   EmptyState,
   type EmptyStateProps,
   type StateAction,
 } from "./EmptyState";
 export {
-  describeError,
   type ErrorCopy,
-  type ErrorKind,
   ErrorState,
   type ErrorStateProps,
   errorCopy,
+  errorCopyFor,
 } from "./ErrorState";
+export {
+  type ErrorDescriber,
+  ErrorDescriberContext,
+  type ErrorDescription,
+  type ErrorKind,
+  useErrorDescriber,
+} from "./errorKinds";
 export { appFonts } from "./fonts";
 export { GlassSurface, type GlassSurfaceProps } from "./GlassSurface";
-export { galleryEnabled, isGalleryEnabled } from "./gallery/enabled";
-export {
-  GalleryScreen,
-  type GalleryScreenProps,
-} from "./gallery/GalleryScreen";
-export { SheetDemo, type SheetDemoProps } from "./gallery/SheetDemo";
-export { Icon, type IconProps } from "./Icon";
+export { HeartButton } from "./HeartButton";
+export type { HeartButtonProps } from "./HeartButton.types";
+export { Icon } from "./Icon";
+export type { IconProps } from "./Icon.types";
 export { IconButton, type IconButtonProps } from "./IconButton";
 export { type IconName, iconNames, icons } from "./icons";
 export {
@@ -72,14 +75,19 @@ export {
   type ToggleRowProps,
 } from "./List";
 export {
-  HeartButton,
-  type HeartButtonProps,
   ListingCard,
   type ListingCardProps,
   ListingCardSkeleton,
   ListingGridSkeleton,
   listingCardLabel,
 } from "./ListingCard";
+export {
+  gridColumns,
+  ListingGrid,
+  ListingGridLoading,
+  type ListingGridLoadingProps,
+  type ListingGridProps,
+} from "./ListingGrid";
 export { deviceLocale } from "./locale";
 export { MessageScreen, type MessageScreenProps } from "./MessageScreen";
 export { confirm, showActionMenu } from "./overlay/dialogs";

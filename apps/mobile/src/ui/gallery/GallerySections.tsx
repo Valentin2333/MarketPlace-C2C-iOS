@@ -1,4 +1,3 @@
-import { ApiError } from "@marketplace/api-client";
 import { type ReactNode, useState } from "react";
 import { View } from "react-native";
 import { type ColorToken, colors, textStyles, useColorTokens } from "@/theme";
@@ -12,10 +11,11 @@ import { MoreButton } from "../ContextMenu";
 import { EmptyState } from "../EmptyState";
 import { ErrorState } from "../ErrorState";
 import { GlassSurface } from "../GlassSurface";
+import { HeartButton } from "../HeartButton";
 import { Icon } from "../Icon";
 import { IconButton } from "../IconButton";
 import { ListRow, ListSection, ToggleRow } from "../List";
-import { HeartButton, ListingCard, ListingGridSkeleton } from "../ListingCard";
+import { ListingCard, ListingGridSkeleton } from "../ListingCard";
 import { confirm, showActionMenu } from "../overlay/dialogs";
 import { showToast } from "../overlay/store";
 import { type QueryLike, QueryState } from "../QueryState";
@@ -51,12 +51,6 @@ const sampleQuery = <T,>(overrides: Partial<QueryLike<T>>): QueryLike<T> => ({
   fetchStatus: "fetching",
   refetch: () => undefined,
   ...overrides,
-});
-
-const serverError = new ApiError({
-  kind: "http",
-  route: "/listings",
-  status: 503,
 });
 
 const menuActions = [
@@ -221,18 +215,18 @@ export function GallerySections() {
           <View className="flex-row gap-4">
             <ListingCard
               title="Road bike, size M, barely used"
-              price={1200}
+              priceText="1,200 €"
               city="Sofia"
               onPress={noop}
               menuActions={menuActions}
-              badge={<Badge label="New" tone="tint" />}
+              badgeLabel="New"
               accessory={
                 <HeartButton favorited={favorited} onToggle={setFavorited} />
               }
             />
             <ListingCard
               title="Desk lamp"
-              price={null}
+              priceText="Price on request"
               city="Plovdiv"
               onPress={noop}
               accessory={<HeartButton favorited onToggle={noop} />}
@@ -328,7 +322,7 @@ export function GallerySections() {
           />
         </Card>
         <Card padded={false} className="mx-4 overflow-hidden">
-          <ErrorState error={serverError} onRetry={noop} />
+          <ErrorState kind="server" onRetry={noop} />
         </Card>
         <Card padded={false} className="mx-4 overflow-hidden">
           <QueryState query={sampleQuery<string>({ fetchStatus: "paused" })}>

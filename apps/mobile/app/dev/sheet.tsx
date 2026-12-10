@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { SheetDemo } from "@/ui";
+import { SheetDemo } from "@/ui/gallery";
 
 export default function SheetDemoRoute() {
   const router = useRouter();

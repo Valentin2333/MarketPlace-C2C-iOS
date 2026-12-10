@@ -1,5 +1,6 @@
 import { Redirect, Stack } from "expo-router";
-import { galleryEnabled, sheetOptions } from "@/ui";
+import { sheetOptions } from "@/ui";
+import { galleryEnabled } from "@/ui/gallery";
 
 export default function DevLayout() {
   if (!galleryEnabled) return <Redirect href="/" />;

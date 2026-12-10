@@ -8,11 +8,13 @@ jest.mock("@/platform/haptics", () => ({
 }));
 
 describe("gallery gate", () => {
-  it("is on in development and outside production", () => {
-    expect(isGalleryEnabled(true, "production")).toBe(true);
-    expect(isGalleryEnabled(false, "demo")).toBe(true);
-    expect(isGalleryEnabled(false, undefined)).toBe(true);
-    expect(isGalleryEnabled(false, "production")).toBe(false);
+  it("is on only for local, demo and staging", () => {
+    expect(isGalleryEnabled("local")).toBe(true);
+    expect(isGalleryEnabled("demo")).toBe(true);
+    expect(isGalleryEnabled("staging")).toBe(true);
+    expect(isGalleryEnabled(undefined)).toBe(true);
+    expect(isGalleryEnabled("production")).toBe(false);
+    expect(isGalleryEnabled("preview")).toBe(false);
   });
 });
 
