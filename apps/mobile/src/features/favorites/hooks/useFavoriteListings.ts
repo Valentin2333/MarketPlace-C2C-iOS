@@ -6,7 +6,7 @@ import {
 } from "@marketplace/api-client/query";
 import type { ListingSummary } from "@marketplace/shared";
 import {
-  keepPreviousData,
+  type QueryClient,
   useQueries,
   useQueryClient,
 } from "@tanstack/react-query";
@@ -31,6 +31,23 @@ export interface FavoriteListings {
   refresh: () => Promise<void>;
 }
 
+function cachedListings(
+  queryClient: QueryClient,
+  ids: readonly string[],
+): ListingSummary[] | undefined {
+  const known = new Map<string, ListingSummary>();
+  for (const [, data] of queryClient.getQueriesData<ListingSummary[]>({
+    queryKey: queryKeys.listings.byIdsAll(),
+  })) {
+    for (const listing of data ?? []) known.set(listing.id, listing);
+  }
+  const found = ids.flatMap((id) => {
+    const listing = known.get(id);
+    return listing ? [listing] : [];
+  });
+  return found.length === ids.length ? found : undefined;
+}
+
 export function useFavoriteListings(): FavoriteListings {
   const api = useApiClient();
   const queryClient = useQueryClient();
@@ -44,7 +61,8 @@ export function useFavoriteListings(): FavoriteListings {
   const chunkQueries = useQueries({
     queries: loadedChunks.map((chunk) => ({
       ...listingsByIdsOptions(api, chunk),
-      placeholderData: keepPreviousData,
+      placeholderData: (previous: ListingSummary[] | undefined) =>
+        cachedListings(queryClient, chunk) ?? previous,
     })),
   });
 
