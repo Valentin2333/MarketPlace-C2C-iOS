@@ -1,13 +1,17 @@
+import { isHttpStatus } from "@marketplace/api-client";
+import { useToggleFavorite } from "@marketplace/api-client/query";
 import type { ListingSummary } from "@marketplace/shared";
 import { type Href, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useRef } from "react";
 import { View } from "react-native";
 import { useRequireAuth, useSession } from "@/features/session";
 import {
+  Button,
   EmptyState,
   ListingGrid,
   ListingGridLoading,
   QueryState,
+  showToast,
   Text,
 } from "@/ui";
 import { FavoriteListingCard } from "../components/FavoriteListingCard";
@@ -43,10 +47,33 @@ function GuestFavorites() {
   );
 }
 
+function useRemoveUnavailable() {
+  const { mutateAsync, isPending } = useToggleFavorite();
+  const remove = useCallback(
+    async (ids: readonly string[]) => {
+      const results = await Promise.allSettled(
+        ids.map((listingId) => mutateAsync({ listingId, favorite: false })),
+      );
+      const failed = results.some(
+        (result) =>
+          result.status === "rejected" && !isHttpStatus(result.reason, 404),
+      );
+      showToast(
+        failed
+          ? { message: favoritesCopy.failed, tone: "danger" }
+          : { message: favoritesCopy.removedUnavailable, tone: "success" },
+      );
+    },
+    [mutateAsync],
+  );
+  return { remove, removing: isPending };
+}
+
 function SignedInFavorites() {
   const router = useRouter();
   const online = useIsOnline();
   const favorites = useFavoriteListings();
+  const unavailable = useRemoveUnavailable();
   const { refresh } = favorites;
   const firstFocus = useRef(true);
 
@@ -85,6 +112,19 @@ function SignedInFavorites() {
         >
           {favoritesCopy.unavailable(data.unavailable)}
         </Text>
+      ) : null}
+      {data.unavailable > 0 ? (
+        <Button
+          testID="favorites-remove-unavailable"
+          label={favoritesCopy.removeUnavailable}
+          variant="plain"
+          size="small"
+          disabled={unavailable.removing}
+          onPress={() => {
+            unavailable.remove(data.unavailableIds);
+          }}
+          className="self-start"
+        />
       ) : null}
     </View>
   );

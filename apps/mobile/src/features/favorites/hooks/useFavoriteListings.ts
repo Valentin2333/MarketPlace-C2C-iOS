@@ -18,6 +18,7 @@ export interface FavoriteListingsData {
   listings: ListingSummary[];
   total: number;
   unavailable: number;
+  unavailableIds: string[];
 }
 
 export interface FavoriteListings {
@@ -63,7 +64,10 @@ export function useFavoriteListings(): FavoriteListings {
     const listing = byId.get(id);
     return listing ? [listing] : [];
   });
-  const unavailable = settled ? visibleIds.length - listings.length : 0;
+  const unavailableIds = settled
+    ? visibleIds.filter((id) => !byId.has(id))
+    : [];
+  const unavailable = unavailableIds.length;
 
   const first = chunkQueries[0];
   const refetchAll = useCallback(() => {
@@ -75,9 +79,9 @@ export function useFavoriteListings(): FavoriteListings {
     ids.data === undefined
       ? undefined
       : idList.length === 0
-        ? { listings: [], total: 0, unavailable: 0 }
+        ? { listings: [], total: 0, unavailable: 0, unavailableIds: [] }
         : first?.data !== undefined
-          ? { listings, total: idList.length, unavailable }
+          ? { listings, total: idList.length, unavailable, unavailableIds }
           : undefined;
 
   const status: QueryLike<FavoriteListingsData>["status"] =
@@ -107,9 +111,13 @@ export function useFavoriteListings(): FavoriteListings {
   );
   const hasMore = visibleChunks < chunks.length;
 
+  const chunkInFlight = chunkQueries.some(
+    (result) => result.isPending || result.isPlaceholderData,
+  );
   const loadMore = useCallback(() => {
-    setVisibleChunks((count) => (count < chunks.length ? count + 1 : count));
-  }, [chunks.length]);
+    if (chunkInFlight) return;
+    setVisibleChunks(Math.min(visibleChunks + 1, chunks.length));
+  }, [chunkInFlight, visibleChunks, chunks.length]);
 
   const retryLoadMore = useCallback(() => {
     for (const result of failedLater) result.refetch();

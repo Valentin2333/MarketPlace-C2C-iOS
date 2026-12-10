@@ -1,30 +1,20 @@
-import { useCallback } from "react";
+import { memo } from "react";
 import { HeartButton } from "@/ui";
-import {
-  type FavoriteToggleOptions,
-  useFavoriteToggle,
-} from "../hooks/useFavorite";
 import { favoritesCopy } from "../model/copy";
 
-export type FavoriteHeartProps = FavoriteToggleOptions & {
-  listingId: string;
+export type FavoriteHeartProps = {
+  favorited: boolean;
+  onToggle: (next: boolean) => void;
   title?: string;
   variant?: "glass" | "plain";
 };
 
-export function FavoriteHeart({
-  listingId,
+function FavoriteHeartView({
+  favorited,
+  onToggle,
   title,
   variant = "glass",
-  ...options
 }: FavoriteHeartProps) {
-  const { favorited, toggle } = useFavoriteToggle(listingId, options);
-  const onToggle = useCallback(
-    (next: boolean) => {
-      toggle(next);
-    },
-    [toggle],
-  );
   return (
     <HeartButton
       favorited={favorited}
@@ -41,3 +31,5 @@ export function FavoriteHeart({
     />
   );
 }
+
+export const FavoriteHeart = memo(FavoriteHeartView);

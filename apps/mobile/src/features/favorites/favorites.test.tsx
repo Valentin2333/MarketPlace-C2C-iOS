@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppDataContext } from "@/data/context";
 import { createTestAppData, type TestAppData } from "@/data/testing";
+import { FavoritesRuntime } from "./components/FavoritesRuntime";
 import { FavoritesScreen } from "./screens/FavoritesScreen";
 
 const mockRouter = { push: jest.fn(), navigate: jest.fn() };
@@ -19,10 +20,13 @@ const mockShowToast = jest.fn();
 
 jest.mock("expo-router", () => ({
   useRouter: () => mockRouter,
+  usePathname: () => "/favorites",
   useFocusEffect: () => undefined,
 }));
 
 jest.mock("@/features/session", () => ({
+  LOGIN_PATH: "/login",
+  REGISTER_PATH: "/register",
   useSession: () => ({ status: mockStatus, user: null, isAdmin: false }),
   useRequireAuth: () => mockRequireAuth,
 }));
@@ -76,7 +80,7 @@ function Providers({ children }: { children: ReactNode }) {
       <AppDataContext value={app.data}>
         <ApiClientProvider client={app.data.api}>
           <QueryClientProvider client={app.data.queryClient}>
-            {children}
+            <FavoritesRuntime>{children}</FavoritesRuntime>
           </QueryClientProvider>
         </ApiClientProvider>
       </AppDataContext>
@@ -150,6 +154,41 @@ describe("FavoritesScreen", () => {
     );
     await waitFor(() =>
       expect(app.fetch.calls).toContain(`DELETE /favorites/${guitarId}`),
+    );
+  });
+
+  it("lets the user remove saved listings that are no longer available", async () => {
+    mockStatus = "signedIn";
+    const goneId = "00000000-0000-4000-8002-0000000000aa";
+    favoriteIds = [guitarId, goneId, lampId];
+    app = createTestAppData({
+      routes: {
+        "GET /favorites": () => ({
+          status: 200,
+          body: { listingIds: favoriteIds },
+        }),
+        "GET /listings": { status: 200, body: { listings, total: 2 } },
+        [`DELETE /favorites/${goneId}`]: () => {
+          favoriteIds = favoriteIds.filter((id) => id !== goneId);
+          return { status: 204 };
+        },
+      },
+    });
+    await render(<FavoritesScreen />, { wrapper: Providers });
+    expect(
+      await screen.findByText("1 saved listing is no longer available."),
+    ).toBeOnTheScreen();
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Remove unavailable" }),
+    );
+    await waitFor(() =>
+      expect(app.fetch.calls).toContain(`DELETE /favorites/${goneId}`),
+    );
+    await waitFor(() =>
+      expect(screen.queryByTestId("favorites-unavailable")).toBeNull(),
+    );
+    expect(mockShowToast).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Removed unavailable listings." }),
     );
   });
 

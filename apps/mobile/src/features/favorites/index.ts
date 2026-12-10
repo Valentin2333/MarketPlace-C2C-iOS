@@ -2,13 +2,12 @@ export {
   FavoriteHeart,
   type FavoriteHeartProps,
 } from "./components/FavoriteHeart";
+export { FavoritesRuntime } from "./components/FavoritesRuntime";
 export {
-  type FavoriteToggle,
   type FavoriteToggleOptions,
-  queueFavoriteIntent,
+  useFavoriteIdSet,
   useFavoriteIds,
   useFavoriteToggle,
-  useIsFavorite,
 } from "./hooks/useFavorite";
 export { useIsOnline } from "./hooks/useIsOnline";
-export { FavoritesScreen } from "./screens/FavoritesScreen";
+export { type AuthGate, useAuthGate } from "./model/gate";

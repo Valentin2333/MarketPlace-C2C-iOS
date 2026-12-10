@@ -1,38 +1,25 @@
-import { useSyncExternalStore } from "react";
+export const FAVORITE_INTENT_TTL_MS = 10 * 60 * 1000;
 
-type Listener = () => void;
+type PendingFavorite = { listingId: string; createdAt: number };
 
-let pending: string | null = null;
-const listeners = new Set<Listener>();
+let pending: PendingFavorite | null = null;
 
-function emit(): void {
-  for (const listener of listeners) listener();
+export function setPendingFavorite(listingId: string, now = Date.now()): void {
+  pending = { listingId, createdAt: now };
 }
 
-function subscribe(listener: Listener): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-function getSnapshot(): string | null {
-  return pending;
-}
-
-export function setPendingFavorite(listingId: string | null): void {
-  if (pending === listingId) return;
-  pending = listingId;
-  emit();
-}
-
-export function takePendingFavorite(listingId: string): boolean {
-  if (pending !== listingId) return false;
+export function clearPendingFavorite(): void {
   pending = null;
-  emit();
-  return true;
 }
 
-export function usePendingFavorite(): string | null {
-  return useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+export function hasPendingFavorite(): boolean {
+  return pending !== null;
+}
+
+export function takePendingFavorite(now = Date.now()): string | null {
+  const intent = pending;
+  pending = null;
+  if (intent === null) return null;
+  if (now - intent.createdAt > FAVORITE_INTENT_TTL_MS) return null;
+  return intent.listingId;
 }

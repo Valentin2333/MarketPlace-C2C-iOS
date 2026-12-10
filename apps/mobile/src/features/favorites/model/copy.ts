@@ -18,6 +18,8 @@ export const favoritesCopy = {
       : `${count} saved listings are no longer available.`,
   count: (count: number) =>
     count === 1 ? "1 saved listing" : `${count} saved listings`,
+  removeUnavailable: "Remove unavailable",
+  removedUnavailable: "Removed unavailable listings.",
   share: "Share",
   linkCopied: "Link copied.",
   shareFailed: "Couldn't share this listing.",

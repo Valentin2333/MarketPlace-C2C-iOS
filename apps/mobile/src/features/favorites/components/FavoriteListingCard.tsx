@@ -16,7 +16,13 @@ function FavoriteListingCardView({
   onOpen,
 }: FavoriteListingCardProps) {
   const { id, title, price, city, images } = listing;
-  const { toggle } = useFavoriteToggle(id, { undoOnRemove: true });
+  const toggle = useFavoriteToggle(id, { undoOnRemove: true });
+  const onToggle = useCallback(
+    (next: boolean) => {
+      toggle(next);
+    },
+    [toggle],
+  );
   const onPress = useCallback(() => onOpen(id), [onOpen, id]);
   const menuActions = useMemo<MenuAction[]>(
     () => [
@@ -48,7 +54,7 @@ function FavoriteListingCardView({
       imageUrl={images[0]?.url ?? null}
       onPress={onPress}
       menuActions={menuActions}
-      accessory={<FavoriteHeart listingId={id} title={title} undoOnRemove />}
+      accessory={<FavoriteHeart favorited onToggle={onToggle} title={title} />}
     />
   );
 }
