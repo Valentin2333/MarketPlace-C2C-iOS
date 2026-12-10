@@ -7,7 +7,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { appVersion } from "@/platform/app-info";
+import { appVersion, runtimeVersion } from "@/platform/app-info";
 import { type AppData, createAppData } from "./appData";
 import { fetchConfigNow } from "./config";
 import { AppDataContext } from "./context";
@@ -22,9 +22,16 @@ export type AppProvidersProps = {
 };
 
 export function AppProviders({ children, data }: AppProvidersProps) {
-  const [appData] = useState(() => data ?? createAppData({ appVersion }));
+  const [appData] = useState(
+    () => data ?? createAppData({ appVersion, runtimeVersion }),
+  );
   const persistOptions = useMemo(
-    () => createPersistOptions(appData.persister, appData.appVersion),
+    () =>
+      createPersistOptions(
+        appData.persister,
+        appData.appVersion,
+        appData.runtimeVersion,
+      ),
     [appData],
   );
 
