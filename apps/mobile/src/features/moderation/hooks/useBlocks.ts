@@ -1,6 +1,9 @@
-import { queryKeys, STALE_TIMES } from "@marketplace/api-client/query";
+import {
+  useApiClient,
+  useBlockedUsers as useBlockedUsersQuery,
+} from "@marketplace/api-client/query";
 import type { BlockedUser } from "@marketplace/shared/planned";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { describeApiError, useFeatureFlags } from "@/data";
 import { useRequireAuth, useSession } from "@/features/session";
@@ -14,7 +17,6 @@ import {
 } from "../model/blockCache";
 import { moderationCopy } from "../model/copy";
 import { useIsOnline } from "./useIsOnline";
-import { usePlannedApi } from "./usePlannedApi";
 
 const copy = moderationCopy.block;
 
@@ -23,15 +25,9 @@ export function useBlockingEnabled(): boolean {
 }
 
 export function useBlockedUsers() {
-  const api = usePlannedApi();
   const enabled = useBlockingEnabled();
   const { status } = useSession();
-  return useQuery({
-    queryKey: queryKeys.blocks(),
-    queryFn: ({ signal }) => api.blocks.list(signal),
-    staleTime: STALE_TIMES.blocks,
-    enabled: enabled && status === "signedIn",
-  });
+  return useBlockedUsersQuery({ enabled: enabled && status === "signedIn" });
 }
 
 export interface BlockOptions {
@@ -55,7 +51,7 @@ function failureMessage(error: unknown): string {
 }
 
 export function useBlockUser(): BlockUserActions {
-  const api = usePlannedApi();
+  const api = useApiClient();
   const client = useQueryClient();
   const enabled = useBlockingEnabled();
   const online = useIsOnline();

@@ -1,50 +1,40 @@
 import {
-  GC_TIMES,
+  adminMessageReportOptions,
   queryKeys,
-  STALE_TIMES,
+  useAdminMessageReports as useAdminMessageReportsQuery,
+  useApiClient,
 } from "@marketplace/api-client/query";
-import { isUuid } from "@marketplace/shared";
 import type { MessageReportGroup } from "@marketplace/shared/planned";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFeatureFlags } from "@/data";
 import { useSession } from "@/features/session";
-import { usePlannedApi } from "./usePlannedApi";
 
 export function useMessageReportsEnabled(): boolean {
   return useFeatureFlags().messageReports;
 }
 
 export function useAdminMessageReports() {
-  const api = usePlannedApi();
   const { isAdmin } = useSession();
   const enabled = useMessageReportsEnabled();
-  return useQuery({
-    queryKey: queryKeys.admin.messageReports(),
-    queryFn: ({ signal }) => api.messageReports.list(signal),
-    staleTime: STALE_TIMES.admin,
-    gcTime: GC_TIMES.admin,
-    enabled: enabled && isAdmin,
-  });
+  return useAdminMessageReportsQuery({ enabled: enabled && isAdmin });
 }
 
 export function useAdminMessageReport(reportId: string) {
-  const api = usePlannedApi();
+  const options = adminMessageReportOptions(useApiClient(), reportId);
   const { isAdmin } = useSession();
   const enabled = useMessageReportsEnabled();
   return useQuery({
-    queryKey: queryKeys.admin.messageReport(reportId),
-    queryFn: ({ signal }) => api.messageReports.detail(reportId, signal),
-    staleTime: STALE_TIMES.admin,
-    gcTime: GC_TIMES.admin,
-    enabled: enabled && isAdmin && isUuid(reportId),
+    ...options,
+    enabled: enabled && isAdmin && options.enabled,
   });
 }
 
 export function useMarkMessageReportSeen() {
-  const api = usePlannedApi();
+  const api = useApiClient();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (reportId: string) => api.messageReports.markSeen(reportId),
+    mutationFn: (reportId: string) =>
+      api.admin.markMessageReportsSeen(reportId),
     onMutate: (reportId) => {
       client.setQueryData<MessageReportGroup[]>(
         queryKeys.admin.messageReports(),
@@ -60,10 +50,10 @@ export function useMarkMessageReportSeen() {
 }
 
 export function useDismissMessageReport() {
-  const api = usePlannedApi();
+  const api = useApiClient();
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (reportId: string) => api.messageReports.dismiss(reportId),
+    mutationFn: (reportId: string) => api.admin.dismissMessageReports(reportId),
     onSuccess: (_data, reportId) => {
       client.setQueryData<MessageReportGroup[]>(
         queryKeys.admin.messageReports(),
