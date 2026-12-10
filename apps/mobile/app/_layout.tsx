@@ -7,8 +7,9 @@ import {
   type Theme,
   ThemeProvider,
 } from "expo-router";
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AppProviders, describeApiError } from "@/data/providers";
+import { SessionGate, SessionProvider } from "@/features/session";
 import { initMonitoring, withMonitoring } from "@/platform/monitoring";
 import {
   type ColorScheme,
@@ -35,10 +36,12 @@ function navigationTheme(scheme: ColorScheme): Theme {
 function RootLayout() {
   const scheme = useColorSchemeName();
   const fontsReady = useAppFonts();
+  const [sessionReady, setSessionReady] = useState(false);
+  const onSessionReady = useCallback(() => setSessionReady(true), []);
 
   useEffect(() => {
-    if (fontsReady) SplashScreen.hideAsync();
-  }, [fontsReady]);
+    if (fontsReady && sessionReady) SplashScreen.hideAsync();
+  }, [fontsReady, sessionReady]);
 
   if (!fontsReady) return null;
 
@@ -46,13 +49,21 @@ function RootLayout() {
     <AppProviders>
       <ThemeProvider value={navigationTheme(scheme)}>
         <UIProvider describeError={describeApiError}>
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen
-              name="+not-found"
-              options={{ headerShown: true, title: "Not found" }}
-            />
-          </Stack>
+          <SessionProvider onReady={onSessionReady}>
+            <SessionGate>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen
+                  name="(auth)"
+                  options={{ presentation: "modal" }}
+                />
+                <Stack.Screen
+                  name="+not-found"
+                  options={{ headerShown: true, title: "Not found" }}
+                />
+              </Stack>
+            </SessionGate>
+          </SessionProvider>
         </UIProvider>
       </ThemeProvider>
     </AppProviders>
