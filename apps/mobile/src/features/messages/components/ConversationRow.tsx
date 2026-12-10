@@ -14,6 +14,7 @@ import {
 import { copy } from "../copy";
 import { formatInboxTime, previewText } from "../model/format";
 import { conversationRowLabel } from "../model/labels";
+import { SwipeToDelete } from "./SwipeToDelete";
 
 export type ConversationRowProps = {
   conversation: Conversation;
@@ -93,86 +94,91 @@ function ConversationRowBase({
   ]);
 
   return (
-    <View
-      testID={`conversation-${conversation.listingId}-${conversation.otherId}`}
-      className="flex-row items-center bg-surface pr-2"
+    <SwipeToDelete
+      disabled={actionsDisabled}
+      onDelete={() => onDelete(conversation)}
     >
-      <Pressable
-        {...contextMenuProps(actions, name)}
-        accessibilityRole="button"
-        accessibilityLabel={conversationRowLabel({
-          name,
-          listingTitle,
-          preview,
-          time,
-          unread: unread > 0 ? formatCount(unread) : null,
-        })}
-        onPress={() => onOpen(conversation)}
-        className="min-h-[76px] flex-1 flex-row items-center gap-3 py-3 pl-4 active:bg-fill web:hover:bg-fill web:focus-visible:bg-fill web:outline-none"
+      <View
+        testID={`conversation-${conversation.listingId}-${conversation.otherId}`}
+        className="flex-row items-center bg-surface pr-2"
       >
-        <View
-          aria-hidden
-          className="items-center justify-center overflow-hidden rounded-md bg-fill"
-          style={{ width: THUMB, height: THUMB }}
+        <Pressable
+          {...contextMenuProps(actions, name)}
+          accessibilityRole="button"
+          accessibilityLabel={conversationRowLabel({
+            name,
+            listingTitle,
+            preview,
+            time,
+            unread: unread > 0 ? formatCount(unread) : null,
+          })}
+          onPress={() => onOpen(conversation)}
+          className="min-h-[76px] flex-1 flex-row items-center gap-3 py-3 pl-4 active:bg-fill web:hover:bg-fill web:focus-visible:bg-fill web:outline-none"
         >
-          {imageUrl ? (
-            <Image
-              source={{ uri: imageUrl }}
-              style={{ width: THUMB, height: THUMB }}
-              contentFit="cover"
-              cachePolicy="memory-disk"
-              recyclingKey={imageUrl}
-              accessible={false}
-              alt=""
-            />
-          ) : (
-            <Icon name="box" size={24} color="labelTertiary" />
-          )}
-        </View>
-        <View aria-hidden className="flex-1 gap-0.5">
-          <View className="flex-row items-center gap-2">
-            {isUnread ? <Badge dot tone="tint" /> : null}
-            <Text
-              variant="headline"
-              weight={isUnread ? "bold" : "semibold"}
-              numberOfLines={1}
-              className="flex-1"
-            >
-              {`${name} `}
-            </Text>
-            <Text
-              variant="footnote"
-              tone={isUnread ? "tint" : "secondary"}
-              weight={isUnread ? "semibold" : "regular"}
-            >
-              {`${time} `}
-            </Text>
+          <View
+            aria-hidden
+            className="items-center justify-center overflow-hidden rounded-md bg-fill"
+            style={{ width: THUMB, height: THUMB }}
+          >
+            {imageUrl ? (
+              <Image
+                source={{ uri: imageUrl }}
+                style={{ width: THUMB, height: THUMB }}
+                contentFit="cover"
+                cachePolicy="memory-disk"
+                recyclingKey={imageUrl}
+                accessible={false}
+                alt=""
+              />
+            ) : (
+              <Icon name="box" size={24} color="labelTertiary" />
+            )}
           </View>
-          <Text variant="subheadline" tone="secondary" numberOfLines={1}>
-            {`${listingTitle} `}
-          </Text>
-          <View className="flex-row items-center gap-2">
-            <Text
-              variant="subheadline"
-              tone={isUnread ? "primary" : "secondary"}
-              weight={isUnread ? "semibold" : "regular"}
-              numberOfLines={1}
-              className="flex-1"
-            >
-              {`${preview} `}
+          <View aria-hidden className="flex-1 gap-0.5">
+            <View className="flex-row items-center gap-2">
+              {isUnread ? <Badge dot tone="tint" /> : null}
+              <Text
+                variant="headline"
+                weight={isUnread ? "bold" : "semibold"}
+                numberOfLines={1}
+                className="flex-1"
+              >
+                {`${name} `}
+              </Text>
+              <Text
+                variant="footnote"
+                tone={isUnread ? "tint" : "secondary"}
+                weight={isUnread ? "semibold" : "regular"}
+              >
+                {`${time} `}
+              </Text>
+            </View>
+            <Text variant="subheadline" tone="secondary" numberOfLines={1}>
+              {`${listingTitle} `}
             </Text>
-            <Badge count={unread} />
+            <View className="flex-row items-center gap-2">
+              <Text
+                variant="subheadline"
+                tone={isUnread ? "primary" : "secondary"}
+                weight={isUnread ? "semibold" : "regular"}
+                numberOfLines={1}
+                className="flex-1"
+              >
+                {`${preview} `}
+              </Text>
+              <Badge count={unread} />
+            </View>
           </View>
-        </View>
-      </Pressable>
-      <MoreButton
-        actions={actions}
-        title={name}
-        size={36}
-        color="labelSecondary"
-        accessibilityLabel={`${copy.moreActions}, ${name}`}
-      />
-    </View>
+        </Pressable>
+        <MoreButton
+          actions={actions}
+          title={name}
+          size={36}
+          color="labelSecondary"
+          accessibilityLabel={`${copy.moreActions}, ${name}`}
+        />
+      </View>
+    </SwipeToDelete>
   );
 }
 
