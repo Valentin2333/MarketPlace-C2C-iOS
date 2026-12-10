@@ -1,11 +1,14 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { View } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { env } from "@/config/env";
 import { useColorSchemeName } from "@/theme";
 import {
   isAllowedTurnstileNavigation,
+  isAllowedTurnstilePage,
+  isTrustedTurnstileMessage,
   parseTurnstileMessage,
+  turnstileOriginWhitelist,
   turnstilePageUrl,
 } from "../model/turnstile";
 import {
@@ -29,8 +32,14 @@ export function TurnstileField({
     [siteKey, scheme],
   );
   const origin = useMemo(() => new URL(uri).origin, [uri]);
+  const pageAllowed = isAllowedTurnstilePage(uri, env.appEnv);
+
+  useEffect(() => {
+    if (!pageAllowed) callbacks.current.onError();
+  }, [pageAllowed]);
 
   const onMessage = (event: WebViewMessageEvent) => {
+    if (!isTrustedTurnstileMessage(event.nativeEvent.url, origin)) return;
     const message = parseTurnstileMessage(event.nativeEvent.data);
     if (!message) return;
     if (message.type === "success") {
@@ -40,6 +49,8 @@ export function TurnstileField({
     callbacks.current.onToken(null);
     if (message.type === "error") callbacks.current.onError();
   };
+
+  if (!pageAllowed) return null;
 
   return (
     <View
@@ -51,7 +62,7 @@ export function TurnstileField({
       <WebView
         key={`${resetSignal}:${uri}`}
         source={{ uri }}
-        originWhitelist={["https://*", "http://*", "about:*"]}
+        originWhitelist={turnstileOriginWhitelist(env.appEnv)}
         javaScriptEnabled
         domStorageEnabled
         sharedCookiesEnabled
@@ -60,7 +71,7 @@ export function TurnstileField({
         onError={() => callbacks.current.onError()}
         onHttpError={() => callbacks.current.onError()}
         onShouldStartLoadWithRequest={(request) =>
-          isAllowedTurnstileNavigation(request.url, origin)
+          isAllowedTurnstileNavigation(request.url, origin, env.appEnv)
         }
         style={{ backgroundColor: "transparent" }}
       />

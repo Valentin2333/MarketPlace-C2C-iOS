@@ -60,15 +60,51 @@ export function parseTurnstileMessage(raw: string): TurnstileMessage | null {
 export function isAllowedTurnstileNavigation(
   url: string,
   pageOrigin: string,
+  appEnv: TurnstileEnv["appEnv"] = "production",
 ): boolean {
   if (url.startsWith("about:blank") || url.startsWith("about:srcdoc")) {
     return true;
   }
   try {
     const target = new URL(url);
+    if (target.protocol === "http:" && appEnv !== "local") return false;
     return (
       target.origin === pageOrigin ||
       target.origin === "https://challenges.cloudflare.com"
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function turnstileOriginWhitelist(
+  appEnv: TurnstileEnv["appEnv"],
+): string[] {
+  return appEnv === "local"
+    ? ["https://*", "http://*", "about:*"]
+    : ["https://*", "about:*"];
+}
+
+export function isTrustedTurnstileMessage(
+  url: string | undefined,
+  pageOrigin: string,
+): boolean {
+  if (!url) return false;
+  try {
+    return new URL(url).origin === pageOrigin;
+  } catch {
+    return false;
+  }
+}
+
+export function isAllowedTurnstilePage(
+  pageUrl: string,
+  appEnv: TurnstileEnv["appEnv"],
+): boolean {
+  try {
+    const { protocol } = new URL(pageUrl);
+    return (
+      protocol === "https:" || (protocol === "http:" && appEnv === "local")
     );
   } catch {
     return false;

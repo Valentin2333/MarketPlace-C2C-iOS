@@ -31,8 +31,6 @@
           const bridge = window.ReactNativeWebView;
           if (bridge && typeof bridge.postMessage === "function") {
             bridge.postMessage(JSON.stringify(message));
-          } else if (window.parent && window.parent !== window) {
-            window.parent.postMessage(message, "*");
           }
         }
         window.onTurnstileLoad = () => {

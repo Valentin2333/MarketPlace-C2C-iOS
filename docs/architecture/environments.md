@@ -349,6 +349,7 @@ flowchart LR
 | Preview scope | per-PR URLs, same demo API, Turnstile **test** key, Google client id **unset** |
 | Protection | Vercel Authentication stays on for previews; reviewers get Shareable Links; Playwright sends `x-vercel-protection-bypass` with `VERCEL_AUTOMATION_BYPASS_SECRET` |
 | Plan | Hobby is non-commercial (research §8): fine for the demo, not for a production web build |
+| `/turnstile.html` headers | Send `Content-Security-Policy: frame-ancestors 'none'` for `/turnstile.html` (a `headers` entry with `source: "/turnstile.html"` in `vercel.json`). The page is only ever loaded top-level by the native WebView, posts the token only through `window.ReactNativeWebView` (no `window.parent` fallback since 2026-12-10), and must never be framed by another site. The native field also accepts messages only from the page's own origin and allows `http://` pages only when `EXPO_PUBLIC_APP_ENV=local`. To be applied in the Phase 3 Vercel config |
 
 The **web-app copy** is a second Vercel project with Root Directory `apps/web` (Vite, output `dist`) and the demo values in §3.3. It exists to show that the web app and the iOS app share the demo API and database. Vercel doesn't read `public/_redirects`, so it needs its own SPA rewrite. Settings: [repository-and-deployments.md](../runbooks/repository-and-deployments.md) §6.
 
