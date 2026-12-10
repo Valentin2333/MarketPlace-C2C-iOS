@@ -140,7 +140,7 @@ function mapError(err: unknown): Mapped | null {
       const message = CHECK_MESSAGES[err.constraint ?? ""] ?? "Invalid input";
       return { status: 400, body: { error: message } };
     }
-    if (err.code === "22P02") {
+    if (err.code === "22P02" || err.code === "22007" || err.code === "22008") {
       return { status: 400, body: { error: "Invalid input" } };
     }
   }

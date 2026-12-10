@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import request from "supertest";
 import app from "../src/app.js";
 import { pool } from "../src/db/pool.js";
+import { encodeCursor, isRoundTripTimestamp } from "../src/http/cursor.js";
 import {
   ensureTestCategory,
   registerTestUser,
@@ -209,5 +210,41 @@ describe("thread pagination (B6)", () => {
       .set(...auth);
     expect(bad.status).toBe(400);
     expect(bad.body).toEqual({ error: "Invalid cursor" });
+  });
+});
+
+describe("cursor timestamps must round-trip as ISO (L6)", () => {
+  const id = "00000000-0000-4000-8000-000000000000";
+
+  it.each([
+    "2026-02-30T10:00:00Z",
+    "2026-12-10 10:00:00+00:00",
+    "2026-12-10T25:00:00Z",
+    "2026-12-10T10:00:00.1234567Z",
+    "2026-12-10T10:00:00+15:00",
+    "yesterday",
+    "10000-01-01T00:00:00Z",
+  ])("rejects %s with 400", async (value) => {
+    const cursor = encodeCursor("newest", { value, id });
+    const response = await request(app).get(
+      `/listings?pagination=cursor&cursor=${cursor}`,
+    );
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: "Invalid cursor" });
+  });
+
+  it("accepts the microsecond timestamps the server emits", async () => {
+    for (const value of [
+      "2026-01-01T10:00:00.123456+00:00",
+      "2026-01-01T10:00:00Z",
+      "2026-01-01T12:00:00.5+02:00",
+    ]) {
+      expect(isRoundTripTimestamp(value)).toBe(true);
+      const cursor = encodeCursor("newest", { value, id });
+      const response = await request(app).get(
+        `/listings?pagination=cursor&cursor=${cursor}`,
+      );
+      expect(response.status).toBe(200);
+    }
   });
 });
