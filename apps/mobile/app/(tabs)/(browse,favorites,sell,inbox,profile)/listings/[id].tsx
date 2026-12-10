@@ -1,12 +1,5 @@
-import { useLocalSearchParams } from "expo-router";
-import { flagParam, idParam, ListingDetailScreen } from "@/features/listings";
+import { ListingDetailRoute } from "@/features/listings/screens/ListingDetailScreen";
 
-export default function ListingDetailRoute() {
-  const params = useLocalSearchParams<{ id: string; favorite?: string }>();
-  return (
-    <ListingDetailScreen
-      id={idParam(params.id)}
-      favoriteIntent={flagParam(params.favorite)}
-    />
-  );
+export default function ListingDetailPage() {
+  return <ListingDetailRoute />;
 }

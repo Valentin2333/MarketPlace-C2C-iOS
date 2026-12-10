@@ -15,7 +15,7 @@ const IGNORED_DIRS = new Set(["node_modules", "dist", ".expo"]);
 
 type Layer =
   | { kind: "app"; root: boolean }
-  | { kind: "feature"; name: string; index: boolean }
+  | { kind: "feature"; name: string; index: boolean; screen: boolean }
   | { kind: "ui" | "theme" | "data" | "platform" | "i18n" | "lib" | "config" }
   | { kind: "api-client" | "tanstack" | "shared" | "external" };
 
@@ -51,7 +51,12 @@ function layerOfFile(absolute: string): Layer | null {
   const feature = /^src\/features\/([^/]+)\/(.+)$/.exec(relative);
   if (feature) {
     const [, name = "", rest = ""] = feature;
-    return { kind: "feature", name, index: /^index(\.\w+)?\.tsx?$/.test(rest) };
+    return {
+      kind: "feature",
+      name,
+      index: /^index(\.\w+)?\.tsx?$/.test(rest),
+      screen: /^screens\/[^/]+\.tsx?$/.test(rest),
+    };
   }
   const top = /^src\/([^/]+)\//.exec(relative)?.[1];
   switch (top) {
@@ -117,8 +122,8 @@ function violation(
     return to.index ? null : `import feature "${to.name}" through its index.ts`;
   }
   if (from.kind === "app") {
-    if (to.kind === "feature" && !to.index) {
-      return `import feature "${to.name}" through its index.ts`;
+    if (to.kind === "feature" && !to.index && !to.screen) {
+      return `import feature "${to.name}" through its index.ts or screens/`;
     }
     if (to.kind === "api-client") return "routes may not import the API client";
     if (to.kind === "data") {

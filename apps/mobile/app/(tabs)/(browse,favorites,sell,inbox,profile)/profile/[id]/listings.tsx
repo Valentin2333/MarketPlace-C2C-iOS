@@ -1,7 +1,5 @@
-import { useLocalSearchParams } from "expo-router";
-import { idParam, UserListingsScreen } from "@/features/listings";
+import { UserListingsRoute } from "@/features/listings/screens/UserListingsScreen";
 
-export default function UserListingsRoute() {
-  const params = useLocalSearchParams<{ id: string }>();
-  return <UserListingsScreen id={idParam(params.id)} />;
+export default function UserListingsPage() {
+  return <UserListingsRoute />;
 }

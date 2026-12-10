@@ -1,7 +1,5 @@
-import { useLocalSearchParams } from "expo-router";
-import { idParam, PublicProfileScreen } from "@/features/listings";
+import { PublicProfileRoute } from "@/features/listings/screens/PublicProfileScreen";
 
-export default function PublicProfileRoute() {
-  const params = useLocalSearchParams<{ id: string }>();
-  return <PublicProfileScreen id={idParam(params.id)} />;
+export default function PublicProfilePage() {
+  return <PublicProfileRoute />;
 }

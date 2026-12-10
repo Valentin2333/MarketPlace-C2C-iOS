@@ -1,12 +1,5 @@
-import { useLocalSearchParams } from "expo-router";
-import { idParam, indexParam, PhotoViewerScreen } from "@/features/listings";
+import { PhotoViewerRoute } from "@/features/listings/screens/PhotoViewerScreen";
 
-export default function PhotoViewerRoute() {
-  const params = useLocalSearchParams<{ id: string; index?: string }>();
-  return (
-    <PhotoViewerScreen
-      id={idParam(params.id)}
-      initialIndex={indexParam(params.index)}
-    />
-  );
+export default function PhotoViewerPage() {
+  return <PhotoViewerRoute />;
 }
