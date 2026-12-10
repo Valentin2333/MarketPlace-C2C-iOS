@@ -1,4 +1,5 @@
-import { useDeleteChat } from "@marketplace/api-client/query";
+import { queryKeys, useDeleteChat } from "@marketplace/api-client/query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { describeApiError } from "@/data";
 import { haptics } from "@/platform/haptics";
@@ -6,6 +7,7 @@ import { confirm, showToast } from "@/ui";
 import { copy, deleteConfirmMessage } from "../copy";
 
 export function useDeleteConversation() {
+  const client = useQueryClient();
   const { mutateAsync, isPending } = useDeleteChat();
   const remove = useCallback(
     async (input: {
@@ -25,6 +27,9 @@ export function useDeleteConversation() {
           listingId: input.listingId,
           otherId: input.otherId,
         });
+        client.removeQueries({
+          queryKey: queryKeys.messages.thread(input.listingId, input.otherId),
+        });
         haptics.notify("success");
         showToast({ message: copy.chatDeleted, tone: "success" });
         return true;
@@ -37,7 +42,7 @@ export function useDeleteConversation() {
         return false;
       }
     },
-    [mutateAsync],
+    [client, mutateAsync],
   );
   return { remove, deleting: isPending };
 }

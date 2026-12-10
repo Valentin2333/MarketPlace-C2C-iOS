@@ -3,13 +3,11 @@ import {
   createClientMessageId,
   discardFailedMessage,
   type ThreadMessage,
-  threadOptions,
-  useApiClient,
   useMarkThreadRead,
   useSendMessage,
 } from "@marketplace/api-client/query";
 import { ERROR_CODES } from "@marketplace/shared";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSetRealtimeContext } from "@/data";
@@ -24,6 +22,7 @@ import {
   useRealtimeFallback,
 } from "./useEnvironment";
 import { useBlockedUserIds } from "./useInboxQueries";
+import { useThreadMessages } from "./useThreadMessages";
 
 export interface ThreadControllerOptions {
   listingId: string;
@@ -43,7 +42,6 @@ export function useThreadController({
   otherId,
   onRestoreDraft,
 }: ThreadControllerOptions) {
-  const api = useApiClient();
   const client = useQueryClient();
   const { status } = useSession();
   const signedIn = status === "signedIn";
@@ -59,10 +57,8 @@ export function useThreadController({
     }, []),
   );
 
-  const base = threadOptions(api, listingId, otherId);
-  const query = useQuery({
-    ...base,
-    enabled: signedIn && base.enabled !== false,
+  const query = useThreadMessages(listingId, otherId, {
+    enabled: signedIn,
     refetchInterval: polling && visible ? THREAD_POLL_MS : false,
   });
 

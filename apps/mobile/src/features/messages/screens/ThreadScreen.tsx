@@ -45,6 +45,7 @@ import { Composer } from "../components/Composer";
 import {
   DaySeparator,
   ListingContextCard,
+  OlderMessagesFooter,
   ReconnectingIndicator,
   ThreadSkeleton,
 } from "../components/ThreadParts";
@@ -393,6 +394,19 @@ function ThreadView({ listingId, otherId }: ThreadRouteParams) {
               keyboardDismissMode="interactive"
               keyboardShouldPersistTaps="handled"
               maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
+              onEndReached={
+                controller.query.olderFailed
+                  ? undefined
+                  : controller.query.loadOlder
+              }
+              onEndReachedThreshold={0.3}
+              ListFooterComponent={
+                <OlderMessagesFooter
+                  loading={controller.query.loadingOlder}
+                  failed={controller.query.olderFailed}
+                  onRetry={controller.query.loadOlder}
+                />
+              }
               contentContainerClassName="pb-2"
               className="flex-1"
             />

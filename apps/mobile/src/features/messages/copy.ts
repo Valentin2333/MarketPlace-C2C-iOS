@@ -33,6 +33,8 @@ export const copy = {
   cantMessage: "You can't message this person.",
   offlineAction: "You're offline. Try again when you're connected.",
   reconnecting: "Reconnecting…",
+  loadingOlder: "Loading earlier messages",
+  olderFailed: "Couldn't load earlier messages.",
   deleteChat: "Delete chat",
   deleteConfirmLabel: "Delete",
   chatDeleted: "Chat deleted.",

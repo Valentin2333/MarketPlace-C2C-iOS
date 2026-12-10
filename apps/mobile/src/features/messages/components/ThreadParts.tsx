@@ -1,6 +1,14 @@
 import { Image } from "expo-image";
-import { Pressable, View } from "react-native";
-import { Icon, Skeleton, SkeletonGroup, SkeletonList, Text } from "@/ui";
+import { ActivityIndicator, Pressable, View } from "react-native";
+import { useColorTokens } from "@/theme";
+import {
+  Button,
+  Icon,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonList,
+  Text,
+} from "@/ui";
 import { copy } from "../copy";
 
 export function DaySeparator({ label }: { label: string }) {
@@ -111,4 +119,41 @@ export function ThreadSkeleton() {
 
 export function InboxSkeleton() {
   return <SkeletonList rows={6} avatar />;
+}
+
+export function OlderMessagesFooter({
+  loading,
+  failed,
+  onRetry,
+}: {
+  loading: boolean;
+  failed: boolean;
+  onRetry: () => void;
+}) {
+  const tokens = useColorTokens();
+  if (failed) {
+    return (
+      <View testID="older-messages-error" className="items-center gap-1 py-3">
+        <Text variant="footnote" tone="secondary">
+          {copy.olderFailed}
+        </Text>
+        <Button
+          label={copy.retry}
+          variant="plain"
+          size="small"
+          onPress={onRetry}
+        />
+      </View>
+    );
+  }
+  if (!loading) return null;
+  return (
+    <View testID="older-messages-loading" className="items-center py-3">
+      <ActivityIndicator
+        color={tokens.labelSecondary}
+        accessibilityLabel={copy.loadingOlder}
+        aria-label={copy.loadingOlder}
+      />
+    </View>
+  );
 }
