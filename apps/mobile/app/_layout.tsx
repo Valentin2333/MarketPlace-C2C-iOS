@@ -9,6 +9,7 @@ import {
 } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { AppProviders, describeApiError } from "@/data/providers";
+import { AppearanceSync } from "@/features/profile";
 import { SessionGate, SessionProvider } from "@/features/session";
 import { initMonitoring, withMonitoring } from "@/platform/monitoring";
 import {
@@ -50,11 +51,16 @@ function RootLayout() {
       <ThemeProvider value={navigationTheme(scheme)}>
         <UIProvider describeError={describeApiError}>
           <SessionProvider onReady={onSessionReady}>
+            <AppearanceSync />
             <SessionGate>
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />
                 <Stack.Screen
                   name="(auth)"
+                  options={{ presentation: "modal" }}
+                />
+                <Stack.Screen
+                  name="(info)"
                   options={{ presentation: "modal" }}
                 />
                 <Stack.Screen
