@@ -9,7 +9,7 @@ import { Text } from "./Text";
 
 export type TextFieldProps = Omit<
   TextInputProps,
-  "secureTextEntry" | "editable" | "value" | "onChangeText"
+  "secureTextEntry" | "editable" | "value" | "onChangeText" | "onChange"
 > & {
   label: string;
   value?: string;
