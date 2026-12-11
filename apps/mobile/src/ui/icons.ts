@@ -54,7 +54,7 @@ export const icons = {
   logout: { ios: "rectangle.portrait.and.arrow.right", web: "logout" },
   help: { ios: "questionmark.circle", web: "help" },
   bell: { ios: "bell", web: "notifications" },
-  send: { ios: "arrow.up.circle.fill", web: "send" },
+  send: { ios: "arrow.up", web: "send" },
   clock: { ios: "clock", web: "schedule" },
   box: { ios: "shippingbox", web: "inventory_2" },
   shield: { ios: "checkmark.shield", web: "shield_person" },

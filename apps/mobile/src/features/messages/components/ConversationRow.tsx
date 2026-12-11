@@ -5,6 +5,7 @@ import { Pressable, View } from "react-native";
 import {
   Badge,
   contextMenuProps,
+  continuousCorners,
   formatCount,
   Icon,
   type MenuAction,
@@ -143,8 +144,8 @@ function ConversationRowBase({
         >
           <View
             aria-hidden
-            className="items-center justify-center overflow-hidden rounded-md bg-fill"
-            style={{ width: THUMB, height: THUMB }}
+            className="items-center justify-center overflow-hidden rounded-md bg-skeleton"
+            style={[continuousCorners, { width: THUMB, height: THUMB }]}
           >
             {imageUrl ? (
               <Image
@@ -173,7 +174,7 @@ function ConversationRowBase({
               </Text>
               <Text
                 variant="footnote"
-                tone={isUnread ? "tint" : "secondary"}
+                tone="secondary"
                 weight={isUnread ? "semibold" : "regular"}
               >
                 {`${time} `}

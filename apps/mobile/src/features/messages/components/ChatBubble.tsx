@@ -56,7 +56,7 @@ function ChatBubbleBase({
         accessibilityHint={failed ? copy.retryHint : undefined}
         onPress={failed ? () => onPressFailed?.(item) : undefined}
         className={cx(
-          "max-w-[78%] flex-row items-start gap-2 rounded-2xl px-3.5 py-2.5 web:outline-none web:focus-visible:ring-2 web:focus-visible:ring-tint",
+          "max-w-[78%] flex-row items-start gap-2 rounded-xl px-3.5 py-2.5 web:outline-none web:focus-visible:ring-2 web:focus-visible:ring-tint",
           mine
             ? failed
               ? "border border-danger bg-danger-muted"
