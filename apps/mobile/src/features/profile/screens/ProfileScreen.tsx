@@ -34,8 +34,8 @@ export const SETTINGS_PATH = "/settings";
 
 function HeaderSkeleton() {
   return (
-    <Card className="mx-4 flex-row items-center gap-4">
-      <Skeleton className="h-16 w-16 rounded-full" />
+    <Card padded={false} className="mx-4 flex-row items-center gap-4 p-5">
+      <Skeleton width={64} height={64} className="rounded-full" />
       <View className="flex-1">
         <SkeletonText lines={3} />
       </View>
@@ -47,12 +47,12 @@ function GuestProfile() {
   const router = useRouter();
   return (
     <List>
-      <Card className="mx-4 gap-4" testID="guest-card">
+      <Card padded={false} className="mx-4 gap-4 p-5" testID="guest-card">
         <Text variant="title3" accessibilityRole="header">
           Your account
         </Text>
         <Text tone="secondary">{profileCopy.guestCard}</Text>
-        <View className="gap-2">
+        <View className="gap-3">
           <Button
             label="Log in"
             size="large"
@@ -73,7 +73,7 @@ function GuestProfile() {
           variant="footnote"
           tone="secondary"
           accessibilityRole="header"
-          className="px-8 uppercase"
+          className="px-8 uppercase tracking-[0.3px]"
         >
           Appearance
         </Text>
@@ -143,7 +143,7 @@ export function ProfileScreen() {
       ) : null}
       {banners}
       <List>
-        <Card className="mx-4 gap-4" testID="profile-header">
+        <Card padded={false} className="mx-4 gap-4 p-5" testID="profile-header">
           <View className="flex-row items-center gap-4">
             <Avatar
               name={name ?? profileCopy.unnamed}
@@ -152,21 +152,23 @@ export function ProfileScreen() {
             />
             <View className="flex-1 gap-0.5">
               <Text
-                variant="title3"
-                weight="semibold"
+                variant="title2"
                 accessibilityRole="header"
+                numberOfLines={2}
               >
                 {name ?? profileCopy.unnamed}
               </Text>
-              <Text tone="secondary">{city ?? profileCopy.noCity}</Text>
+              <Text variant="subheadline" tone="secondary">
+                {city ?? profileCopy.noCity}
+              </Text>
               {email ? (
-                <Text variant="subheadline" tone="secondary" numberOfLines={1}>
+                <Text variant="footnote" tone="secondary" numberOfLines={1}>
                   {email}
                 </Text>
               ) : null}
             </View>
           </View>
-          <View className="gap-2">
+          <View className="gap-1">
             <Button
               label="Edit profile"
               variant="tinted"

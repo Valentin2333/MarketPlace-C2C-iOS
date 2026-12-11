@@ -78,7 +78,10 @@ export function ForgotPasswordScreen({ email }: ForgotPasswordScreenProps) {
 
   if (sentTo) {
     return (
-      <KeyboardScreen padded contentContainerClassName="gap-5">
+      <KeyboardScreen
+        padded
+        contentContainerClassName="w-full max-w-[440px] gap-5 self-center"
+      >
         <View className="items-center gap-4 pt-6">
           <View className="h-20 w-20 items-center justify-center rounded-full bg-tint-muted">
             <Icon name="mail" size={36} color="tint" />
@@ -110,7 +113,10 @@ export function ForgotPasswordScreen({ email }: ForgotPasswordScreenProps) {
   }
 
   return (
-    <KeyboardScreen padded contentContainerClassName="gap-5">
+    <KeyboardScreen
+      padded
+      contentContainerClassName="w-full max-w-[440px] gap-5 self-center"
+    >
       <AuthHeader title={authCopy.forgotTitle} subtitle={authCopy.forgotBody} />
       <FormBanner
         notice={

@@ -87,7 +87,10 @@ export function ResetPasswordScreen({ token }: ResetPasswordScreenProps) {
   }
 
   return (
-    <KeyboardScreen padded contentContainerClassName="gap-5">
+    <KeyboardScreen
+      padded
+      contentContainerClassName="w-full max-w-[440px] gap-5 self-center"
+    >
       <AuthHeader title={authCopy.resetTitle} />
       <FormBanner
         notice={

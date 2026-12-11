@@ -109,7 +109,7 @@ function SettingsContent() {
             variant="footnote"
             tone="secondary"
             accessibilityRole="header"
-            className="px-8 uppercase"
+            className="px-8 uppercase tracking-[0.3px]"
           >
             Appearance
           </Text>

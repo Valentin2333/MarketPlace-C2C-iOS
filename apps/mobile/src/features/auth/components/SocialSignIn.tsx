@@ -7,7 +7,7 @@ import { useFeatureFlags } from "@/data";
 import { appleAuth } from "@/platform/apple-auth";
 import { googleClientIdFor, useGoogleIdToken } from "@/platform/google-auth";
 import { haptics } from "@/platform/haptics";
-import { radii, useColorSchemeName } from "@/theme";
+import { useColorSchemeName } from "@/theme";
 import { Button, Text } from "@/ui";
 import { useAppleAvailable } from "../hooks/useAppleAvailable";
 import { authCopy } from "../model/copy";
@@ -15,7 +15,7 @@ import { authErrorView, formatClock } from "../model/errors";
 import { resolveSocialButtons, type SocialButtons } from "../model/social";
 import type { FormNotice } from "./FormBanner";
 
-const SOCIAL_BUTTON_HEIGHT = 50;
+const SOCIAL_BUTTON_HEIGHT = 52;
 
 type Complete = (tokens: TokenPair | null, user: AuthUser) => Promise<void>;
 
@@ -149,7 +149,7 @@ function AppleButton({ disabled, complete, onNotice }: SocialSignInProps) {
         onPress={onPress}
         dark={scheme === "dark"}
         height={SOCIAL_BUTTON_HEIGHT}
-        cornerRadius={radii.lg}
+        cornerRadius={SOCIAL_BUTTON_HEIGHT / 2}
         accessibilityLabel={authCopy.continueWithApple}
       />
     </View>
