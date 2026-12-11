@@ -90,8 +90,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       {
         image: "./assets/images/splash-icon.png",
         imageWidth: 76,
-        backgroundColor: "#f4f8fb",
-        dark: { backgroundColor: "#080c12" },
+        backgroundColor: "#f6f3ee",
+        dark: { backgroundColor: "#100e0c" },
       },
     ],
     ["@sentry/react-native/expo", { url: "https://sentry.io/" }],

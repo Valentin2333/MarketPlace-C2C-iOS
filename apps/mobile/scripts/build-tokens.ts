@@ -32,6 +32,9 @@ const radiusDeclarations = Object.entries(radii)
 const textDeclarations = Object.entries(textStyles).flatMap(([name, style]) => [
   `  --text-${toKebab(name)}: ${style.size}px;`,
   `  --text-${toKebab(name)}--line-height: ${style.lineHeight}px;`,
+  ...(style.tracking === 0
+    ? []
+    : [`  --text-${toKebab(name)}--letter-spacing: ${style.tracking}px;`]),
 ]);
 
 const shadowDeclarations = Object.entries(shadows).map(

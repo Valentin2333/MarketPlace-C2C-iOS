@@ -1,63 +1,65 @@
 const light = {
-  bg: "#f2f5f8",
+  bg: "#f6f3ee",
   surface: "#ffffff",
   elevated: "#ffffff",
-  glass: "rgba(255, 255, 255, 0.72)",
-  fill: "#e6ecf1",
-  skeleton: "#e1e8ee",
-  overlay: "rgba(8, 12, 18, 0.4)",
-  label: "#0f1923",
-  labelSecondary: "#4a5b6b",
-  labelTertiary: "#566676",
-  separator: "rgba(15, 25, 35, 0.12)",
-  border: "#718291",
-  brand: "#0284c7",
-  tint: "#0369a1",
+  glass: "rgba(255, 253, 250, 0.76)",
+  fill: "#ece6de",
+  skeleton: "#e8e1d8",
+  overlay: "rgba(28, 22, 16, 0.42)",
+  label: "#1c1814",
+  labelSecondary: "#5a5047",
+  labelTertiary: "#685d53",
+  separator: "rgba(28, 24, 20, 0.12)",
+  border: "#8c8074",
+  brand: "#cf5427",
+  onBrand: "#ffffff",
+  tint: "#0b6b61",
   onTint: "#ffffff",
-  tintMuted: "#e1eff8",
-  success: "#047857",
+  tintMuted: "#dcefeb",
+  success: "#2c7322",
   onSuccess: "#ffffff",
-  successMuted: "#e2f3eb",
-  warning: "#b45309",
+  successMuted: "#e5f2df",
+  warning: "#9a5a06",
   onWarning: "#ffffff",
-  warningMuted: "#fef5ea",
-  danger: "#c81e1e",
+  warningMuted: "#fbefd9",
+  danger: "#bb242c",
   onDanger: "#ffffff",
-  dangerMuted: "#fbe8e8",
-  info: "#4338ca",
+  dangerMuted: "#fbe6e4",
+  info: "#4a44c6",
   onInfo: "#ffffff",
-  infoMuted: "#ebe9fb",
+  infoMuted: "#ecebfa",
 } as const;
 
 const dark = {
-  bg: "#080c12",
-  surface: "#0f1923",
-  elevated: "#16222e",
-  glass: "rgba(15, 25, 35, 0.72)",
-  fill: "#1c2a37",
-  skeleton: "#1a2733",
+  bg: "#100e0c",
+  surface: "#1b1916",
+  elevated: "#24211d",
+  glass: "rgba(27, 25, 22, 0.76)",
+  fill: "#2c2824",
+  skeleton: "#2a2622",
   overlay: "rgba(0, 0, 0, 0.6)",
-  label: "#f0f6fc",
-  labelSecondary: "#a3b5c6",
-  labelTertiary: "#8aa0b3",
-  separator: "rgba(240, 246, 252, 0.12)",
-  border: "#61798d",
-  brand: "#38bdf8",
-  tint: "#38bdf8",
-  onTint: "#040d18",
-  tintMuted: "#0c2a3b",
-  success: "#34d399",
-  onSuccess: "#040d18",
-  successMuted: "#0b2a22",
-  warning: "#fbbf24",
-  onWarning: "#040d18",
-  warningMuted: "#2d2410",
-  danger: "#f87171",
-  onDanger: "#040d18",
-  dangerMuted: "#341616",
-  info: "#a5b4fc",
-  onInfo: "#040d18",
-  infoMuted: "#1c1f3d",
+  label: "#f5f0ea",
+  labelSecondary: "#bdb3a8",
+  labelTertiary: "#a69c91",
+  separator: "rgba(245, 240, 234, 0.13)",
+  border: "#7d7268",
+  brand: "#cf5427",
+  onBrand: "#ffffff",
+  tint: "#4fd1c0",
+  onTint: "#06201d",
+  tintMuted: "#0f302c",
+  success: "#86d672",
+  onSuccess: "#0c1f08",
+  successMuted: "#16291a",
+  warning: "#f4b84a",
+  onWarning: "#241703",
+  warningMuted: "#2e2311",
+  danger: "#ff7b70",
+  onDanger: "#2a0806",
+  dangerMuted: "#3a1715",
+  info: "#a9b1ff",
+  onInfo: "#11143a",
+  infoMuted: "#1f2042",
 } as const satisfies Record<keyof typeof light, string>;
 
 export const colors = { light, dark } as const;
@@ -125,12 +127,19 @@ export const contrastPairs: readonly ContrastPair[] = [
   ...(["bg", "surface", "elevated"] as const).map(
     (background): ContrastPair => ({ foreground: "brand", background, min: 3 }),
   ),
+  { foreground: "onBrand", background: "brand", min: 3 },
 ];
 
 export const fontFamily = {
   ios: "System",
   web: 'system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  display: {
+    "700": "Manrope_700Bold",
+    "800": "Manrope_800ExtraBold",
+  },
 } as const;
+
+export type DisplayWeight = keyof typeof fontFamily.display;
 
 export type TextStyleName =
   | "largeTitle"
@@ -145,24 +154,94 @@ export type TextStyleName =
   | "caption1"
   | "caption2";
 
+export type TextFamily = "display" | "text";
+
 export type TextStyleToken = {
+  family: TextFamily;
   size: number;
   lineHeight: number;
-  weight: "400" | "600" | "700";
+  weight: "400" | "600" | "700" | "800";
+  tracking: number;
 };
 
 export const textStyles = {
-  largeTitle: { size: 34, lineHeight: 41, weight: "700" },
-  title1: { size: 28, lineHeight: 34, weight: "700" },
-  title2: { size: 22, lineHeight: 28, weight: "700" },
-  title3: { size: 20, lineHeight: 25, weight: "600" },
-  headline: { size: 17, lineHeight: 22, weight: "600" },
-  body: { size: 17, lineHeight: 22, weight: "400" },
-  callout: { size: 16, lineHeight: 21, weight: "400" },
-  subheadline: { size: 15, lineHeight: 20, weight: "400" },
-  footnote: { size: 13, lineHeight: 18, weight: "400" },
-  caption1: { size: 12, lineHeight: 16, weight: "400" },
-  caption2: { size: 11, lineHeight: 13, weight: "400" },
+  largeTitle: {
+    family: "display",
+    size: 32,
+    lineHeight: 38,
+    weight: "800",
+    tracking: -0.5,
+  },
+  title1: {
+    family: "display",
+    size: 26,
+    lineHeight: 32,
+    weight: "800",
+    tracking: -0.4,
+  },
+  title2: {
+    family: "display",
+    size: 21,
+    lineHeight: 26,
+    weight: "700",
+    tracking: -0.2,
+  },
+  title3: {
+    family: "display",
+    size: 19,
+    lineHeight: 24,
+    weight: "700",
+    tracking: -0.1,
+  },
+  headline: {
+    family: "text",
+    size: 17,
+    lineHeight: 22,
+    weight: "600",
+    tracking: 0,
+  },
+  body: {
+    family: "text",
+    size: 17,
+    lineHeight: 22,
+    weight: "400",
+    tracking: 0,
+  },
+  callout: {
+    family: "text",
+    size: 16,
+    lineHeight: 21,
+    weight: "400",
+    tracking: 0,
+  },
+  subheadline: {
+    family: "text",
+    size: 15,
+    lineHeight: 20,
+    weight: "400",
+    tracking: 0,
+  },
+  footnote: {
+    family: "text",
+    size: 13,
+    lineHeight: 18,
+    weight: "400",
+    tracking: 0,
+  },
+  caption1: {
+    family: "text",
+    size: 12,
+    lineHeight: 16,
+    weight: "400",
+    tracking: 0,
+  },
+  caption2: {
+    family: "text",
+    size: 11,
+    lineHeight: 13,
+    weight: "400",
+    tracking: 0,
+  },
 } as const satisfies Record<TextStyleName, TextStyleToken>;
 
 export const fontScaleCaps = {
@@ -189,18 +268,18 @@ export const spacing = {
 } as const;
 
 export const radii = {
-  sm: 4,
-  md: 10,
-  lg: 16,
-  xl: 20,
-  "2xl": 28,
+  sm: 6,
+  md: 12,
+  lg: 18,
+  xl: 24,
+  "2xl": 32,
   full: 9999,
 } as const;
 
 export const shadows = {
-  sm: "0px 1px 2px 0px rgba(8, 12, 18, 0.08)",
-  md: "0px 4px 12px 0px rgba(8, 12, 18, 0.12)",
-  lg: "0px 12px 32px 0px rgba(8, 12, 18, 0.18)",
+  sm: "0px 1px 2px 0px rgba(28, 22, 16, 0.08)",
+  md: "0px 6px 16px -4px rgba(28, 22, 16, 0.16)",
+  lg: "0px 16px 40px -8px rgba(28, 22, 16, 0.24)",
 } as const;
 
 export type ShadowToken = keyof typeof shadows;
