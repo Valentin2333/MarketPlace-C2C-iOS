@@ -34,7 +34,7 @@ export function AdminRow({
         onPress={onPress}
         accessibilityRole={onPress ? "button" : undefined}
         accessibilityLabel={accessibilityLabel}
-        className="min-h-14 flex-1 flex-row items-center gap-3 py-2 pl-4 active:bg-fill"
+        className="min-h-14 flex-1 flex-row items-center gap-3 py-2.5 pl-4 hover:bg-fill active:bg-fill"
       >
         <View
           className={cx(
@@ -46,7 +46,7 @@ export function AdminRow({
         />
         <View className="flex-1 gap-0.5">
           <View className="flex-row flex-wrap items-center gap-2">
-            <Text weight={unseen ? "semibold" : "regular"} numberOfLines={2}>
+            <Text variant={unseen ? "headline" : "body"} numberOfLines={2}>
               {title}
             </Text>
             {unseen ? <Badge label="New" tone="tint" /> : null}
@@ -58,13 +58,13 @@ export function AdminRow({
             </Text>
           ) : null}
           {meta ? (
-            <Text variant="footnote" tone="secondary">
+            <Text variant="footnote" tone="tertiary">
               {meta}
             </Text>
           ) : null}
         </View>
         {onPress ? (
-          <Icon name="chevron.right" size={14} color="labelTertiary" />
+          <Icon name="chevron.right" size={13} color="labelTertiary" />
         ) : null}
       </PressableScale>
       {trailing ? <View className="pr-3 pl-1">{trailing}</View> : null}

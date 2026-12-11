@@ -2,7 +2,15 @@ import { type Href, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { haptics } from "@/platform/haptics";
-import { Button, Icon, ScreenScroll, Text } from "@/ui";
+import {
+  Button,
+  continuousCorners,
+  cx,
+  focusRingInset,
+  Icon,
+  ScreenScroll,
+  Text,
+} from "@/ui";
 import { faqs } from "../model/content";
 
 export function FaqScreen() {
@@ -15,16 +23,22 @@ export function FaqScreen() {
   };
 
   return (
-    <ScreenScroll contentContainerClassName="gap-6 px-5 py-6" testID="info-faq">
+    <ScreenScroll
+      contentContainerClassName="w-full max-w-[640px] gap-6 self-center px-4 py-6"
+      testID="info-faq"
+    >
       <View className="gap-2">
-        <Text variant="largeTitle" weight="bold" accessibilityRole="header">
+        <Text variant="largeTitle" accessibilityRole="header">
           Help & FAQ
         </Text>
-        <Text tone="secondary">
+        <Text tone="secondary" className="leading-6">
           Everything you need to know about buying and selling on MarketPlace.
         </Text>
       </View>
-      <View className="overflow-hidden rounded-lg bg-surface">
+      <View
+        className="overflow-hidden rounded-lg bg-surface"
+        style={continuousCorners}
+      >
         {faqs.map((faq, index) => {
           const expanded = open === index;
           return (
@@ -36,7 +50,10 @@ export function FaqScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ expanded }}
                 onPress={() => toggle(index)}
-                className="min-h-11 flex-row items-center gap-3 px-4 py-3"
+                className={cx(
+                  "min-h-11 flex-row items-center gap-3 px-4 py-3 hover:bg-fill active:bg-fill",
+                  focusRingInset,
+                )}
               >
                 <Text weight="semibold" className="flex-1">
                   {faq.question}
@@ -48,7 +65,11 @@ export function FaqScreen() {
                 />
               </Pressable>
               {expanded ? (
-                <Text tone="secondary" className="px-4 pb-4" selectable>
+                <Text
+                  tone="secondary"
+                  className="px-4 pb-4 leading-6"
+                  selectable
+                >
                   {faq.answer}
                 </Text>
               ) : null}
