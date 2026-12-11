@@ -135,20 +135,22 @@ export function PhotoCarousel({
       {total > 1 ? (
         <View
           pointerEvents="none"
-          className="absolute inset-x-0 bottom-3 flex-row items-center justify-center gap-1.5"
+          className="absolute inset-x-0 bottom-3 items-center"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          {images.map((image, position) => (
-            <View
-              key={image.id}
-              className={
-                position === index
-                  ? "h-2 w-2 rounded-full bg-on-tint"
-                  : "h-2 w-2 rounded-full bg-overlay"
-              }
-            />
-          ))}
+          <View className="flex-row items-center gap-1.5 rounded-full border border-separator bg-glass px-2 py-1.5">
+            {images.map((image, position) => (
+              <View
+                key={image.id}
+                className={
+                  position === index
+                    ? "h-2 w-2 rounded-full bg-label"
+                    : "h-1.5 w-1.5 rounded-full bg-label-tertiary"
+                }
+              />
+            ))}
+          </View>
         </View>
       ) : null}
       {overlay ? (

@@ -15,6 +15,7 @@ import {
   Avatar,
   Badge,
   Button,
+  Card,
   ErrorState,
   IconButton,
   type MenuAction,
@@ -126,8 +127,11 @@ function ProfileContent({
           ),
         }}
       />
-      <ScreenScroll testID="public-profile" contentContainerClassName="p-6">
-        <View className="items-center gap-3">
+      <ScreenScroll testID="public-profile" padded>
+        <Card
+          padded={false}
+          className="w-full max-w-[640px] items-center gap-3 self-center p-5"
+        >
           <Avatar name={name} uri={profile.avatarUrl} size="xlarge" />
           <Text variant="title2" weight="bold" accessibilityRole="header">
             {name}
@@ -143,14 +147,15 @@ function ProfileContent({
             testID="profile-see-all"
             label={listingsCopy.seeAll}
             icon="browse"
+            size="large"
             fullWidth
-            className="mt-4"
+            className="mt-3"
             onPress={() => router.push(routes.userListings(profile.id))}
           />
           {adminActions ? (
             <View className="mt-2 w-full">{adminActions}</View>
           ) : null}
-        </View>
+        </Card>
       </ScreenScroll>
     </>
   );
