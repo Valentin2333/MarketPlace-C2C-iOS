@@ -9,6 +9,8 @@ import { useIsOnline } from "@/platform/network";
 import {
   Button,
   Card,
+  continuousCorners,
+  cx,
   EmptyState,
   Icon,
   IconButton,
@@ -44,9 +46,14 @@ function SellCta({
   onPress: () => void;
 }) {
   return (
-    <Card className="mx-4 mt-4 gap-3">
+    <Card padded={false} className="mx-4 mt-4 gap-4 p-5">
       <View className="flex-row items-center gap-3">
-        <Icon name="tag.fill" size={28} color="tint" />
+        <View
+          className="h-11 w-11 items-center justify-center rounded-md bg-tint-muted"
+          style={continuousCorners}
+        >
+          <Icon name="tag.fill" size={22} color="tint" />
+        </View>
         <Text variant="title3" accessibilityRole="header" className="flex-1">
           {sellCopy.ctaTitle}
         </Text>
@@ -67,6 +74,14 @@ function SellCta({
         </Text>
       )}
     </Card>
+  );
+}
+
+function RowSeparator() {
+  return (
+    <View className="mx-4 bg-surface">
+      <View className="ml-[88px] h-px bg-separator" />
+    </View>
   );
 }
 
@@ -206,7 +221,7 @@ function ListingList({
   const count = total ?? listings.length;
   const listHeader = useMemo(
     () => (
-      <View className="gap-6 pb-2">
+      <View className="gap-7">
         {header}
         {listings.length > 0 ? (
           <SectionHeader
@@ -237,13 +252,22 @@ function ListingList({
       ListFooterComponent={
         loadingMore ? <SkeletonList rows={2} label="Loading more" /> : undefined
       }
-      renderItem={({ item }) => (
-        <MyListingRow
-          listing={item}
-          actions={actions.menuFor(item, online)}
-          deleting={actions.deletingId === item.id}
-          onOpen={onOpen}
-        />
+      ItemSeparatorComponent={RowSeparator}
+      renderItem={({ item, index }) => (
+        <View
+          className={cx(
+            "mx-4 overflow-hidden bg-surface",
+            index === 0 && "rounded-t-lg",
+            index === listings.length - 1 && "rounded-b-lg",
+          )}
+        >
+          <MyListingRow
+            listing={item}
+            actions={actions.menuFor(item, online)}
+            deleting={actions.deletingId === item.id}
+            onOpen={onOpen}
+          />
+        </View>
       )}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.5}

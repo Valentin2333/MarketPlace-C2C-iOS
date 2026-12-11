@@ -63,7 +63,7 @@ export function ProgressRow({
   if (editor.phase.kind === "idle") return null;
   return (
     <View
-      className="mx-4 flex-row items-center gap-3 rounded-lg bg-surface px-4 py-3"
+      className="mx-4 flex-row items-center gap-3 rounded-lg border border-separator bg-surface px-4 py-3"
       accessibilityRole="progressbar"
       accessibilityLiveRegion="polite"
       accessibilityLabel={phaseLabel(editor, mode)}
@@ -162,7 +162,7 @@ export function ListingFormFields({ editor, mode }: ListingFormFieldsProps) {
                 </Text>
                 {categories.status === "pending" &&
                 field.value !== undefined ? (
-                  <Skeleton height={44} className="rounded-md" />
+                  <Skeleton height={48} className="rounded-md" />
                 ) : (
                   <PressableScale
                     disabled={disabled}
@@ -174,8 +174,8 @@ export function ListingFormFields({ editor, mode }: ListingFormFieldsProps) {
                     testID="field-categoryId"
                     className={
                       error
-                        ? "min-h-11 flex-row items-center gap-2 rounded-md border-2 border-danger bg-surface px-3"
-                        : "min-h-11 flex-row items-center gap-2 rounded-md border border-border bg-surface px-3"
+                        ? "min-h-12 flex-row items-center gap-2 rounded-md border-2 border-danger bg-surface px-[13px] hover:bg-fill"
+                        : "min-h-12 flex-row items-center gap-2 rounded-md border border-border bg-surface px-3.5 hover:bg-fill"
                     }
                   >
                     <Text
@@ -186,14 +186,16 @@ export function ListingFormFields({ editor, mode }: ListingFormFieldsProps) {
                     </Text>
                     <Icon
                       name="chevron.right"
-                      size={14}
+                      size={13}
                       color="labelTertiary"
                     />
                   </PressableScale>
                 )}
                 {error ? (
-                  <View className="flex-row items-start gap-1">
-                    <Icon name="error" size={14} color="danger" />
+                  <View className="flex-row items-start gap-1.5">
+                    <View className="pt-0.5">
+                      <Icon name="error" size={14} color="danger" />
+                    </View>
                     <Text
                       variant="footnote"
                       tone="danger"
@@ -296,14 +298,15 @@ export function ListingFormFields({ editor, mode }: ListingFormFieldsProps) {
                 multiline
                 numberOfLines={5}
                 textAlignVertical="top"
-                style={{ minHeight: 112 }}
               />
             );
           }}
         />
-        <View className="flex-row items-start gap-2 rounded-lg bg-info-muted px-4 py-3">
-          <Icon name="info" size={18} color="info" />
-          <Text variant="footnote" className="shrink">
+        <View className="flex-row items-start gap-3 rounded-lg bg-info-muted px-4 py-3">
+          <View className="pt-0.5">
+            <Icon name="info" size={18} color="info" />
+          </View>
+          <Text variant="subheadline" className="shrink">
             {sellCopy.prohibitedNotice}
           </Text>
         </View>
