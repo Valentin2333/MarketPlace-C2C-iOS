@@ -69,7 +69,7 @@ export function ListingGrid<T>({
   const cellWidth = `${100 / numColumns}%` as const;
 
   const renderCell: ListRenderItem<T> = ({ item }) => (
-    <View className="px-2 pb-6" style={{ width: cellWidth }}>
+    <View className="px-1.5 pb-5" style={{ width: cellWidth }}>
       {renderItem(item)}
     </View>
   );
@@ -117,7 +117,7 @@ export function ListingGrid<T>({
         ListHeaderComponent={header}
         ListFooterComponent={footer ?? undefined}
         contentContainerStyle={{
-          paddingHorizontal: 8,
+          paddingHorizontal: 10,
           paddingTop: 16,
           paddingBottom: bottomBarClearance,
         }}

@@ -35,7 +35,7 @@ export function PressableScale({
 
   const animatedStyle = useAnimatedStyle(() =>
     reduceMotion
-      ? { opacity: 1 - pressed.value * 0.35 }
+      ? { opacity: 1 - pressed.value * 0.3 }
       : { transform: [{ scale: 1 - pressed.value * (1 - scaleTo) }] },
   );
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { View, type ViewProps } from "react-native";
-import { cx } from "./cx";
+import { continuousCorners, cx } from "./cx";
 import { PressableScale } from "./PressableScale";
 
 export type CardProps = Omit<ViewProps, "children"> & {
@@ -35,9 +35,11 @@ export function Card({
         testID={viewProps.testID}
         onPress={onPress}
         haptic="none"
+        scaleTo={0.98}
+        style={continuousCorners}
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
-        className={cardClass}
+        className={cx(cardClass, "hover:opacity-95")}
       >
         {children}
       </PressableScale>
@@ -48,6 +50,7 @@ export function Card({
       {...viewProps}
       accessibilityLabel={accessibilityLabel}
       className={cardClass}
+      style={[continuousCorners, viewProps.style]}
     >
       {children}
     </View>

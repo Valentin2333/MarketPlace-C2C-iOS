@@ -20,7 +20,8 @@ export function Skeleton({
       testID={testID}
       aria-hidden
       className={cx(
-        "animate-pulse rounded-md bg-skeleton motion-reduce:animate-none",
+        "animate-pulse bg-skeleton motion-reduce:animate-none",
+        !/(^|\s)rounded-/.test(className ?? "") && "rounded-sm",
         className,
       )}
       style={{ width, height }}

@@ -42,7 +42,13 @@ export {
   type MoreButtonProps,
   menuAccessibilityActions,
 } from "./ContextMenu";
-export { cx, webHitArea } from "./cx";
+export {
+  continuousCorners,
+  cx,
+  focusRing,
+  focusRingInset,
+  webHitArea,
+} from "./cx";
 export {
   EmptyState,
   type EmptyStateProps,

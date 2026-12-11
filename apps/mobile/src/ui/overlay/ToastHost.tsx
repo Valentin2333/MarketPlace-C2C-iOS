@@ -3,11 +3,12 @@ import { Animated, PanResponder, Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { announce, useScreenReaderEnabled } from "@/platform/a11y";
 import { haptics } from "@/platform/haptics";
-import { type ColorToken, WEB_TAB_BAR_HEIGHT } from "@/theme";
+import type { ColorToken } from "@/theme";
 import { Button } from "../Button";
 import { Icon } from "../Icon";
 import { IconButton } from "../IconButton";
 import type { IconName } from "../icons";
+import { useWebTabBarTop } from "../Screen";
 import { Text } from "../Text";
 import {
   DEFAULT_TOAST_MS,
@@ -19,6 +20,7 @@ import { ToastFrame } from "./ToastFrame";
 import { ToastLayer } from "./ToastLayer";
 
 const NATIVE_TAB_BAR_CLEARANCE = 64;
+const WEB_TAB_BAR_GAP = 12;
 const DEFAULT_DISMISS_LABEL = "Dismiss";
 const SWIPE_DISTANCE = 48;
 const SWIPE_VELOCITY = 0.5;
@@ -125,9 +127,9 @@ function ToastView({
       style={[{ width: "100%", maxWidth: 440 }, swipe.style]}
       {...swipe.handlers}
     >
-      <ToastFrame className="w-full select-none flex-row items-center gap-1 rounded-2xl border border-separator bg-elevated py-2 pr-2 pl-4 shadow-lg">
+      <ToastFrame className="min-h-12 w-full select-none flex-row items-center gap-2 rounded-xl border border-separator bg-elevated py-2.5 pr-2 pl-4 shadow-lg">
         {tone ? <Icon name={tone.icon} size={18} color={tone.color} /> : null}
-        <Text variant="subheadline" className="flex-1 py-1.5 pl-2">
+        <Text variant="subheadline" className="flex-1 py-0.5">
           {toast.message}
         </Text>
         {toast.action ? (
@@ -145,7 +147,7 @@ function ToastView({
               <IconButton
                 icon="close"
                 accessibilityLabel={toast.dismissLabel ?? DEFAULT_DISMISS_LABEL}
-                size={44}
+                size={28}
                 color="labelSecondary"
                 onPress={() => overlayStore.removeToast(toast.id)}
               />
@@ -164,16 +166,19 @@ export function ToastHost() {
     overlayStore.getSnapshot,
   );
   const insets = useSafeAreaInsets();
+  const webTabBarTop = useWebTabBarTop();
   const screenReader = useScreenReaderEnabled();
   if (toasts.length === 0) return null;
-  const clearance =
-    Platform.OS === "web" ? WEB_TAB_BAR_HEIGHT + 16 : NATIVE_TAB_BAR_CLEARANCE;
+  const bottomOffset =
+    Platform.OS === "web"
+      ? webTabBarTop + WEB_TAB_BAR_GAP
+      : insets.bottom + NATIVE_TAB_BAR_CLEARANCE;
   return (
     <ToastLayer>
       <View
         pointerEvents="box-none"
         className="absolute inset-x-0 bottom-0 items-center gap-2 px-4"
-        style={{ paddingBottom: insets.bottom + clearance }}
+        style={{ paddingBottom: bottomOffset }}
       >
         {toasts.map((toast) => (
           <ToastView key={toast.id} toast={toast} screenReader={screenReader} />

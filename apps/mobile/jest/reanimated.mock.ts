@@ -7,6 +7,7 @@ type Builder = {
   duration: (value: number) => Builder;
   delay: (value: number) => Builder;
   easing: (value: unknown) => Builder;
+  withInitialValues: (value: unknown) => Builder;
 };
 
 function builder(): Builder {
@@ -17,6 +18,7 @@ function builder(): Builder {
     duration: () => self,
     delay: () => self,
     easing: () => self,
+    withInitialValues: () => self,
   };
   return self;
 }

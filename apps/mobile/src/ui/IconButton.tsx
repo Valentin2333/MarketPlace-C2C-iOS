@@ -1,7 +1,7 @@
 import { type ColorToken, hitSlopFor } from "@/theme";
 import { cx } from "./cx";
 import { Icon } from "./Icon";
-import type { IconName } from "./icons";
+import { type IconName, icons } from "./icons";
 import { PressableScale, type PressableScaleProps } from "./PressableScale";
 
 export type IconButtonVariant = "plain" | "tinted" | "filled" | "glass";
@@ -19,11 +19,17 @@ export type IconButtonProps = Omit<
 };
 
 const variantClass: Record<IconButtonVariant, string> = {
-  plain: "bg-transparent",
-  tinted: "bg-tint-muted",
-  filled: "bg-tint",
-  glass: "bg-glass border border-separator",
+  plain: "bg-transparent hover:bg-fill active:opacity-[0.55]",
+  tinted: "bg-tint-muted hover:opacity-90",
+  filled: "bg-tint hover:opacity-90",
+  glass: "border border-separator bg-glass shadow-sm",
 };
+
+function selectedGlyph(icon: IconName, selected: boolean | undefined) {
+  if (!selected) return icon;
+  const filled = `${icon}.fill`;
+  return filled in icons ? (filled as IconName) : icon;
+}
 
 const webInset: Record<NonNullable<IconButtonProps["size"]>, string> = {
   28: "web:before:absolute web:before:-inset-2 web:before:content-['']",
@@ -56,6 +62,7 @@ export function IconButton({
     <PressableScale
       {...props}
       haptic={haptic}
+      scaleTo={variant === "plain" ? 1 : props.scaleTo}
       disabled={disabled}
       hitSlop={hitSlopFor(size)}
       accessibilityRole="button"
@@ -75,7 +82,7 @@ export function IconButton({
       style={{ width: size, height: size }}
     >
       <Icon
-        name={icon}
+        name={selectedGlyph(icon, selected)}
         size={Math.round(size * 0.5)}
         color={color ?? defaultColor[variant]}
       />

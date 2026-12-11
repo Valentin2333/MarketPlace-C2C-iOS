@@ -55,7 +55,7 @@ export function SheetScreen({
         className="max-h-[92%] w-full max-w-[480px] overflow-hidden rounded-t-2xl bg-elevated shadow-lg min-[600px]:max-w-[560px] min-[600px]:rounded-2xl"
       >
         <View className="items-center pt-2 min-[600px]:hidden">
-          <View className="h-1.5 w-9 rounded-full bg-fill" />
+          <View className="h-[5px] w-9 rounded-full bg-fill" />
         </View>
         <SheetHeader
           title={title}

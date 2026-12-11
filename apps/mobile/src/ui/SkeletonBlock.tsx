@@ -50,7 +50,11 @@ export function Skeleton({
       testID={testID}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      className={cx("rounded-md bg-skeleton", className)}
+      className={cx(
+        "bg-skeleton",
+        !/(^|\s)rounded-/.test(className ?? "") && "rounded-sm",
+        className,
+      )}
       style={[{ width, height }, reduceMotion ? null : shimmer]}
     />
   );

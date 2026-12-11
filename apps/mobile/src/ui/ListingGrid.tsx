@@ -70,7 +70,7 @@ export function ListingGrid<T>({
   const numColumns = columns ?? gridColumns(effectiveWidth, accessibilitySize);
 
   const renderCell: ListRenderItem<T> = ({ item }) => (
-    <View className="flex-1 px-2 pb-6">{renderItem(item)}</View>
+    <View className="flex-1 px-1.5 pb-5">{renderItem(item)}</View>
   );
 
   const footer = loadMoreError ? (
@@ -115,7 +115,7 @@ export function ListingGrid<T>({
         ListFooterComponent={footer}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{
-          paddingHorizontal: 8,
+          paddingHorizontal: 10,
           paddingTop: 16,
           paddingBottom: bottomBarClearance,
         }}

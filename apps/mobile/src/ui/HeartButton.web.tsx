@@ -1,5 +1,5 @@
 import { Pressable } from "react-native";
-import { cx, webHitArea } from "./cx";
+import { cx, focusRing, webHitArea } from "./cx";
 import { type HeartButtonProps, heartClass } from "./HeartButton.types";
 import { Icon } from "./Icon";
 
@@ -26,7 +26,8 @@ export function HeartButton({
         heartClass.base,
         variant === "glass" && heartClass.glass,
         webHitArea,
-        "outline-none transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-tint active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100",
+        focusRing,
+        "cursor-pointer transition-transform duration-150 active:scale-90 motion-reduce:transition-none motion-reduce:active:scale-100 motion-reduce:active:opacity-70",
       )}
     >
       <Icon
