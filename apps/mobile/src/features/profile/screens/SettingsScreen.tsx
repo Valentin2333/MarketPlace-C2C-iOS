@@ -29,27 +29,13 @@ import { profileErrorView } from "../model/errors";
 
 export const DELETE_ACCOUNT_PATH = "/settings/delete-account";
 
-export function BlockedUsersRowSlot() {
-  const router = useRouter();
-  const enabled = useBlockingEnabled();
-  if (!enabled) return null;
-  return (
-    <ListRow
-      title={moderationCopy.block.title}
-      icon="block"
-      accessory="chevron"
-      onPress={() => router.push(BLOCKED_USERS_HREF)}
-      testID="blocked-users-row"
-    />
-  );
-}
-
 function AccountSection() {
   const router = useRouter();
   const api = useApiClient();
   const online = useIsOnline();
   const { user } = useSession();
   const me = useMe();
+  const blockingEnabled = useBlockingEnabled();
   const email = me.data?.email ?? user?.email ?? null;
   const [sending, setSending] = useState(false);
 
@@ -85,7 +71,15 @@ function AccountSection() {
         onPress={() => void changePassword()}
         testID="change-password"
       />
-      <BlockedUsersRowSlot />
+      {blockingEnabled ? (
+        <ListRow
+          title={moderationCopy.block.title}
+          icon="block"
+          accessory="chevron"
+          onPress={() => router.push(BLOCKED_USERS_HREF)}
+          testID="blocked-users-row"
+        />
+      ) : null}
       <ListRow
         title="Delete account"
         icon="trash"

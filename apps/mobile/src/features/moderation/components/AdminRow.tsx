@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Badge, cx, Icon, PressableScale, Text } from "@/ui";
 
 export type AdminRowProps = {
@@ -34,7 +34,10 @@ export function AdminRow({
         onPress={onPress}
         accessibilityRole={onPress ? "button" : undefined}
         accessibilityLabel={accessibilityLabel}
-        className="min-h-14 flex-1 flex-row items-center gap-3 py-2.5 pl-4 hover:bg-fill active:bg-fill"
+        className={cx(
+          "min-h-14 flex-1 flex-row items-center gap-3 py-2.5 pl-4 hover:bg-fill active:bg-fill",
+          !trailing && "pr-4",
+        )}
       >
         <View
           className={cx(
@@ -63,11 +66,24 @@ export function AdminRow({
             </Text>
           ) : null}
         </View>
-        {onPress ? (
+        {onPress && !trailing ? (
           <Icon name="chevron.right" size={13} color="labelTertiary" />
         ) : null}
       </PressableScale>
-      {trailing ? <View className="pr-3 pl-1">{trailing}</View> : null}
+      {trailing ? <View className="ml-2">{trailing}</View> : null}
+      {onPress && trailing ? (
+        <Pressable
+          aria-hidden
+          focusable={false}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          onPress={onPress}
+          className="min-h-14 justify-center self-stretch pr-4 pl-2"
+        >
+          <Icon name="chevron.right" size={13} color="labelTertiary" />
+        </Pressable>
+      ) : null}
+      {trailing && !onPress ? <View className="w-4" /> : null}
     </View>
   );
 }

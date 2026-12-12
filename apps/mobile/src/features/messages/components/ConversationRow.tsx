@@ -127,7 +127,7 @@ function ConversationRowBase({
     >
       <View
         testID={`conversation-${conversation.listingId}-${conversation.otherId}`}
-        className="flex-row items-center bg-surface pr-2"
+        className="flex-row items-center gap-2 bg-surface pr-2"
       >
         <Pressable
           {...contextMenuProps(actions, name)}
@@ -172,13 +172,6 @@ function ConversationRowBase({
               >
                 {`${name} `}
               </Text>
-              <Text
-                variant="footnote"
-                tone={isUnread ? "tint" : "secondary"}
-                weight={isUnread ? "semibold" : "regular"}
-              >
-                {`${time} `}
-              </Text>
             </View>
             <Text variant="subheadline" tone="secondary" numberOfLines={1}>
               {`${listingTitle} `}
@@ -197,13 +190,24 @@ function ConversationRowBase({
             </View>
           </View>
         </Pressable>
-        <MoreButton
-          actions={actions}
-          title={name}
-          size={36}
-          color="labelSecondary"
-          accessibilityLabel={`${copy.moreActions}, ${name}`}
-        />
+        <View className="items-end gap-1 self-stretch py-3">
+          <Text
+            aria-hidden
+            variant="footnote"
+            tone={isUnread ? "tint" : "secondary"}
+            weight={isUnread ? "semibold" : "regular"}
+            className="pr-3"
+          >
+            {time}
+          </Text>
+          <MoreButton
+            actions={actions}
+            title={name}
+            size={36}
+            color="labelSecondary"
+            accessibilityLabel={`${copy.moreActions}, ${name}`}
+          />
+        </View>
       </View>
     </SwipeToDelete>
   );
