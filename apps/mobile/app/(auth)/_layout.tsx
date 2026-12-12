@@ -1,14 +1,11 @@
 import { Stack, useRouter } from "expo-router";
-import { IconButton } from "@/ui";
+import { backButtonOptions, HeaderAction, IconButton } from "@/ui";
 
 function CloseButton({ onClose }: { onClose: () => void }) {
   return (
-    <IconButton
-      icon="close"
-      accessibilityLabel="Close"
-      color="labelSecondary"
-      onPress={onClose}
-    />
+    <HeaderAction side="left">
+      <IconButton icon="close" accessibilityLabel="Close" onPress={onClose} />
+    </HeaderAction>
   );
 }
 
@@ -18,10 +15,11 @@ export default function AuthLayout() {
     <Stack
       screenOptions={({ navigation, route }) => ({
         headerShadowVisible: false,
+        headerTitleAlign: "center",
         headerBackButtonDisplayMode: "minimal",
-        headerLeft:
-          navigation.getState()?.routes[0]?.key === route.key
-            ? () => (
+        ...(navigation.getState()?.routes[0]?.key === route.key
+          ? {
+              headerLeft: () => (
                 <CloseButton
                   onClose={() => {
                     const parent = navigation.getParent();
@@ -29,8 +27,9 @@ export default function AuthLayout() {
                     else router.replace("/listings");
                   }}
                 />
-              )
-            : undefined,
+              ),
+            }
+          : backButtonOptions),
       })}
     >
       <Stack.Screen name="login" options={{ title: "" }} />

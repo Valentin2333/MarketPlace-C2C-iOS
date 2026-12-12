@@ -7,7 +7,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColorTokens } from "@/theme";
-import { IconButton, Text, useWebTabBarTop } from "@/ui";
+import { IconButton, Text, useWebTabBarHidden, useWebTabBarTop } from "@/ui";
 import { copy } from "../copy";
 
 export type ComposerProps = {
@@ -60,10 +60,11 @@ export function Composer({
   const tokens = useColorTokens();
   const insets = useSafeAreaInsets();
   const webTabBarTop = useWebTabBarTop();
+  const webTabBarHidden = useWebTabBarHidden();
   const inputRef = useWebAutoHeight();
   const canSend = !disabled && value.trim().length > 0;
   const bottomPadding =
-    Platform.OS === "web"
+    Platform.OS === "web" && !webTabBarHidden
       ? webTabBarTop + WEB_GAP_ABOVE_TAB_BAR
       : keyboardVisible
         ? 8

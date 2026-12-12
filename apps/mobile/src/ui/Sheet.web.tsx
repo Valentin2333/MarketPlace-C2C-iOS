@@ -66,7 +66,7 @@ export function SheetScreen({
         {scroll ? (
           <ScrollView
             className="shrink"
-            contentContainerClassName="gap-4 p-4 pb-8"
+            contentContainerClassName="gap-4 p-4 pb-[max(32px,env(safe-area-inset-bottom))]"
             keyboardShouldPersistTaps="handled"
           >
             {children}

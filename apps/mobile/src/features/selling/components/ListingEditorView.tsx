@@ -51,14 +51,13 @@ export function ListingEditorView(props: ListingEditorViewProps) {
               <Button
                 label={sellCopy.cancel}
                 variant="plain"
-                size="small"
                 disabled={editor.phase.kind === "saving"}
                 onPress={onCancel}
               />
             </HeaderAction>
           ),
           headerRight: () => (
-            <HeaderAction side="right">
+            <HeaderAction side="right" edge="control">
               <Button
                 label={actionLabel}
                 size="small"

@@ -9,6 +9,7 @@ import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { WEB_TAB_BAR_HEIGHT } from "@/theme";
 import { cx } from "./cx";
 import { PullToRefresh } from "./PullToRefresh";
+import { useWebTabBarHidden } from "./webTabBarVisibility";
 
 const WEB_TAB_BAR_MIN_BOTTOM = 12;
 const NATIVE_CLEARANCE = 24;
@@ -16,9 +17,10 @@ const WEB_CLEARANCE_GAP = 24;
 
 export function useWebTabBarTop(): number {
   const insets = useContext(SafeAreaInsetsContext);
-  return (
-    WEB_TAB_BAR_HEIGHT + Math.max(WEB_TAB_BAR_MIN_BOTTOM, insets?.bottom ?? 0)
-  );
+  const hidden = useWebTabBarHidden();
+  const bottomInset = insets?.bottom ?? 0;
+  if (hidden) return bottomInset;
+  return WEB_TAB_BAR_HEIGHT + Math.max(WEB_TAB_BAR_MIN_BOTTOM, bottomInset);
 }
 
 export function useBottomBarClearance(): number {

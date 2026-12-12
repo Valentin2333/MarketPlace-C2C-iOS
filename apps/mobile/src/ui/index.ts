@@ -166,7 +166,12 @@ export {
   type SkeletonProps,
   SkeletonText,
 } from "./Skeleton";
-export { isDynamicRoute, tabStackScreenOptions } from "./stackOptions";
+export {
+  backButtonOptions,
+  HeaderBackButton,
+  isDynamicRoute,
+  tabStackScreenOptions,
+} from "./stackOptions";
 export { TabBarButton, type TabBarButtonProps } from "./TabBarButton";
 export {
   Text,
@@ -177,3 +182,7 @@ export {
 } from "./Text";
 export { TextField, type TextFieldProps } from "./TextField";
 export { useAppFonts } from "./useAppFonts";
+export {
+  setWebTabBarHidden,
+  useWebTabBarHidden,
+} from "./webTabBarVisibility";
