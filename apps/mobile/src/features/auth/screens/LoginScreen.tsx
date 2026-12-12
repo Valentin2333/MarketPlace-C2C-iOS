@@ -237,6 +237,7 @@ export function LoginScreen({ returnTo, email }: LoginScreenProps) {
           label={authCopy.forgotPassword}
           variant="plain"
           size="small"
+          className="self-center"
           onPress={() =>
             router.push({
               pathname: "/forgot-password",

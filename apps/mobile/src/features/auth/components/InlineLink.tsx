@@ -11,7 +11,13 @@ export function InlineLink({ prompt, label, onPress }: InlineLinkProps) {
   return (
     <View className="flex-row flex-wrap items-center justify-center">
       <Text tone="secondary">{prompt}</Text>
-      <Button label={label} variant="plain" size="small" onPress={onPress} />
+      <Button
+        label={label}
+        variant="plain"
+        size="small"
+        className="self-center"
+        onPress={onPress}
+      />
     </View>
   );
 }

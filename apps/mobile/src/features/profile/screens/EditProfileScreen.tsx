@@ -180,6 +180,7 @@ function EditProfileForm() {
           <Button
             label={avatar.picked ? "Choose a different photo" : "Change photo"}
             variant="plain"
+            className="self-center"
             loading={avatar.preparing}
             onPress={avatar.choose}
             testID="avatar-button"

@@ -243,20 +243,22 @@ export function RegisterScreen({ returnTo }: RegisterScreenProps) {
         }
       />
       <View className="gap-1">
-        <Text variant="footnote" tone="secondary">
+        <Text variant="footnote" tone="secondary" className="text-center">
           {authCopy.agree}
         </Text>
-        <View className="-ml-2 flex-row">
+        <View className="flex-row flex-wrap items-center justify-center">
           <Button
             label="Terms"
             variant="plain"
             size="small"
+            className="self-center"
             onPress={() => router.push("/terms" as Href)}
           />
           <Button
             label="Privacy Policy"
             variant="plain"
             size="small"
+            className="self-center"
             onPress={() => router.push("/privacy" as Href)}
           />
         </View>

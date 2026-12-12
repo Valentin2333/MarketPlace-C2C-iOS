@@ -23,6 +23,7 @@ export function LegalLinks() {
             label={link.label}
             variant="plain"
             size="small"
+            className="self-center"
             onPress={() => router.push(link.href)}
           />
         </View>
