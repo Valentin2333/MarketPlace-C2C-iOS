@@ -17,10 +17,10 @@ export function SheetHeader({
   trailing,
 }: SheetHeaderProps) {
   return (
-    <View className="min-h-14 flex-row items-center gap-2 px-4 pt-2">
+    <View className="min-h-14 flex-row items-center gap-3 px-4 pt-2">
       <View className="flex-1">
         {title ? (
-          <Text variant="headline" accessibilityRole="header">
+          <Text variant="title3" accessibilityRole="header">
             {title}
           </Text>
         ) : null}

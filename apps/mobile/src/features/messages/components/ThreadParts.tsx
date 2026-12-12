@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { useColorTokens } from "@/theme";
-import { Button, Icon, Text } from "@/ui";
+import { Button, continuousCorners, Icon, Text } from "@/ui";
 import { copy } from "../copy";
 
 export function DaySeparator({ label }: { label: string }) {
@@ -45,7 +45,7 @@ export type ListingContextCardProps = {
   onPress?: () => void;
 };
 
-const THUMB = 40;
+const THUMB = 44;
 
 export function ListingContextCard({
   title,
@@ -62,12 +62,13 @@ export function ListingContextCard({
       accessibilityHint={onPress ? copy.viewListing : undefined}
       disabled={!onPress}
       onPress={onPress}
-      className="mx-4 my-2 min-h-14 flex-row items-center gap-3 rounded-lg border border-separator bg-surface px-3 py-2 active:bg-fill web:hover:bg-fill web:outline-none web:focus-visible:ring-2 web:focus-visible:ring-tint"
+      style={continuousCorners}
+      className="mx-4 mt-3 mb-2 min-h-16 flex-row items-center gap-3 rounded-xl border border-separator bg-surface px-3 py-2.5 active:bg-fill web:hover:bg-fill web:outline-none web:focus-visible:ring-2 web:focus-visible:ring-tint"
     >
       <View
         aria-hidden
-        className="items-center justify-center overflow-hidden rounded-sm bg-fill"
-        style={{ width: THUMB, height: THUMB }}
+        className="items-center justify-center overflow-hidden rounded-md bg-fill"
+        style={[continuousCorners, { width: THUMB, height: THUMB }]}
       >
         {imageUrl ? (
           <Image
@@ -83,17 +84,22 @@ export function ListingContextCard({
         )}
       </View>
       <View className="flex-1">
-        <Text variant="subheadline" weight="semibold" numberOfLines={1}>
+        <Text variant="headline" numberOfLines={1}>
           {title}
         </Text>
         {priceText ? (
-          <Text variant="subheadline" tone="tint" weight="semibold">
+          <Text
+            variant="headline"
+            family="display"
+            weight="bold"
+            numberOfLines={1}
+          >
             {priceText}
           </Text>
         ) : null}
       </View>
       {onPress ? (
-        <Icon name="chevron.right" size={16} color="labelTertiary" />
+        <Icon name="chevron.right" size={13} color="labelTertiary" />
       ) : null}
     </Pressable>
   );

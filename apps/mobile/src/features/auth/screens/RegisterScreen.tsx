@@ -12,10 +12,11 @@ import { type TextInput, View } from "react-native";
 import { useSession } from "@/features/session";
 import { haptics } from "@/platform/haptics";
 import { useIsOnline } from "@/platform/network";
-import { Button, KeyboardScreen, Text, TextField } from "@/ui";
+import { BrandMark, Button, KeyboardScreen, Text, TextField } from "@/ui";
 import { AuthHeader } from "../components/AuthHeader";
 import { FormBanner, type FormNotice } from "../components/FormBanner";
 import { InlineLink } from "../components/InlineLink";
+import { LegalLinks } from "../components/LegalLinks";
 import { SocialSignIn, useSocialButtons } from "../components/SocialSignIn";
 import { PROFILE_PATH, useCompleteSignIn } from "../hooks/useCompleteSignIn";
 import { useCountdown } from "../hooks/useCountdown";
@@ -172,11 +173,17 @@ export function RegisterScreen({ returnTo }: RegisterScreenProps) {
   const busy = formState.isSubmitting;
 
   return (
-    <KeyboardScreen padded contentContainerClassName="gap-5">
-      <AuthHeader
-        title={authCopy.registerTitle}
-        subtitle={authCopy.registerSubtitle}
-      />
+    <KeyboardScreen
+      padded
+      contentContainerClassName="w-full max-w-[440px] gap-5 self-center"
+    >
+      <View className="gap-4 pt-2">
+        <BrandMark size={56} />
+        <AuthHeader
+          title={authCopy.registerTitle}
+          subtitle={authCopy.registerSubtitle}
+        />
+      </View>
       <SocialSignIn
         buttons={social}
         disabled={!online || busy}
@@ -237,23 +244,10 @@ export function RegisterScreen({ returnTo }: RegisterScreenProps) {
         }
       />
       <View className="gap-1">
-        <Text variant="footnote" tone="secondary">
+        <Text variant="footnote" tone="secondary" className="text-center">
           {authCopy.agree}
         </Text>
-        <View className="-ml-3 flex-row">
-          <Button
-            label="Terms"
-            variant="plain"
-            size="small"
-            onPress={() => router.push("/terms" as Href)}
-          />
-          <Button
-            label="Privacy Policy"
-            variant="plain"
-            size="small"
-            onPress={() => router.push("/privacy" as Href)}
-          />
-        </View>
+        <LegalLinks includeHelp={false} />
       </View>
       <Button
         label={

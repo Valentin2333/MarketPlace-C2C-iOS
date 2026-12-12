@@ -83,7 +83,11 @@ function RootLayout() {
                   />
                   <Stack.Screen
                     name="(modals)/listings/[id]/edit"
-                    options={{ presentation: "modal", headerShown: true }}
+                    options={{
+                      presentation: "modal",
+                      headerShown: true,
+                      title: "",
+                    }}
                   />
                   <Stack.Screen
                     name="(modals)/listings/[id]/photos"

@@ -130,7 +130,13 @@ export const contrastPairs: readonly ContrastPair[] = [
 export const fontFamily = {
   ios: "System",
   web: 'system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  display: {
+    "700": "Manrope_700Bold",
+    "800": "Manrope_800ExtraBold",
+  },
 } as const;
+
+export type DisplayWeight = keyof typeof fontFamily.display;
 
 export type TextStyleName =
   | "largeTitle"
@@ -145,24 +151,94 @@ export type TextStyleName =
   | "caption1"
   | "caption2";
 
+export type TextFamily = "display" | "text";
+
 export type TextStyleToken = {
+  family: TextFamily;
   size: number;
   lineHeight: number;
-  weight: "400" | "600" | "700";
+  weight: "400" | "600" | "700" | "800";
+  tracking: number;
 };
 
 export const textStyles = {
-  largeTitle: { size: 34, lineHeight: 41, weight: "700" },
-  title1: { size: 28, lineHeight: 34, weight: "700" },
-  title2: { size: 22, lineHeight: 28, weight: "700" },
-  title3: { size: 20, lineHeight: 25, weight: "600" },
-  headline: { size: 17, lineHeight: 22, weight: "600" },
-  body: { size: 17, lineHeight: 22, weight: "400" },
-  callout: { size: 16, lineHeight: 21, weight: "400" },
-  subheadline: { size: 15, lineHeight: 20, weight: "400" },
-  footnote: { size: 13, lineHeight: 18, weight: "400" },
-  caption1: { size: 12, lineHeight: 16, weight: "400" },
-  caption2: { size: 11, lineHeight: 13, weight: "400" },
+  largeTitle: {
+    family: "display",
+    size: 32,
+    lineHeight: 38,
+    weight: "800",
+    tracking: -0.5,
+  },
+  title1: {
+    family: "display",
+    size: 26,
+    lineHeight: 32,
+    weight: "800",
+    tracking: -0.4,
+  },
+  title2: {
+    family: "display",
+    size: 21,
+    lineHeight: 26,
+    weight: "700",
+    tracking: -0.2,
+  },
+  title3: {
+    family: "display",
+    size: 19,
+    lineHeight: 24,
+    weight: "700",
+    tracking: -0.1,
+  },
+  headline: {
+    family: "text",
+    size: 17,
+    lineHeight: 22,
+    weight: "600",
+    tracking: 0,
+  },
+  body: {
+    family: "text",
+    size: 17,
+    lineHeight: 22,
+    weight: "400",
+    tracking: 0,
+  },
+  callout: {
+    family: "text",
+    size: 16,
+    lineHeight: 21,
+    weight: "400",
+    tracking: 0,
+  },
+  subheadline: {
+    family: "text",
+    size: 15,
+    lineHeight: 20,
+    weight: "400",
+    tracking: 0,
+  },
+  footnote: {
+    family: "text",
+    size: 13,
+    lineHeight: 18,
+    weight: "400",
+    tracking: 0,
+  },
+  caption1: {
+    family: "text",
+    size: 12,
+    lineHeight: 16,
+    weight: "400",
+    tracking: 0,
+  },
+  caption2: {
+    family: "text",
+    size: 11,
+    lineHeight: 13,
+    weight: "400",
+    tracking: 0,
+  },
 } as const satisfies Record<TextStyleName, TextStyleToken>;
 
 export const fontScaleCaps = {
@@ -189,18 +265,18 @@ export const spacing = {
 } as const;
 
 export const radii = {
-  sm: 4,
-  md: 10,
-  lg: 16,
-  xl: 20,
-  "2xl": 28,
+  sm: 6,
+  md: 12,
+  lg: 18,
+  xl: 24,
+  "2xl": 32,
   full: 9999,
 } as const;
 
 export const shadows = {
   sm: "0px 1px 2px 0px rgba(8, 12, 18, 0.08)",
-  md: "0px 4px 12px 0px rgba(8, 12, 18, 0.12)",
-  lg: "0px 12px 32px 0px rgba(8, 12, 18, 0.18)",
+  md: "0px 6px 16px -4px rgba(8, 12, 18, 0.16)",
+  lg: "0px 16px 40px -8px rgba(8, 12, 18, 0.24)",
 } as const;
 
 export type ShadowToken = keyof typeof shadows;

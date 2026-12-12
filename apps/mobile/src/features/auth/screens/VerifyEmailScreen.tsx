@@ -218,7 +218,10 @@ export function VerifyEmailScreen({ token }: VerifyEmailScreenProps) {
   }
 
   return (
-    <KeyboardScreen padded contentContainerClassName="gap-5">
+    <KeyboardScreen
+      padded
+      contentContainerClassName="w-full max-w-[440px] gap-5 self-center"
+    >
       <EmptyState
         icon="warning"
         iconColor="warning"

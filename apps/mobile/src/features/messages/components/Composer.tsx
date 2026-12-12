@@ -7,7 +7,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColorTokens } from "@/theme";
-import { IconButton, Text, useWebTabBarTop } from "@/ui";
+import { IconButton, Text, useWebTabBarHidden, useWebTabBarTop } from "@/ui";
 import { copy } from "../copy";
 
 export type ComposerProps = {
@@ -60,10 +60,11 @@ export function Composer({
   const tokens = useColorTokens();
   const insets = useSafeAreaInsets();
   const webTabBarTop = useWebTabBarTop();
+  const webTabBarHidden = useWebTabBarHidden();
   const inputRef = useWebAutoHeight();
   const canSend = !disabled && value.trim().length > 0;
   const bottomPadding =
-    Platform.OS === "web"
+    Platform.OS === "web" && !webTabBarHidden
       ? webTabBarTop + WEB_GAP_ABOVE_TAB_BAR
       : keyboardVisible
         ? 8
@@ -112,16 +113,18 @@ export function Composer({
           accessibilityState={{ disabled }}
           maxLength={2000}
           style={{ maxHeight: MAX_HEIGHT }}
-          className="min-h-11 flex-1 rounded-2xl border border-border bg-bg px-4 py-2.5 text-body text-label web:outline-none web:focus-visible:border-tint"
+          className="min-h-11 flex-1 rounded-[22px] border border-border bg-bg px-4 py-2.5 text-body text-label web:outline-none web:focus-visible:border-tint"
         />
         <IconButton
           testID="composer-send"
           icon="send"
           variant="filled"
+          size={36}
           haptic="none"
           accessibilityLabel={copy.send}
           disabled={!canSend}
           onPress={onSend}
+          className="mb-1"
         />
       </View>
     </View>

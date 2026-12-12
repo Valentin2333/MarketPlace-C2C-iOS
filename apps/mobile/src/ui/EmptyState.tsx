@@ -42,8 +42,8 @@ export function EmptyState({
         className,
       )}
     >
-      <View className="mb-1 h-16 w-16 items-center justify-center rounded-full bg-fill">
-        <Icon name={icon} size={30} color={iconColor} />
+      <View className="h-[72px] w-[72px] items-center justify-center rounded-full bg-fill">
+        <Icon name={icon} size={32} color={iconColor} />
       </View>
       <Text
         variant="title3"
@@ -59,7 +59,7 @@ export function EmptyState({
         </Text>
       ) : null}
       {action || secondaryAction ? (
-        <View className="mt-3 items-center gap-2">
+        <View className="items-center gap-3">
           {action ? (
             <Button
               label={action.label}

@@ -46,7 +46,7 @@ describe("formatInboxTime", () => {
 
 describe("formatPrice and previewText", () => {
   it("formats euros and the request fallback", () => {
-    expect(formatPrice(120, locale)).toBe("€120");
+    expect(formatPrice(120, locale)).toBe("€120.00");
     expect(formatPrice(null, locale)).toBe("Price on request");
   });
 
@@ -153,7 +153,7 @@ describe("labels", () => {
         time: "5m",
         unread: "2",
       }),
-    ).toBe("Maria, 5m, Bike, Hi, 2 unread");
+    ).toBe("Maria, Bike, Hi, 5m, 2 unread");
   });
 });
 

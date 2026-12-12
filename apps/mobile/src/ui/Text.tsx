@@ -1,5 +1,16 @@
-import { Text as RNText, type TextProps as RNTextProps } from "react-native";
-import { type TextStyleName, textStyles } from "@/theme";
+import {
+  Platform,
+  Text as RNText,
+  type TextProps as RNTextProps,
+  type TextStyle,
+} from "react-native";
+import {
+  type DisplayWeight,
+  fontFamily,
+  type TextFamily,
+  type TextStyleName,
+  textStyles,
+} from "@/theme";
 import { cx } from "./cx";
 
 export type TextVariant = TextStyleName;
@@ -26,6 +37,7 @@ export type TextProps = RNTextProps & {
   variant?: TextVariant;
   tone?: TextTone;
   weight?: TextWeight;
+  family?: TextFamily;
   align?: "auto" | "left" | "center" | "right";
   className?: string;
 };
@@ -71,7 +83,7 @@ const weightClass: Record<TextWeight, string> = {
 const defaultWeight: Record<TextStyleName, TextWeight> = {
   largeTitle: "bold",
   title1: "bold",
-  title2: "bold",
+  title2: "semibold",
   title3: "semibold",
   headline: "semibold",
   body: "regular",
@@ -81,6 +93,22 @@ const defaultWeight: Record<TextStyleName, TextWeight> = {
   caption1: "regular",
   caption2: "regular",
 };
+
+const displayWeight: Record<TextWeight, DisplayWeight> = {
+  regular: "700",
+  medium: "700",
+  semibold: "700",
+  bold: "800",
+};
+
+export function displayFontStyle(weight: TextWeight, tracking = 0): TextStyle {
+  const face = fontFamily.display[displayWeight[weight]];
+  return {
+    fontFamily: Platform.OS === "web" ? `${face}, ${fontFamily.web}` : face,
+    fontWeight: "normal",
+    ...(tracking === 0 ? {} : { letterSpacing: tracking }),
+  };
+}
 
 const alignClass = {
   auto: "",
@@ -99,11 +127,15 @@ export function Text({
   variant = "body",
   tone = "primary",
   weight,
+  family,
   align = "auto",
   className,
   accessibilityRole,
+  style,
   ...props
 }: TextProps) {
+  const resolvedWeight = weight ?? defaultWeight[variant];
+  const display = (family ?? textStyles[variant].family) === "display";
   return (
     <RNText
       dynamicTypeRamp={variant}
@@ -112,10 +144,18 @@ export function Text({
         (headingVariants.has(variant) ? "header" : undefined)
       }
       {...props}
+      style={
+        display
+          ? [
+              displayFontStyle(resolvedWeight, textStyles[variant].tracking),
+              style,
+            ]
+          : style
+      }
       className={cx(
         variantClass[variant],
         toneClass[tone],
-        weightClass[weight ?? defaultWeight[variant]],
+        !display && weightClass[resolvedWeight],
         alignClass[align],
         className,
       )}

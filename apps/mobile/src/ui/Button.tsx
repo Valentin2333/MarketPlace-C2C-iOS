@@ -1,6 +1,6 @@
 import { ActivityIndicator, View } from "react-native";
 import { type ColorToken, hitSlopFor, useColorTokens } from "@/theme";
-import { cx, webHitArea } from "./cx";
+import { continuousCorners, cx, webHitArea } from "./cx";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import {
@@ -27,16 +27,34 @@ export type ButtonProps = Omit<
 };
 
 const containerClass: Record<ButtonVariant, string> = {
-  filled: "bg-tint",
-  tinted: "bg-tint-muted",
-  plain: "bg-transparent",
-  destructive: "bg-danger",
+  filled: "bg-tint hover:opacity-90",
+  tinted: "bg-tint-muted hover:opacity-90",
+  plain: "bg-transparent hover:bg-fill active:opacity-[0.55]",
+  destructive: "bg-danger hover:opacity-90",
 };
 
 const sizeClass: Record<ButtonSize, string> = {
-  small: `min-h-8 px-3 rounded-full ${webHitArea}`,
-  medium: "min-h-11 px-4 rounded-md",
-  large: "min-h-[50px] px-5 rounded-lg",
+  small: `min-h-8 ${webHitArea}`,
+  medium: "min-h-11",
+  large: "min-h-[52px]",
+};
+
+const paddingClass: Record<ButtonSize, string> = {
+  small: "px-3.5",
+  medium: "px-[18px]",
+  large: "px-6",
+};
+
+const plainPaddingClass: Record<ButtonSize, string> = {
+  small: "px-2",
+  medium: "px-3",
+  large: "px-3",
+};
+
+const iconSize: Record<ButtonSize, number> = {
+  small: 15,
+  medium: 18,
+  large: 20,
 };
 
 const labelVariant: Record<ButtonSize, TextVariant> = {
@@ -71,6 +89,7 @@ export function Button({
   className,
   accessibilityLabel,
   accessibilityState,
+  style,
   ...props
 }: ButtonProps) {
   const tokens = useColorTokens();
@@ -80,6 +99,8 @@ export function Button({
     <PressableScale
       {...props}
       haptic={haptic ?? defaultHaptic[variant]}
+      scaleTo={variant === "plain" ? 1 : props.scaleTo}
+      style={size === "small" ? style : [continuousCorners, style]}
       disabled={inactive}
       hitSlop={size === "small" ? hitSlopFor(32) : undefined}
       accessibilityRole="button"
@@ -90,9 +111,10 @@ export function Button({
         busy: loading,
       }}
       className={cx(
-        "flex-row items-center justify-center gap-2",
+        "flex-row items-center justify-center gap-2 rounded-full",
         containerClass[variant],
         sizeClass[size],
+        variant === "plain" ? plainPaddingClass[size] : paddingClass[size],
         fullWidth
           ? "self-stretch"
           : !/(^|\s)self-/.test(className ?? "") && "self-start",
@@ -109,7 +131,7 @@ export function Button({
           <ActivityIndicator color={tokens[color]} testID="button-spinner" />
         </View>
       ) : icon ? (
-        <Icon name={icon} size={size === "small" ? 15 : 18} color={color} />
+        <Icon name={icon} size={iconSize[size]} color={color} />
       ) : null}
       <View className="shrink">
         <Text

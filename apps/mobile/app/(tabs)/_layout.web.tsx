@@ -1,10 +1,16 @@
-import type { Href } from "expo-router";
+import { type Href, usePathname } from "expo-router";
 import { TabList, TabSlot, Tabs, TabTrigger } from "expo-router/ui";
-import type { ReactNode } from "react";
+import { type ReactNode, useLayoutEffect } from "react";
 import { View } from "react-native";
 import { FavoritesRuntime } from "@/features/favorites";
 import { useInboxBadgeCount } from "@/features/messages";
-import { GlassSurface, type IconName, TabBarButton } from "@/ui";
+import {
+  cx,
+  GlassSurface,
+  type IconName,
+  setWebTabBarHidden,
+  TabBarButton,
+} from "@/ui";
 
 type WebTab = {
   name: string;
@@ -52,11 +58,26 @@ const tabs: readonly WebTab[] = [
   },
 ];
 
-function TabBar({ children }: { children?: ReactNode }) {
+const THREAD_PATH = /^\/messages\/[^/]+\/[^/]+\/?$/;
+
+function hidesTabBar(pathname: string): boolean {
+  return pathname === "/listings/filters" || THREAD_PATH.test(pathname);
+}
+
+function TabBar({
+  children,
+  hidden,
+}: {
+  children?: ReactNode;
+  hidden: boolean;
+}) {
   return (
     <View
       pointerEvents="box-none"
-      className="absolute inset-x-0 bottom-0 px-3 pb-[max(12px,env(safe-area-inset-bottom))]"
+      className={cx(
+        "absolute inset-x-0 bottom-0 px-3 pb-[max(12px,env(safe-area-inset-bottom))]",
+        hidden && "hidden",
+      )}
     >
       <GlassSurface shape="capsule" className="shadow-lg">
         <View role="tablist" className="flex-row gap-1 p-1.5">
@@ -69,12 +90,16 @@ function TabBar({ children }: { children?: ReactNode }) {
 
 export default function TabsWebLayout() {
   const inboxBadge = useInboxBadgeCount();
+  const tabBarHidden = hidesTabBar(usePathname());
+  useLayoutEffect(() => {
+    setWebTabBarHidden(tabBarHidden);
+  }, [tabBarHidden]);
   return (
     <FavoritesRuntime>
       <Tabs className="w-full max-w-[480px] flex-1 self-center bg-bg">
         <TabSlot />
         <TabList asChild>
-          <TabBar>
+          <TabBar hidden={tabBarHidden}>
             {tabs.map((tab) => (
               <TabTrigger
                 key={tab.name}

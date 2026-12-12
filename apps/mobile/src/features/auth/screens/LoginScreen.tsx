@@ -10,7 +10,7 @@ import { View } from "react-native";
 import { useSession } from "@/features/session";
 import { haptics } from "@/platform/haptics";
 import { useIsOnline } from "@/platform/network";
-import { Button, KeyboardScreen, TextField } from "@/ui";
+import { BrandMark, Button, KeyboardScreen, TextField } from "@/ui";
 import { AuthHeader } from "../components/AuthHeader";
 import { FormBanner, type FormNotice } from "../components/FormBanner";
 import { InlineLink } from "../components/InlineLink";
@@ -146,11 +146,17 @@ export function LoginScreen({ returnTo, email }: LoginScreenProps) {
     : { tone: "warning", message: authCopy.offlineAction };
 
   return (
-    <KeyboardScreen padded contentContainerClassName="gap-5">
-      <AuthHeader
-        title={authCopy.loginTitle}
-        subtitle={authCopy.loginSubtitle}
-      />
+    <KeyboardScreen
+      padded
+      contentContainerClassName="w-full max-w-[440px] gap-5 self-center"
+    >
+      <View className="gap-4 pt-2">
+        <BrandMark size={56} />
+        <AuthHeader
+          title={authCopy.loginTitle}
+          subtitle={authCopy.loginSubtitle}
+        />
+      </View>
       <SocialSignIn
         buttons={social}
         disabled={!online || busy}
@@ -231,6 +237,7 @@ export function LoginScreen({ returnTo, email }: LoginScreenProps) {
           label={authCopy.forgotPassword}
           variant="plain"
           size="small"
+          className="self-center"
           onPress={() =>
             router.push({
               pathname: "/forgot-password",

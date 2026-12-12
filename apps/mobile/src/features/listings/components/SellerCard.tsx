@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { Avatar, Icon, PressableScale, Text } from "@/ui";
+import { Avatar, continuousCorners, Icon, PressableScale, Text } from "@/ui";
 import { listingsCopy } from "../model/copy";
 
 export type SellerCardProps = {
@@ -17,7 +17,8 @@ export function SellerCard({ name, avatarUrl, onPress }: SellerCardProps) {
       accessibilityRole="button"
       accessibilityLabel={`${listingsCopy.seller}, ${name}`}
       accessibilityHint="Opens the seller's profile"
-      className="min-h-16 flex-row items-center gap-3 rounded-lg bg-surface px-4 py-3"
+      style={continuousCorners}
+      className="min-h-16 flex-row items-center gap-3 rounded-lg border border-separator bg-surface px-4 py-3 hover:opacity-95"
     >
       <Avatar name={name} uri={avatarUrl} size="medium" decorative />
       <View className="flex-1 gap-0.5">
@@ -28,7 +29,7 @@ export function SellerCard({ name, avatarUrl, onPress }: SellerCardProps) {
           {name}
         </Text>
       </View>
-      <Icon name="chevron.right" size={14} color="labelTertiary" />
+      <Icon name="chevron.right" size={13} color="labelTertiary" />
     </PressableScale>
   );
 }

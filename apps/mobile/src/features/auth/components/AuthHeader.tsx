@@ -8,8 +8,8 @@ export type AuthHeaderProps = {
 
 export function AuthHeader({ title, subtitle }: AuthHeaderProps) {
   return (
-    <View className="gap-1 pt-2">
-      <Text variant="title1" weight="bold" accessibilityRole="header">
+    <View className="gap-1.5 pt-2">
+      <Text variant="largeTitle" accessibilityRole="header">
         {title}
       </Text>
       {subtitle ? <Text tone="secondary">{subtitle}</Text> : null}

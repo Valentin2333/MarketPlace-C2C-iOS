@@ -41,7 +41,7 @@ export function BrowseHeader({
 }: BrowseHeaderProps) {
   const hasQuery = search.trim().length > 0 || active.length > 0;
   return (
-    <View className="gap-3 px-2 pb-4">
+    <View className="gap-3 px-1.5 pb-4">
       <SearchField
         value={search}
         onChangeText={onSearchChange}
@@ -54,7 +54,8 @@ export function BrowseHeader({
         showsHorizontalScrollIndicator={false}
         accessibilityLabel={listingsCopy.categoryChips}
         style={{ flexGrow: 0, flexShrink: 0 }}
-        contentContainerClassName="items-center gap-2 py-1"
+        className="-mx-4"
+        contentContainerClassName="items-center gap-2 px-4 py-1"
       >
         {categoriesLoading && !categories ? (
           <>
@@ -129,7 +130,6 @@ export function BrowseHeader({
             hasQuery
               ? {
                   label: listingsCopy.clearFilters,
-                  variant: "tinted",
                   onPress: onClearAll,
                 }
               : undefined

@@ -70,7 +70,7 @@ export function Banner({
             label={action.label}
             variant="plain"
             size="small"
-            className="-ml-3"
+            className="-ml-2"
             onPress={action.onPress}
           />
         ) : null}

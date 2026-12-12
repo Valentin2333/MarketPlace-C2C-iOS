@@ -1,4 +1,6 @@
 import { View } from "react-native";
+import { fontScaleCaps } from "@/theme";
+import { cx } from "./cx";
 import { Icon } from "./Icon";
 import { Text } from "./Text";
 
@@ -19,6 +21,8 @@ export function BrandMark({ size = 28 }: BrandMarkProps) {
 
 export const BRAND_NAME = "MarketPlace";
 
+const wordmarkTracking = { letterSpacing: -0.2 } as const;
+
 export type BrandTitleProps = { subtitle?: string };
 
 export function BrandTitle({ subtitle }: BrandTitleProps) {
@@ -30,14 +34,28 @@ export function BrandTitle({ subtitle }: BrandTitleProps) {
       accessibilityLabel={subtitle ? `${subtitle}, ${BRAND_NAME}` : BRAND_NAME}
       testID="brand-title"
     >
-      <View className="flex-row items-center gap-1.5">
+      <View
+        className={cx("flex-row items-center", subtitle ? "gap-1.5" : "gap-2")}
+      >
         <BrandMark size={subtitle ? 20 : 28} />
-        <Text variant={subtitle ? "subheadline" : "headline"} weight="bold">
+        <Text
+          variant={subtitle ? "subheadline" : "headline"}
+          family="display"
+          weight="bold"
+          maxFontSizeMultiplier={fontScaleCaps.badge}
+          style={wordmarkTracking}
+        >
           {BRAND_NAME}
         </Text>
       </View>
       {subtitle ? (
-        <Text variant="caption1" weight="semibold" tone="secondary">
+        <Text
+          variant="caption1"
+          weight="semibold"
+          tone="secondary"
+          maxFontSizeMultiplier={fontScaleCaps.badge}
+          className="mt-px"
+        >
           {subtitle}
         </Text>
       ) : null}

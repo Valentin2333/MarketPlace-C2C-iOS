@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import { brandedHeaderOptions } from "@/ui";
+import { brandedHeaderOptions, tabStackScreenOptions } from "@/ui";
 
 export const unstable_settings = {
   initialRouteName: "messages/index",
@@ -7,12 +7,7 @@ export const unstable_settings = {
 
 export default function InboxLayout() {
   return (
-    <Stack
-      screenOptions={{
-        headerLargeTitleEnabled: true,
-        headerShadowVisible: false,
-      }}
-    >
+    <Stack screenOptions={tabStackScreenOptions}>
       <Stack.Screen
         name="messages/index"
         options={{ title: "Inbox", ...brandedHeaderOptions }}

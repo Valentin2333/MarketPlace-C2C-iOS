@@ -138,18 +138,6 @@ function EditProfileForm() {
               />
             </HeaderAction>
           ),
-          headerRight: () => (
-            <HeaderAction side="right">
-              <Button
-                label="Save"
-                variant="plain"
-                loading={saving}
-                disabled={!online || saving || avatar.preparing}
-                onPress={() => void onSubmit()}
-                testID="edit-save-header"
-              />
-            </HeaderAction>
-          ),
         }}
       />
       <KeyboardScreen contentContainerClassName="gap-5 px-4 py-6">
@@ -180,6 +168,7 @@ function EditProfileForm() {
           <Button
             label={avatar.picked ? "Choose a different photo" : "Change photo"}
             variant="plain"
+            className="self-center"
             loading={avatar.preparing}
             onPress={avatar.choose}
             testID="avatar-button"

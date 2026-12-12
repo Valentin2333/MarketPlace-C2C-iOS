@@ -2,11 +2,12 @@ import { Children, Fragment, isValidElement, type ReactNode } from "react";
 import { Platform, Switch, View } from "react-native";
 import { haptics } from "@/platform/haptics";
 import { type ColorToken, useColorTokens } from "@/theme";
-import { cx } from "./cx";
+import { continuousCorners, cx } from "./cx";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import { PressableScale } from "./PressableScale";
 import { Text } from "./Text";
+import { tileBackgroundClass } from "./tileTone";
 
 export type ListProps = {
   children: ReactNode;
@@ -25,7 +26,7 @@ export function SectionHeader({ title, className }: SectionHeaderProps) {
       variant="footnote"
       tone="secondary"
       accessibilityRole="header"
-      className={cx("px-4 pb-1.5 uppercase", className)}
+      className={cx("px-4 pb-1.5 uppercase tracking-[0.3px]", className)}
     >
       {title}
     </Text>
@@ -63,12 +64,18 @@ export function ListSection({
   return (
     <View className={cx("mx-4", className)}>
       {header ? <SectionHeader title={header} /> : null}
-      <View className="overflow-hidden rounded-lg bg-surface">
+      <View
+        className="overflow-hidden rounded-lg bg-surface"
+        style={continuousCorners}
+      >
         {rows.map((row, index) => (
           <Fragment key={row.key ?? index}>
             {index > 0 ? (
               <View
-                className="ml-4 h-px bg-separator"
+                className={cx(
+                  "h-px bg-separator",
+                  hasIcon(row.props) ? "ml-[58px]" : "ml-4",
+                )}
                 importantForAccessibility="no"
               />
             ) : null}
@@ -78,6 +85,15 @@ export function ListSection({
       </View>
       {footer ? <SectionFooter text={footer} /> : null}
     </View>
+  );
+}
+
+function hasIcon(props: unknown): boolean {
+  return (
+    typeof props === "object" &&
+    props !== null &&
+    "icon" in props &&
+    Boolean(props.icon)
   );
 }
 
@@ -100,6 +116,20 @@ export type ListRowProps = {
   testID?: string;
 };
 
+function RowIconTile({ icon, color }: { icon: IconName; color: ColorToken }) {
+  return (
+    <View
+      className={cx(
+        "h-[30px] w-[30px] items-center justify-center rounded-[8px]",
+        tileBackgroundClass(color),
+      )}
+      style={continuousCorners}
+    >
+      <Icon name={icon} size={18} color={color} />
+    </View>
+  );
+}
+
 function RowBody({
   title,
   subtitle,
@@ -110,16 +140,11 @@ function RowBody({
   trailing,
   destructive,
 }: ListRowProps) {
+  const glyphColor: ColorToken = destructive ? "danger" : (iconColor ?? "tint");
   return (
     <>
-      {icon ? (
-        <Icon
-          name={icon}
-          size={20}
-          color={destructive ? "danger" : (iconColor ?? "tint")}
-        />
-      ) : null}
-      <View className="flex-1 gap-0.5 py-2.5">
+      {icon ? <RowIconTile icon={icon} color={glyphColor} /> : null}
+      <View className="flex-1 gap-0.5 py-[11px]">
         <Text tone={destructive ? "danger" : "primary"}>{title}</Text>
         {subtitle ? (
           <Text variant="subheadline" tone="secondary">
@@ -134,7 +159,7 @@ function RowBody({
       ) : null}
       {trailing}
       {accessory === "chevron" ? (
-        <Icon name="chevron.right" size={14} color="labelTertiary" />
+        <Icon name="chevron.right" size={13} color="labelTertiary" />
       ) : null}
       {accessory === "check" ? (
         <Icon name="check" size={16} color="tint" />
@@ -187,7 +212,11 @@ export function ListRow(props: ListRowProps) {
         disabled: Boolean(disabled),
         ...(selected === undefined ? {} : { selected }),
       }}
-      className={cx(rowClass, "active:bg-fill", disabled && "opacity-50")}
+      className={cx(
+        rowClass,
+        "hover:bg-fill active:bg-fill",
+        disabled && "opacity-50",
+      )}
     >
       <RowBody {...props} accessory={accessory} />
     </PressableScale>
@@ -228,7 +257,7 @@ export function ToggleRow({
       accessibilityRole="switch"
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
       accessibilityState={{ checked: value, disabled }}
-      className={cx(rowClass, disabled && "opacity-50")}
+      className={cx(rowClass, "hover:bg-fill", disabled && "opacity-50")}
     >
       <RowBody title={title} subtitle={subtitle} icon={icon} />
       <View

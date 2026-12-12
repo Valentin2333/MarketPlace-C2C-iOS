@@ -42,7 +42,13 @@ export {
   type MoreButtonProps,
   menuAccessibilityActions,
 } from "./ContextMenu";
-export { cx, webHitArea } from "./cx";
+export {
+  continuousCorners,
+  cx,
+  focusRing,
+  focusRingInset,
+  webHitArea,
+} from "./cx";
 export {
   EmptyState,
   type EmptyStateProps,
@@ -160,6 +166,12 @@ export {
   type SkeletonProps,
   SkeletonText,
 } from "./Skeleton";
+export {
+  backButtonOptions,
+  HeaderBackButton,
+  isDynamicRoute,
+  tabStackScreenOptions,
+} from "./stackOptions";
 export { TabBarButton, type TabBarButtonProps } from "./TabBarButton";
 export {
   Text,
@@ -170,3 +182,7 @@ export {
 } from "./Text";
 export { TextField, type TextFieldProps } from "./TextField";
 export { useAppFonts } from "./useAppFonts";
+export {
+  setWebTabBarHidden,
+  useWebTabBarHidden,
+} from "./webTabBarVisibility";

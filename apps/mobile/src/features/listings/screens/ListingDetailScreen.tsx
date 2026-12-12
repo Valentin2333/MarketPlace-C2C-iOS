@@ -16,6 +16,7 @@ import {
   Button,
   Chip,
   ErrorState,
+  Icon,
   IconButton,
   type MenuAction,
   MoreButton,
@@ -174,7 +175,7 @@ function ListingContent({ listing }: { listing: ListingDetail }) {
             )
           }
         />
-        <View className="gap-3 p-4">
+        <View className="w-full max-w-[640px] gap-3 self-center p-4">
           {listing.category ? (
             <View className="flex-row">
               <Chip label={listing.category.name} />
@@ -186,14 +187,18 @@ function ListingContent({ listing }: { listing: ListingDetail }) {
           <Text variant="title1" weight="bold" testID="listing-price">
             {priceText(listing.price)}
           </Text>
-          <Text variant="subheadline" tone="secondary">
-            {date ? `${location} · ${date}` : location}
-          </Text>
+          <View className="flex-row items-center gap-1.5">
+            <Icon name="location" size={14} color="labelSecondary" />
+            <Text variant="subheadline" tone="secondary" className="shrink">
+              {date ? `${location} · ${date}` : location}
+            </Text>
+          </View>
           {!isOwner && seller ? (
             <Button
               testID="listing-message"
               label={listingsCopy.messageSeller}
               icon="chat"
+              size="large"
               fullWidth
               onPress={() => {
                 actions.message(listing.id, seller.id);
@@ -201,14 +206,16 @@ function ListingContent({ listing }: { listing: ListingDetail }) {
             />
           ) : null}
           {listing.description ? (
-            <View className="mt-2 gap-1">
+            <View className="mt-3 gap-1.5">
               <Text variant="headline" accessibilityRole="header">
                 {listingsCopy.description}
               </Text>
-              <Text selectable>{listing.description}</Text>
+              <Text selectable className="leading-6">
+                {listing.description}
+              </Text>
             </View>
           ) : null}
-          <View className="mt-2 gap-2">
+          <View className="mt-3 gap-1">
             {seller ? (
               <>
                 <SellerCard
@@ -220,8 +227,8 @@ function ListingContent({ listing }: { listing: ListingDetail }) {
                   testID="listing-see-all"
                   label={listingsCopy.seeAllBy(sellerName)}
                   variant="plain"
+                  fullWidth
                   onPress={() => router.push(routes.userListings(seller.id))}
-                  className="self-start"
                 />
               </>
             ) : (

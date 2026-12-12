@@ -4,11 +4,13 @@ import { Stack, useFocusEffect, useRouter } from "expo-router";
 import { type ReactElement, useCallback, useEffect, useMemo } from "react";
 import { FlatList, Platform, View } from "react-native";
 import { usePaginationOptions } from "@/data";
-import { useRequireAuth, useSession } from "@/features/session";
+import { REGISTER_PATH, useRequireAuth, useSession } from "@/features/session";
 import { useIsOnline } from "@/platform/network";
 import {
   Button,
   Card,
+  continuousCorners,
+  cx,
   EmptyState,
   Icon,
   IconButton,
@@ -44,9 +46,14 @@ function SellCta({
   onPress: () => void;
 }) {
   return (
-    <Card className="mx-4 mt-4 gap-3">
+    <Card padded={false} className="mx-4 mt-4 gap-4 p-5">
       <View className="flex-row items-center gap-3">
-        <Icon name="tag.fill" size={28} color="tint" />
+        <View
+          className="h-11 w-11 items-center justify-center rounded-md bg-tint-muted"
+          style={continuousCorners}
+        >
+          <Icon name="tag.fill" size={22} color="tint" />
+        </View>
         <Text variant="title3" accessibilityRole="header" className="flex-1">
           {sellCopy.ctaTitle}
         </Text>
@@ -70,14 +77,26 @@ function SellCta({
   );
 }
 
+function RowSeparator() {
+  return (
+    <View className="mx-4 bg-surface">
+      <View className="ml-[92px] h-px bg-separator" />
+    </View>
+  );
+}
+
 function GuestSell({ onLogIn }: { onLogIn: () => void }) {
+  const router = useRouter();
   return (
     <EmptyState
-      icon="tag.fill"
-      iconColor="tint"
+      icon="tag"
       title={sellCopy.guestTitle}
       body={sellCopy.guest}
       action={{ label: sellCopy.logIn, onPress: onLogIn }}
+      secondaryAction={{
+        label: sellCopy.createAccount,
+        onPress: () => router.push(REGISTER_PATH),
+      }}
       testID="sell-guest"
     />
   );
@@ -206,7 +225,7 @@ function ListingList({
   const count = total ?? listings.length;
   const listHeader = useMemo(
     () => (
-      <View className="gap-6 pb-2">
+      <View className="gap-7">
         {header}
         {listings.length > 0 ? (
           <SectionHeader
@@ -237,13 +256,22 @@ function ListingList({
       ListFooterComponent={
         loadingMore ? <SkeletonList rows={2} label="Loading more" /> : undefined
       }
-      renderItem={({ item }) => (
-        <MyListingRow
-          listing={item}
-          actions={actions.menuFor(item, online)}
-          deleting={actions.deletingId === item.id}
-          onOpen={onOpen}
-        />
+      ItemSeparatorComponent={RowSeparator}
+      renderItem={({ item, index }) => (
+        <View
+          className={cx(
+            "mx-4 overflow-hidden bg-surface",
+            index === 0 && "rounded-t-lg",
+            index === listings.length - 1 && "rounded-b-lg",
+          )}
+        >
+          <MyListingRow
+            listing={item}
+            actions={actions.menuFor(item, online)}
+            deleting={actions.deletingId === item.id}
+            onOpen={onOpen}
+          />
+        </View>
       )}
       onEndReached={onEndReached}
       onEndReachedThreshold={0.5}

@@ -3,6 +3,7 @@ export const favoritesCopy = {
   guestTitle: "Save listings you like",
   guestBody: "Log in to save and view your favorite listings.",
   logIn: "Log in",
+  createAccount: "Create account",
   emptyTitle: "No favorites yet",
   emptyBody: "Tap the heart on any listing to save it here.",
   browse: "Browse listings",

@@ -9,6 +9,7 @@ import { ActivityIndicator, View } from "react-native";
 import { useColorTokens } from "@/theme";
 import {
   contextMenuProps,
+  continuousCorners,
   deviceLocale,
   Icon,
   type MenuAction,
@@ -43,7 +44,7 @@ export const MyListingRow = memo(function MyListingRow({
   const cover = useMemo(() => coverUrl(listing), [listing]);
   return (
     <View
-      className="mx-4 flex-row items-center gap-2 border-b border-separator bg-surface pr-1"
+      className="flex-row items-center gap-2 bg-surface pr-1"
       testID={`my-listing-${listing.id}`}
     >
       <PressableScale
@@ -53,10 +54,11 @@ export const MyListingRow = memo(function MyListingRow({
         haptic="none"
         scaleTo={0.99}
         accessibilityRole="button"
-        className="min-h-20 flex-1 flex-row items-center gap-3 py-2 pl-3"
+        className="min-h-20 flex-1 flex-row items-center gap-3 py-2.5 pl-4 hover:bg-fill active:bg-fill"
       >
         <View
           className="h-16 w-16 overflow-hidden rounded-md bg-fill"
+          style={continuousCorners}
           aria-hidden
         >
           {cover ? (
@@ -74,10 +76,13 @@ export const MyListingRow = memo(function MyListingRow({
           )}
         </View>
         <View className="flex-1 gap-0.5">
-          <Text variant="headline" numberOfLines={2}>
-            {listing.title}
-          </Text>
-          <Text variant="subheadline" tone="tint" weight="semibold">
+          <Text numberOfLines={2}>{listing.title}</Text>
+          <Text
+            variant="headline"
+            family="display"
+            weight="bold"
+            numberOfLines={1}
+          >
             {price}
           </Text>
           <Text variant="footnote" tone="secondary">

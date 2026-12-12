@@ -27,6 +27,6 @@ export function conversationRowLabel(input: {
   time: string;
   unread: string | null;
 }): string {
-  const base = `${input.name}, ${input.time}, ${input.listingTitle}, ${input.preview}`;
+  const base = `${input.name}, ${input.listingTitle}, ${input.preview}, ${input.time}`;
   return input.unread ? `${base}, ${input.unread} ${copy.unread}` : base;
 }

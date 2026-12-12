@@ -99,7 +99,9 @@ export function FilterChip({
       className={cx(
         "min-h-8 flex-row items-center gap-1.5 rounded-full px-3",
         webHitArea,
-        selected ? "bg-tint" : "border border-border bg-surface",
+        selected
+          ? "border border-tint bg-tint"
+          : "border border-border bg-surface hover:bg-fill",
         className,
       )}
     >
@@ -110,7 +112,7 @@ export function FilterChip({
       ) : null}
       <Text
         variant="subheadline"
-        weight="medium"
+        weight={selected ? "semibold" : "medium"}
         tone={selected ? "onTint" : "primary"}
       >
         {label}

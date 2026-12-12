@@ -4,7 +4,7 @@ import { Platform, View } from "react-native";
 import { durations } from "@/theme";
 import { Badge, type BadgeTone } from "./Badge";
 import { contextMenuProps, type MenuAction } from "./ContextMenu";
-import { cx, placeholderKeys } from "./cx";
+import { continuousCorners, cx, placeholderKeys } from "./cx";
 import { Icon } from "./Icon";
 import { PressableScale } from "./PressableScale";
 import { Skeleton, SkeletonGroup } from "./Skeleton";
@@ -62,10 +62,11 @@ function ListingCardView({
         }
         accessibilityHint={accessibilityHint}
         {...contextMenuProps(menuActions, title)}
-        className="gap-2"
+        className="group gap-2 rounded-lg"
       >
         <View
-          className="aspect-square w-full overflow-hidden rounded-lg bg-skeleton"
+          className="aspect-square w-full overflow-hidden rounded-lg bg-skeleton transition-opacity group-hover:opacity-[0.92]"
+          style={continuousCorners}
           accessibilityIgnoresInvertColors
         >
           {imageUrl ? (
@@ -85,13 +86,18 @@ function ListingCardView({
               <Icon name="photo" size={32} color="labelTertiary" />
             </View>
           )}
+          <View
+            pointerEvents="none"
+            className="absolute inset-0 rounded-lg border border-separator"
+            style={continuousCorners}
+          />
           {badgeLabel ? (
             <View className="absolute top-2 left-2">
               <Badge label={badgeLabel} tone={badgeTone} />
             </View>
           ) : null}
         </View>
-        <View className="gap-0.5 px-0.5">
+        <View className="gap-0.5">
           <Text variant="title3" weight="bold" numberOfLines={1}>
             {priceText}
           </Text>
@@ -129,9 +135,11 @@ export function ListingCardSkeleton() {
         height={undefined}
         className="aspect-square w-full rounded-lg"
       />
-      <Skeleton height={20} width="50%" />
-      <Skeleton height={14} width="85%" />
-      <Skeleton height={12} width="40%" />
+      <View className="gap-1.5">
+        <Skeleton height={20} width="50%" />
+        <Skeleton height={14} width="85%" />
+        <Skeleton height={12} width="40%" />
+      </View>
     </View>
   );
 }
@@ -144,9 +152,9 @@ export function ListingGridSkeleton({
 }: ListingGridSkeletonProps) {
   const rows = Math.ceil(count / columns);
   return (
-    <SkeletonGroup className="gap-6 p-4">
+    <SkeletonGroup className="gap-5 p-4">
       {placeholderKeys(rows, "row").map((rowKey) => (
-        <View key={rowKey} className="flex-row gap-4">
+        <View key={rowKey} className="flex-row gap-3">
           {placeholderKeys(columns, rowKey).map((key) => (
             <ListingCardSkeleton key={key} />
           ))}

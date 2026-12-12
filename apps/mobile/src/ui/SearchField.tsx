@@ -1,4 +1,4 @@
-import type { ComponentRef, Ref } from "react";
+import { type ComponentRef, type Ref, useState } from "react";
 import { TextInput, type TextInputProps, View } from "react-native";
 import { useColorTokens } from "@/theme";
 import { cx } from "./cx";
@@ -28,13 +28,19 @@ export function SearchField({
   clearLabel = "Clear search",
   className,
   ref,
+  onFocus,
+  onBlur,
   ...inputProps
 }: SearchFieldProps) {
   const tokens = useColorTokens();
+  const [focused, setFocused] = useState(false);
   return (
     <View
       className={cx(
-        "min-h-11 flex-row items-center gap-2 rounded-lg bg-fill px-3",
+        "min-h-11 flex-row items-center gap-2 rounded-full bg-fill",
+        focused
+          ? "border-2 border-tint px-[13px]"
+          : "border border-transparent px-3.5",
         className,
       )}
     >
@@ -44,6 +50,14 @@ export function SearchField({
         {...inputProps}
         value={value}
         onChangeText={onChangeText}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
         onSubmitEditing={(event) => onSubmit?.(event.nativeEvent.text)}
         placeholder={placeholder}
         placeholderTextColor={tokens.labelSecondary}
@@ -55,7 +69,7 @@ export function SearchField({
         enterKeyHint="search"
         role="searchbox"
         accessibilityLabel={accessibilityLabel ?? placeholder}
-        className="min-h-11 flex-1 py-2 text-body text-label"
+        className="min-h-10 flex-1 self-stretch py-2 text-body text-label outline-none"
       />
       {value.length > 0 ? (
         <IconButton

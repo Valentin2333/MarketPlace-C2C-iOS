@@ -9,5 +9,5 @@ export type HeartButtonProps = {
 
 export const heartClass = {
   base: "h-8 w-8 items-center justify-center rounded-full",
-  glass: "border border-separator bg-glass",
+  glass: "border border-separator bg-glass shadow-sm",
 } as const;

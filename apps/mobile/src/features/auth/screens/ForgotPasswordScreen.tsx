@@ -10,7 +10,7 @@ import { Controller, useForm } from "react-hook-form";
 import { View } from "react-native";
 import { haptics } from "@/platform/haptics";
 import { useIsOnline } from "@/platform/network";
-import { Button, Icon, KeyboardScreen, Text, TextField } from "@/ui";
+import { BrandMark, Button, Icon, KeyboardScreen, Text, TextField } from "@/ui";
 import { AuthHeader } from "../components/AuthHeader";
 import { FormBanner, type FormNotice } from "../components/FormBanner";
 import { InlineLink } from "../components/InlineLink";
@@ -78,7 +78,10 @@ export function ForgotPasswordScreen({ email }: ForgotPasswordScreenProps) {
 
   if (sentTo) {
     return (
-      <KeyboardScreen padded contentContainerClassName="gap-5">
+      <KeyboardScreen
+        padded
+        contentContainerClassName="w-full max-w-[440px] gap-5 self-center"
+      >
         <View className="items-center gap-4 pt-6">
           <View className="h-20 w-20 items-center justify-center rounded-full bg-tint-muted">
             <Icon name="mail" size={36} color="tint" />
@@ -110,8 +113,17 @@ export function ForgotPasswordScreen({ email }: ForgotPasswordScreenProps) {
   }
 
   return (
-    <KeyboardScreen padded contentContainerClassName="gap-5">
-      <AuthHeader title={authCopy.forgotTitle} subtitle={authCopy.forgotBody} />
+    <KeyboardScreen
+      padded
+      contentContainerClassName="w-full max-w-[440px] gap-5 self-center"
+    >
+      <View className="gap-4 pt-2">
+        <BrandMark size={56} />
+        <AuthHeader
+          title={authCopy.forgotTitle}
+          subtitle={authCopy.forgotBody}
+        />
+      </View>
       <FormBanner
         notice={
           notice ??

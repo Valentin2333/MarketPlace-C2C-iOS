@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { colors } from "@/theme";
+import { colors, radii } from "@/theme";
 import { Avatar, initialsOf } from "./Avatar";
 import { Badge, formatCount } from "./Badge";
 import { Card } from "./Card";
@@ -148,7 +148,7 @@ describe("Card, Icon, GlassSurface and MoreButton", () => {
     );
     expect(screen.getByTestId("card")).toHaveStyle({
       backgroundColor: colors.light.surface,
-      borderRadius: 20,
+      borderRadius: radii.xl,
     });
   });
 

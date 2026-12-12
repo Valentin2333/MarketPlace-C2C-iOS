@@ -97,8 +97,8 @@ const PhotoTile = memo(function PhotoTile({
           accessibilityHint={index === 0 ? undefined : sellCopy.makeMain}
           className={
             broken
-              ? "h-24 w-24 overflow-hidden rounded-md border-2 border-danger bg-fill"
-              : "h-24 w-24 overflow-hidden rounded-md bg-fill"
+              ? "h-24 w-24 overflow-hidden rounded-lg border-2 border-danger bg-fill"
+              : "h-24 w-24 overflow-hidden rounded-lg border border-separator bg-fill"
           }
         >
           {photo.status === "unreadable" ? (
@@ -195,7 +195,7 @@ export function PhotoPicker({
           variant="footnote"
           tone="secondary"
           accessibilityRole="header"
-          className="uppercase"
+          className="uppercase tracking-[0.3px]"
         >
           {sellCopy.photosLabel}
         </Text>
@@ -229,17 +229,17 @@ export function PhotoPicker({
             accessibilityRole="button"
             accessibilityLabel={sellCopy.addPhotos}
             testID="add-photos"
-            className="h-24 w-24 items-center justify-center gap-1 rounded-md border border-dashed border-border bg-surface"
+            className="h-24 w-24 items-center justify-center gap-1 rounded-lg border-[1.5px] border-dashed border-border bg-surface hover:bg-fill"
           >
             <Icon name="plus" size={24} color="tint" />
-            <Text variant="caption1" tone="tint">
+            <Text variant="footnote" tone="tint" weight="semibold">
               {sellCopy.addPhotos}
             </Text>
           </PressableScale>
         )}
       </ScrollView>
       <Text variant="footnote" tone="secondary" className="px-4">
-        {sellCopy.photoHint(photos.length, MAX_PHOTOS)}
+        {sellCopy.photoHint(MAX_PHOTOS)}
       </Text>
     </View>
   );

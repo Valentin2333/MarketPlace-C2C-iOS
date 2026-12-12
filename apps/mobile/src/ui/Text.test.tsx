@@ -1,6 +1,6 @@
 import { act, render, screen } from "@testing-library/react-native";
 import { DeviceEventEmitter, View } from "react-native";
-import { colors } from "@/theme";
+import { colors, radii } from "@/theme";
 import { Text } from "./Text";
 
 async function emitSystemAppearance(colorScheme: "light" | "dark") {
@@ -22,6 +22,34 @@ describe("Text", () => {
       color: colors.light.label,
     });
     expect(text.props.dynamicTypeRamp).toBe("headline");
+  });
+
+  it("sets display roles in Manrope with a normal font weight", async () => {
+    await render(
+      <>
+        <Text variant="title1">€180.00</Text>
+        <Text variant="title3">Lamp</Text>
+        <Text variant="headline" family="display" weight="bold">
+          €12.00
+        </Text>
+      </>,
+    );
+    expect(screen.getByText("€180.00")).toHaveStyle({
+      fontFamily: "Manrope_800ExtraBold",
+      fontWeight: "normal",
+      fontSize: 26,
+      lineHeight: 32,
+      letterSpacing: -0.4,
+    });
+    expect(screen.getByText("Lamp")).toHaveStyle({
+      fontFamily: "Manrope_700Bold",
+      fontWeight: "normal",
+    });
+    expect(screen.getByText("€12.00")).toHaveStyle({
+      fontFamily: "Manrope_800ExtraBold",
+      fontWeight: "normal",
+      fontSize: 17,
+    });
   });
 
   it("marks large titles as headers", async () => {
@@ -51,7 +79,7 @@ describe("Text", () => {
     );
     expect(screen.getByTestId("box")).toHaveStyle({
       backgroundColor: colors.light.surface,
-      borderRadius: 20,
+      borderRadius: radii.xl,
       padding: 16,
       gap: 8,
     });

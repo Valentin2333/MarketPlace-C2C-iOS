@@ -47,7 +47,7 @@ export function SheetScreen({
       {scroll ? (
         <ScrollView
           className="flex-1"
-          contentContainerClassName="gap-4 p-4 pb-10"
+          contentContainerClassName="gap-4 p-4 pb-8"
           keyboardShouldPersistTaps="handled"
         >
           {children}

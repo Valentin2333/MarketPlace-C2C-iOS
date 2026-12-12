@@ -41,6 +41,8 @@ export function ListingEditorView(props: ListingEditorViewProps) {
       <Stack.Screen
         options={{
           headerShown: true,
+          headerShadowVisible: false,
+          headerTitleAlign: "center",
           title,
           presentation: "modal",
           gestureEnabled: !editor.dirty && !editor.busy,
@@ -49,14 +51,13 @@ export function ListingEditorView(props: ListingEditorViewProps) {
               <Button
                 label={sellCopy.cancel}
                 variant="plain"
-                size="small"
                 disabled={editor.phase.kind === "saving"}
                 onPress={onCancel}
               />
             </HeaderAction>
           ),
           headerRight: () => (
-            <HeaderAction side="right">
+            <HeaderAction side="right" edge="control">
               <Button
                 label={actionLabel}
                 size="small"
@@ -88,12 +89,12 @@ export function ListingEditorSkeleton({ title }: { title: string }) {
       <KeyboardScreen>
         <SkeletonGroup className="gap-6 p-4">
           <View className="flex-row gap-3">
-            <Skeleton width={96} height={96} className="rounded-md" />
-            <Skeleton width={96} height={96} className="rounded-md" />
+            <Skeleton width={96} height={96} className="rounded-lg" />
+            <Skeleton width={96} height={96} className="rounded-lg" />
           </View>
-          <Skeleton height={44} className="rounded-md" />
-          <Skeleton height={44} className="rounded-md" />
-          <Skeleton height={44} className="rounded-md" />
+          <Skeleton height={48} className="rounded-md" />
+          <Skeleton height={48} className="rounded-md" />
+          <Skeleton height={48} className="rounded-md" />
           <SkeletonText lines={4} />
         </SkeletonGroup>
       </KeyboardScreen>

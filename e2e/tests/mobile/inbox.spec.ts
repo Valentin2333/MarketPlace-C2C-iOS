@@ -39,9 +39,7 @@ async function sendAsSeller(
 
 function rowFor(page: Page, title: string) {
   return page.getByRole("button", {
-    name: new RegExp(
-      `^${seller.name}, [^,]+(?:, \\d{4})?, ${escapeRegExp(title)}, `,
-    ),
+    name: new RegExp(`^${seller.name}, ${escapeRegExp(title)}, `),
   });
 }
 
@@ -87,9 +85,10 @@ test.describe("Inbox and chat", () => {
     await expect(
       page.getByLabel(new RegExp(`^${seller.name}, .+: Unread check`)).first(),
     ).toBeVisible();
-    await expect(shell.tab("Inbox")).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tablist")).toBeHidden();
 
     await page.goBack();
+    await expect(shell.tab("Inbox")).toHaveAttribute("aria-selected", "true");
     await expect(rowFor(page, listing.title)).not.toHaveAccessibleName(
       /\d+\+? unread$/,
     );

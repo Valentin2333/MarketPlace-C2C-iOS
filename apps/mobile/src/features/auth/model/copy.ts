@@ -3,7 +3,7 @@ export const authCopy = {
   loginSubtitle: "Log in to your account.",
   registerTitle: "Create an account",
   registerSubtitle: "Buy and sell anything, locally.",
-  agree: "By creating an account, you agree to our Terms and Privacy Policy.",
+  agree: "Creating an account means you accept these policies:",
   badCredentials: "Incorrect email or password. Please try again.",
   googleHint:
     "Signed up with Google? Use Continue with Google, or reset your password.",

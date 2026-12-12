@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import { brandedHeaderOptions } from "@/ui";
+import { brandedHeaderOptions, tabStackScreenOptions } from "@/ui";
 
 export const unstable_settings = {
   initialRouteName: "sell",
@@ -7,12 +7,7 @@ export const unstable_settings = {
 
 export default function SellLayout() {
   return (
-    <Stack
-      screenOptions={{
-        headerLargeTitleEnabled: true,
-        headerShadowVisible: false,
-      }}
-    >
+    <Stack screenOptions={tabStackScreenOptions}>
       <Stack.Screen
         name="sell"
         options={{ title: "Sell", ...brandedHeaderOptions }}

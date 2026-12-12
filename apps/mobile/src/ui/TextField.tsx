@@ -53,6 +53,7 @@ export function TextField({
   const invalid = Boolean(error);
   const showClear = clearable && !secure && Boolean(value) && !disabled;
   const description = error ?? helper;
+  const multiline = Boolean(inputProps.multiline);
 
   return (
     <View className={cx("gap-1.5", className)}>
@@ -67,16 +68,22 @@ export function TextField({
       </Text>
       <View
         className={cx(
-          "min-h-11 flex-row items-center gap-2 rounded-md bg-surface px-3",
+          "min-h-12 flex-row gap-2 rounded-md",
+          multiline ? "items-start" : "items-center",
+          disabled ? "bg-fill" : "bg-surface",
           invalid
-            ? "border-2 border-danger"
+            ? "border-2 border-danger px-[13px]"
             : focused
-              ? "border-2 border-tint"
-              : "border border-border",
+              ? "border-2 border-tint px-[13px]"
+              : "border border-border px-3.5",
           disabled && "opacity-50",
         )}
       >
-        {icon ? <Icon name={icon} size={18} color="labelSecondary" /> : null}
+        {icon ? (
+          <View className={multiline ? "pt-3.5" : undefined}>
+            <Icon name={icon} size={18} color="labelSecondary" />
+          </View>
+        ) : null}
         <TextInput
           ref={ref}
           testID={name ? `field-${name}` : inputProps.testID}
@@ -98,7 +105,10 @@ export function TextField({
             setFocused(false);
             onBlur?.(event);
           }}
-          className="min-h-11 flex-1 py-2.5 text-body text-label"
+          className={cx(
+            "flex-1 text-body text-label",
+            multiline ? "min-h-[120px] py-3" : "min-h-12 py-3",
+          )}
         />
         {showClear ? (
           <IconButton
@@ -124,8 +134,12 @@ export function TextField({
         ) : null}
       </View>
       {description ? (
-        <View className="flex-row items-start gap-1">
-          {invalid ? <Icon name="error" size={14} color="danger" /> : null}
+        <View className="flex-row items-start gap-1.5">
+          {invalid ? (
+            <View className="pt-0.5">
+              <Icon name="error" size={14} color="danger" />
+            </View>
+          ) : null}
           <Text
             variant="footnote"
             tone={invalid ? "danger" : "secondary"}

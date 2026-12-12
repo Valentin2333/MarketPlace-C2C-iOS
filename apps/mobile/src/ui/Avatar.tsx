@@ -57,15 +57,21 @@ export function Avatar({
       style={{ width: dimension, height: dimension }}
     >
       {uri ? (
-        <Image
-          source={{ uri }}
-          style={{ width: dimension, height: dimension }}
-          contentFit="cover"
-          cachePolicy="memory-disk"
-          recyclingKey={uri}
-          transition={150}
-          accessible={false}
-        />
+        <>
+          <Image
+            source={{ uri }}
+            style={{ width: dimension, height: dimension }}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            recyclingKey={uri}
+            transition={150}
+            accessible={false}
+          />
+          <View
+            pointerEvents="none"
+            className="absolute inset-0 rounded-full border border-separator"
+          />
+        </>
       ) : (
         <Text
           variant={initialsVariant[size]}

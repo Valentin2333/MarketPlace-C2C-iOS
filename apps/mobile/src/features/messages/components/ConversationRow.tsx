@@ -5,6 +5,7 @@ import { Pressable, View } from "react-native";
 import {
   Badge,
   contextMenuProps,
+  continuousCorners,
   formatCount,
   Icon,
   type MenuAction,
@@ -126,7 +127,7 @@ function ConversationRowBase({
     >
       <View
         testID={`conversation-${conversation.listingId}-${conversation.otherId}`}
-        className="flex-row items-center bg-surface pr-2"
+        className="flex-row items-center gap-2 bg-surface pr-2"
       >
         <Pressable
           {...contextMenuProps(actions, name)}
@@ -144,7 +145,7 @@ function ConversationRowBase({
           <View
             aria-hidden
             className="items-center justify-center overflow-hidden rounded-md bg-fill"
-            style={{ width: THUMB, height: THUMB }}
+            style={[continuousCorners, { width: THUMB, height: THUMB }]}
           >
             {imageUrl ? (
               <Image
@@ -171,38 +172,43 @@ function ConversationRowBase({
               >
                 {`${name} `}
               </Text>
-              <Text
-                variant="footnote"
-                tone={isUnread ? "tint" : "secondary"}
-                weight={isUnread ? "semibold" : "regular"}
-              >
-                {`${time} `}
-              </Text>
             </View>
             <Text variant="subheadline" tone="secondary" numberOfLines={1}>
               {`${listingTitle} `}
             </Text>
-            <View className="flex-row items-center gap-2">
-              <Text
-                variant="subheadline"
-                tone={isUnread ? "primary" : "secondary"}
-                weight={isUnread ? "semibold" : "regular"}
-                numberOfLines={1}
-                className="flex-1"
-              >
-                {`${preview} `}
-              </Text>
-              <Badge count={unread} />
-            </View>
+            <Text
+              variant="subheadline"
+              tone={isUnread ? "primary" : "secondary"}
+              weight={isUnread ? "semibold" : "regular"}
+              numberOfLines={1}
+            >
+              {`${preview} `}
+            </Text>
           </View>
         </Pressable>
-        <MoreButton
-          actions={actions}
-          title={name}
-          size={36}
-          color="labelSecondary"
-          accessibilityLabel={`${copy.moreActions}, ${name}`}
-        />
+        <View className="items-end gap-1 self-stretch py-3">
+          <Text
+            aria-hidden
+            variant="footnote"
+            tone={isUnread ? "tint" : "secondary"}
+            weight={isUnread ? "semibold" : "regular"}
+            className="pr-3"
+          >
+            {time}
+          </Text>
+          <View className="flex-row items-center gap-1">
+            <View aria-hidden>
+              <Badge count={unread} />
+            </View>
+            <MoreButton
+              actions={actions}
+              title={name}
+              size={36}
+              color="labelSecondary"
+              accessibilityLabel={`${copy.moreActions}, ${name}`}
+            />
+          </View>
+        </View>
       </View>
     </SwipeToDelete>
   );

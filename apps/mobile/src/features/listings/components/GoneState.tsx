@@ -16,7 +16,6 @@ export function GoneState({ title, body }: GoneStateProps) {
         body={body}
         action={{
           label: listingsCopy.browseListings,
-          variant: "tinted",
           onPress: () => router.navigate(routes.browse),
         }}
       />

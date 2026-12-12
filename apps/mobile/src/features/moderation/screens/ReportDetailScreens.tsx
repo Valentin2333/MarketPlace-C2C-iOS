@@ -299,7 +299,7 @@ function MessageReport({ reportId }: { reportId: string }) {
                   variant="footnote"
                   tone="secondary"
                   accessibilityRole="header"
-                  className="uppercase"
+                  className="uppercase tracking-[0.3px]"
                 >
                   {copy.reportedMessage}
                 </Text>

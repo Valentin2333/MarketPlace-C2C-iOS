@@ -10,16 +10,24 @@ function blockKey(block: InfoBlock): string {
 
 function Block({ block }: { block: InfoBlock }) {
   if (block.kind === "paragraph") {
-    return <Text selectable>{block.text}</Text>;
+    return (
+      <Text selectable className="leading-6">
+        {block.text}
+      </Text>
+    );
   }
   return (
     <View className="gap-2">
       {block.items.map((item) => (
         <View key={item.lead ?? item.text} className="flex-row gap-2">
-          <Text tone="secondary" importantForAccessibility="no">
+          <Text
+            tone="secondary"
+            importantForAccessibility="no"
+            className="leading-6"
+          >
             •
           </Text>
-          <Text className="flex-1" selectable>
+          <Text className="flex-1 leading-6" selectable>
             {item.lead ? (
               <Text weight="semibold">{`${item.lead} — `}</Text>
             ) : null}
@@ -38,16 +46,15 @@ export type InfoDocumentScreenProps = {
 export function InfoDocumentScreen({ document }: InfoDocumentScreenProps) {
   return (
     <ScreenScroll
-      contentContainerClassName="gap-6 px-5 py-6"
+      contentContainerClassName="w-full max-w-[640px] gap-6 self-center px-4 py-6"
       testID={`info-${document.id}`}
       focusable
       accessibilityLabel={document.title}
     >
       <View className="gap-2">
-        <Text variant="largeTitle" weight="bold" accessibilityRole="header">
-          {document.title}
+        <Text tone="secondary" className="leading-6">
+          {document.lead}
         </Text>
-        <Text tone="secondary">{document.lead}</Text>
         {document.lastUpdated ? (
           <Text variant="footnote" tone="secondary">
             {`Last updated: ${document.lastUpdated}`}
@@ -56,7 +63,7 @@ export function InfoDocumentScreen({ document }: InfoDocumentScreenProps) {
       </View>
       {document.sections.map((section) => (
         <View key={section.title} className="gap-3">
-          <Text variant="title3" weight="semibold" accessibilityRole="header">
+          <Text variant="title3" accessibilityRole="header">
             {section.title}
           </Text>
           {section.blocks.map((block) => (

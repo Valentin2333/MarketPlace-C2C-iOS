@@ -1,7 +1,7 @@
 import { Pressable, type PressableProps, View } from "react-native";
 import { fontScaleCaps } from "@/theme";
 import { Badge } from "./Badge";
-import { cx } from "./cx";
+import { cx, focusRingInset } from "./cx";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import { Text } from "./Text";
@@ -32,7 +32,8 @@ export function TabBarButton({
       style={columnReverse}
       aria-label={badge ? `${label}, ${badge} unread` : label}
       className={cx(
-        "min-h-11 flex-1 items-center justify-center gap-0.5 rounded-full px-1 py-1.5 outline-none transition-colors hover:bg-fill focus-visible:ring-2 focus-visible:ring-tint",
+        "min-h-[50px] flex-1 cursor-pointer items-center justify-center gap-0.5 rounded-full px-1 py-1.5 transition-colors hover:bg-fill",
+        focusRingInset,
         isFocused && "bg-tint-muted hover:bg-tint-muted",
       )}
     >
@@ -55,9 +56,9 @@ export function TabBarButton({
           <View
             aria-hidden
             importantForAccessibility="no-hide-descendants"
-            className="absolute -top-1 -right-2.5"
+            className="absolute -top-2 left-3.5"
           >
-            <Badge count={badge} />
+            <Badge count={badge} className="border-2 border-surface" />
           </View>
         ) : null}
       </View>
