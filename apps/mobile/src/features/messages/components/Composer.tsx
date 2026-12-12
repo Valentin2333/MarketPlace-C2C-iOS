@@ -82,7 +82,7 @@ export function Composer({
   return (
     <View
       testID="composer"
-      className="border-t border-separator bg-bg px-3 pt-2"
+      className="border-t border-separator bg-surface px-3 pt-2"
       style={{ paddingBottom: bottomPadding }}
     >
       {disabled && disabledReason ? (
@@ -112,7 +112,7 @@ export function Composer({
           accessibilityState={{ disabled }}
           maxLength={2000}
           style={{ maxHeight: MAX_HEIGHT }}
-          className="min-h-11 flex-1 rounded-[22px] bg-fill px-4 py-2.5 text-body text-label web:outline-none web:focus:ring-2 web:focus:ring-tint"
+          className="min-h-11 flex-1 rounded-[22px] border border-border bg-bg px-4 py-2.5 text-body text-label web:outline-none web:focus-visible:border-tint"
         />
         <IconButton
           testID="composer-send"

@@ -97,8 +97,8 @@ const PhotoTile = memo(function PhotoTile({
           accessibilityHint={index === 0 ? undefined : sellCopy.makeMain}
           className={
             broken
-              ? "h-24 w-24 overflow-hidden rounded-lg border-2 border-danger bg-skeleton"
-              : "h-24 w-24 overflow-hidden rounded-lg border border-separator bg-skeleton"
+              ? "h-24 w-24 overflow-hidden rounded-lg border-2 border-danger bg-fill"
+              : "h-24 w-24 overflow-hidden rounded-lg border border-separator bg-fill"
           }
         >
           {photo.status === "unreadable" ? (

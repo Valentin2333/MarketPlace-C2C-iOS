@@ -47,40 +47,6 @@ const softTone: Record<BadgeTone, TextTone> = {
   neutral: "secondary",
 };
 
-export type PhotoBadgeProps = {
-  label: string;
-  tone?: BadgeTone;
-  className?: string;
-};
-
-export function PhotoBadge({
-  label,
-  tone = "tint",
-  className,
-}: PhotoBadgeProps) {
-  return (
-    <View
-      accessible={false}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      className={cx(
-        "self-start rounded-sm px-1.5 py-0.5",
-        solidClass[tone],
-        className,
-      )}
-    >
-      <Text
-        variant="caption1"
-        weight="semibold"
-        tone={inkTone[tone]}
-        maxFontSizeMultiplier={fontScaleCaps.badge}
-      >
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 export function formatCount(count: number, max = 99): string {
   return count > max ? `${max}+` : String(count);
 }

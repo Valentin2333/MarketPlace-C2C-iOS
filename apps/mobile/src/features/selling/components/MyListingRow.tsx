@@ -57,7 +57,7 @@ export const MyListingRow = memo(function MyListingRow({
         className="min-h-20 flex-1 flex-row items-center gap-3 py-2.5 pl-3 hover:bg-fill active:bg-fill"
       >
         <View
-          className="h-16 w-16 overflow-hidden rounded-md bg-skeleton"
+          className="h-16 w-16 overflow-hidden rounded-md bg-fill"
           style={continuousCorners}
           aria-hidden
         >

@@ -1,6 +1,6 @@
 import { View } from "react-native";
 import { fontScaleCaps } from "@/theme";
-import { continuousCorners, cx } from "./cx";
+import { cx } from "./cx";
 import { Icon } from "./Icon";
 import { Text } from "./Text";
 
@@ -9,15 +9,12 @@ export type BrandMarkProps = { size?: number };
 export function BrandMark({ size = 28 }: BrandMarkProps) {
   return (
     <View
-      className="items-center justify-center bg-brand"
-      style={[
-        continuousCorners,
-        { width: size, height: size, borderRadius: size * 0.28 },
-      ]}
+      className="items-center justify-center bg-tint"
+      style={{ width: size, height: size, borderRadius: size * 0.22 }}
       accessible={false}
       importantForAccessibility="no-hide-descendants"
     >
-      <Icon name="cart" size={Math.round(size * 0.6)} color="onBrand" />
+      <Icon name="cart" size={Math.round(size * 0.62)} color="onTint" />
     </View>
   );
 }

@@ -10,7 +10,6 @@
     "lint": "biome check .",
     "tokens": "tsx scripts/build-tokens.ts",
     "icons": "tsx scripts/build-web-icons.ts",
-    "brand-assets": "tsx scripts/render-brand-assets.ts",
     "typegen": "expo customize tsconfig.json && uniwind generate-artifacts --css ./src/global.css --dts ./src/uniwind-types.d.ts",
     "typecheck": "pnpm run typegen && tsc -p tsconfig.json && tsc -p tsconfig.web.json && tsc -p tsconfig.node.json",
     "test": "jest",

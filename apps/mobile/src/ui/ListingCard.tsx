@@ -2,7 +2,7 @@ import { Image } from "expo-image";
 import { memo, type ReactNode } from "react";
 import { Platform, View } from "react-native";
 import { durations } from "@/theme";
-import { type BadgeTone, PhotoBadge } from "./Badge";
+import { Badge, type BadgeTone } from "./Badge";
 import { contextMenuProps, type MenuAction } from "./ContextMenu";
 import { continuousCorners, cx, placeholderKeys } from "./cx";
 import { Icon } from "./Icon";
@@ -93,7 +93,7 @@ function ListingCardView({
           />
           {badgeLabel ? (
             <View className="absolute top-2 left-2">
-              <PhotoBadge label={badgeLabel} tone={badgeTone} />
+              <Badge label={badgeLabel} tone={badgeTone} />
             </View>
           ) : null}
         </View>

@@ -101,7 +101,7 @@ export function FilterChip({
         webHitArea,
         selected
           ? "border border-tint bg-tint"
-          : "border border-separator bg-surface hover:bg-fill",
+          : "border border-border bg-surface hover:bg-fill",
         className,
       )}
     >

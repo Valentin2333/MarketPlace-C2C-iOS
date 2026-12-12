@@ -8,11 +8,11 @@ Edit `tokens.ts`, then run `pnpm --filter @marketplace/mobile run tokens` and co
 
 | Group | Classes / exports |
 |---|---|
-| Color roles | `bg`, `surface`, `elevated`, `glass`, `fill`, `skeleton`, `overlay`, `label`, `label-secondary`, `label-tertiary`, `separator`, `border`, `brand`, `on-brand`, `tint`, `tint-muted`, `success` / `warning` / `danger` / `info` (+ `-muted`), `on-tint`, `on-success`, `on-warning`, `on-danger`, `on-info`. Use as `bg-surface`, `text-label-secondary`, `border-border`. JS: `useColorTokens()`. |
-| Contrast | Every pair in `contrastPairs` is checked against WCAG AA by `contrast.test.ts` (4.5:1 text, 3:1 `border`, `brand` and `onBrand` on `brand`). Add a pair when you add a role. `brand` (persimmon) is the brand mark only; text and actions use `tint` (pine teal). The full palette and its rationale are in `docs/design/DESIGN.md`. |
+| Color roles | `bg`, `surface`, `elevated`, `glass`, `fill`, `skeleton`, `overlay`, `label`, `label-secondary`, `label-tertiary`, `separator`, `border`, `brand`, `tint`, `tint-muted`, `success` / `warning` / `danger` / `info` (+ `-muted`), `on-tint`, `on-success`, `on-warning`, `on-danger`, `on-info`. Use as `bg-surface`, `text-label-secondary`, `border-border`. JS: `useColorTokens()`. |
+| Contrast | Every pair in `contrastPairs` is checked against WCAG AA by `contrast.test.ts` (4.5:1 text, 3:1 `border` and `brand`). Add a pair when you add a role. `brand` is decoration and large text only; text uses `tint`. |
 | Type | `text-large-title`, `text-title1…3`, `text-headline`, `text-body`, `text-callout`, `text-subheadline`, `text-footnote`, `text-caption1`, `text-caption2`. Display roles (`largeTitle`, `title1…3`) use Manrope 700/800 with tight tracking; `headline` and smaller use the system font with Apple's sizes. Prefer `<Text variant>`; `family="display"` puts a text-sized string (a price) in Manrope. |
 | Spacing | 4-pt scale: `p-1` = 4, `p-4` = 16, `gap-6` = 24. |
-| Radii / shadow | `rounded-sm/md/lg/xl/2xl/full` (6/12/18/24/32); `shadow-sm/md/lg` (warm-tinted). `continuousCorners` adds iOS squircle corners. Never combine two `rounded-*` (or two utilities for the same property) in one `className`: the CSS order, not the string order, decides. |
+| Radii / shadow | `rounded-sm/md/lg/xl/2xl/full` (6/12/18/24/32); `shadow-sm/md/lg`. `continuousCorners` adds iOS squircle corners. Never combine two `rounded-*` (or two utilities for the same property) in one `className`: the CSS order, not the string order, decides. |
 | Motion | `durations`, `springs` (`snappy`, `gentle`, `bouncy`), `pressedScale`. |
 | Layout | `zIndex`, `MIN_TARGET` (44), `hitSlopFor(visualSize)`, `fontScaleCaps`. |
 | Appearance | `setAppearance("system" \| "light" \| "dark")`, `useColorSchemeName()`. |
@@ -106,5 +106,3 @@ Don't spread `{...field}`: its `onChange` is not a text callback. `TextField.for
 ## Licences
 
 Web icons in `icons.web.paths.ts` are glyph outlines from Material Symbols by Google, Apache License 2.0 (https://github.com/google/material-design-icons/blob/master/LICENSE). iOS uses SF Symbols through `expo-symbols`, under Apple's terms for use in apps on Apple platforms. Manrope (display type) by The Manrope Project Authors, SIL Open Font License 1.1, loaded from `@expo-google-fonts/manrope` (only the 700 and 800 files).
-
-The app icon, splash mark and favicon are rendered from `assets/images/brand-mark.svg` with `pnpm --filter @marketplace/mobile brand-assets` (Playwright from the e2e package, no raster tools).

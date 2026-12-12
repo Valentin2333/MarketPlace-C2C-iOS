@@ -144,7 +144,7 @@ function ConversationRowBase({
         >
           <View
             aria-hidden
-            className="items-center justify-center overflow-hidden rounded-md bg-skeleton"
+            className="items-center justify-center overflow-hidden rounded-md bg-fill"
             style={[continuousCorners, { width: THUMB, height: THUMB }]}
           >
             {imageUrl ? (
@@ -174,7 +174,7 @@ function ConversationRowBase({
               </Text>
               <Text
                 variant="footnote"
-                tone="secondary"
+                tone={isUnread ? "tint" : "secondary"}
                 weight={isUnread ? "semibold" : "regular"}
               >
                 {`${time} `}

@@ -277,7 +277,7 @@ export function ToggleRow({
             <View
               className={cx(
                 "size-[25px] rounded-full shadow-sm",
-                value ? "bg-on-tint" : "bg-surface",
+                value ? "bg-on-tint" : "bg-label-secondary",
               )}
             />
           </View>

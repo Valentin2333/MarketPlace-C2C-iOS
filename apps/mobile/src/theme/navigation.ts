@@ -5,7 +5,7 @@ export function navigationColors(scheme: ColorScheme) {
   return {
     primary: palette.tint,
     background: palette.bg,
-    card: palette.bg,
+    card: palette.surface,
     text: palette.label,
     border: palette.separator,
     notification: palette.danger,

@@ -28,8 +28,9 @@ export function SheetHeader({
       {trailing ? <View className="justify-center">{trailing}</View> : null}
       <IconButton
         icon="close"
-        variant="tinted"
+        variant="glass"
         size={32}
+        color="labelSecondary"
         accessibilityLabel={closeLabel}
         onPress={onDismiss}
       />

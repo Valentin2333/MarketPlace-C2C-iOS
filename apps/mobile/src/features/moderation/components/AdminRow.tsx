@@ -58,7 +58,7 @@ export function AdminRow({
             </Text>
           ) : null}
           {meta ? (
-            <Text variant="footnote" tone="tertiary">
+            <Text variant="footnote" tone="secondary">
               {meta}
             </Text>
           ) : null}

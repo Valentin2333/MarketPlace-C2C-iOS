@@ -2,6 +2,8 @@
 
 Status: ready for implementation on `feat/redesign`. This file is the single source of truth for the redesign. The engineer changes token values and component styling to match it. The reviewer audits against it. Where this file and older docs disagree (`apps/mobile/src/ui/README.md`, `docs/pdf/src/04-design-system.md`), this file wins, and those docs are updated as part of the work (see section 9).
 
+> **Owner decision, 2026-12-12: the original colour palette is kept.** The app and the website keep their original colours (sky-blue `tint` and `brand`, cool neutrals). The redesign is about placement, layout, spacing, buttons and an overall modern, clean look. Every colour value, the warm/persimmon/pine direction in sections 1 and 2, and the persimmon brand assets are superseded; see 2.0 and 8.5. Non-colour tokens (radii, spacing, shadow geometry, type scale, Manrope display type) still apply.
+
 Scope: visuals only. Routes, behaviour, copy, testIDs and accessibility semantics stay as they are (section 9.2).
 
 ---
@@ -46,6 +48,13 @@ The identity lives in four places only: the colour of neutrals, the tint, the br
 ---
 
 ## 2. Colour
+
+### 2.0 Original palette retained (owner decision, 2026-12-12)
+
+The owner decided on 2026-12-12 to keep the original colours of the app and the website. `apps/mobile/src/theme/tokens.ts` keeps every colour value from `main` in both modes: the sky-blue `tint` (`#0369a1` light, `#38bdf8` dark) and `brand` (`#0284c7` / `#38bdf8`), and the original cool neutrals (`bg` `#f2f5f8` / `#080c12`, `surface` `#ffffff` / `#0f1923`, and so on). No colour role is added: `onBrand` was dropped, and the brand mark is `tint` with an `onTint` cart again. Shadows keep the original `rgba(8, 12, 18, …)` colour; only their offsets and blur follow 4.3. `contrast.test.ts` checks the original pairs, which all pass.
+
+Sections 2.1 to 2.4 below are the warm palette that was proposed and **not adopted**. They are kept for the record only. Where any other section names a warm colour, persimmon, pine or linen, read it as the original role of the same name.
+
 
 ### 2.1 Palette
 
@@ -634,6 +643,16 @@ Searches with weak results:
 | 2. Sticky "Message seller" | **Stays inline**, as this spec says. |
 | 3. Custom font | **Manrope approved** for titles, prices and the wordmark only. Body and UI text stay on the system font. Only `Manrope_700Bold` and `Manrope_800ExtraBold` are loaded (per-weight subpath imports, so the other five files are not bundled). Web loads the bundled files same-origin, which the existing CSP (`font-src 'self' data:`) already allows. |
 
+### 8.5 Owner decision on colour (2026-12-12)
+
+| Decision | Effect |
+|---|---|
+| **Keep the original colour palette** of the app and the website. Focus the redesign on placement, layout, spacing, buttons and a modern, clean look. | Colour values in `tokens.ts` are the `main` values in both modes; `onBrand` is removed; `theme.generated.css` is regenerated. The navigation `card` (header background) is `surface` again. |
+| **Brand assets back to the originals.** | `brand-mark.svg`, `icon.png`, `splash-icon.png`, `favicon.png` and the splash backgrounds in `app.config.ts` (`#f4f8fb` / `#080c12`) are the `main` files. `BrandMark` is `tint` with radius `size × 0.22` and an `onTint` cart. The render script from 8.3 (1) was removed with the persimmon assets. 8.3 (1) is superseded. |
+| **Component colour usage back to the original.** | Unread time in the inbox is `tint` again; the composer bar is `surface` with a `bg` input and `border` outline (the capsule shape stays); thumbnails and photo tiles use `fill`; unselected chips use `border`; `EmptyState` is a `labelTertiary` glyph on `fill`; the search field is `fill` again (capsule shape and focus ring stay); the web switch knob is `labelSecondary` when off; moderation row age is `secondary`; the sheet close button is `glass` with a `labelSecondary` glyph; listing photo badges use the normal `Badge` again (no `PhotoBadge`). |
+| **Kept, because they are layout or cleanliness with existing tokens.** | Capsule buttons and their sizes and states, icon tiles in list rows (muted tones of existing roles), hairline `separator` outlines on cards and photos, the page-dot capsule on photos (`glass`, `label` dots: the original `onTint` dot is near-black in dark mode), prices in `label` with Manrope, radii and spacing, the alignment fixes, the empty default title for dynamic routes, and `LoadingState`. |
+| **Manrope stays** for titles, prices and the wordmark. | It is a neutral geometric sans and sits well with the original sky-blue palette; body and UI text stay on the system font. |
+
 ### 8.4 Conflicts the orchestrator should know about
 
 1. **Custom font vs "everything should feel like iOS".** This is resolved by keeping SF for all UI text. If the owner wants zero custom fonts, drop Manrope. Only 3.1–3.3 and 5.18 change: titles and prices fall back to SF Heavy (800) for display roles, and the palette still carries the identity.
@@ -706,7 +725,7 @@ Deviations and technical limits found while building. Each keeps to the principl
 3. **Web tab bar item height is 50, not 52.** The glass capsule's 1 px hairline counts toward the 64 pt `WEB_TAB_BAR_HEIGHT`, so items are 50 + 2 × 6 padding + 2 × 1 border = 64.
 4. **Wordmark weight.** 3.1 lists Manrope 700 for the wordmark with a subtitle; 5.18 says 800 in both layouts. The component spec (5.18) was followed: 800 everywhere.
 5. **Row focus ring.** `PressableScale` on web uses the inset ring when `scaleTo === 1` (rows, plain buttons and plain icon buttons, which also switch to an opacity press per 5.1/5.2) and the offset ring otherwise.
-6. **Listing photo badge.** Over photos the label badge is solid (5.10) through a small `PhotoBadge` in `Badge.tsx`; `Badge`'s own props are unchanged, and the badge stays hidden from VoiceOver as before (the card label carries it).
+6. **Listing photo badge.** The solid `PhotoBadge` from 5.10 was built and then removed by the colour decision in 8.5; listing cards use the normal muted `Badge` as on `main`.
 7. **Composer send glyph.** The iOS `send` glyph moved from `arrow.up.circle.fill` to `arrow.up`, because the `filled` 36 pt `IconButton` now draws the circle. The web glyph is unchanged.
 8. **Photo page dots** sit in a small glass capsule with `label` / `labelTertiary` dots, so they read on any photo in both modes (the old `onTint` dot was near-black on photos in dark mode).
 9. **Sell list** is a `FlatList`, so the inset-grouped look is drawn per item (rounded first and last rows, separator inset 88 to the title) instead of wrapping rows in `ListSection`, which would lose virtualisation.

@@ -37,10 +37,10 @@ export function SearchField({
   return (
     <View
       className={cx(
-        "min-h-11 flex-row items-center gap-2 rounded-full bg-surface",
+        "min-h-11 flex-row items-center gap-2 rounded-full bg-fill",
         focused
           ? "border-2 border-tint px-[13px]"
-          : "border border-separator px-3.5",
+          : "border border-transparent px-3.5",
         className,
       )}
     >

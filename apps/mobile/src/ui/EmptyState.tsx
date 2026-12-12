@@ -5,7 +5,6 @@ import { cx } from "./cx";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import { Text } from "./Text";
-import { tileBackgroundClass } from "./tileTone";
 
 export type StateAction = {
   label: string;
@@ -29,7 +28,7 @@ export function EmptyState({
   title,
   body,
   icon = "box",
-  iconColor = "tint",
+  iconColor = "labelTertiary",
   action,
   secondaryAction,
   className,
@@ -43,12 +42,7 @@ export function EmptyState({
         className,
       )}
     >
-      <View
-        className={cx(
-          "h-[72px] w-[72px] items-center justify-center rounded-full",
-          tileBackgroundClass(iconColor),
-        )}
-      >
+      <View className="h-[72px] w-[72px] items-center justify-center rounded-full bg-fill">
         <Icon name={icon} size={32} color={iconColor} />
       </View>
       <Text
