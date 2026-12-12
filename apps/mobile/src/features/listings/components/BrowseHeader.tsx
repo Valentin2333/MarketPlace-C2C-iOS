@@ -130,7 +130,6 @@ export function BrowseHeader({
             hasQuery
               ? {
                   label: listingsCopy.clearFilters,
-                  variant: "tinted",
                   onPress: onClearAll,
                 }
               : undefined

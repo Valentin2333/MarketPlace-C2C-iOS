@@ -46,7 +46,6 @@ function UserListings({ id }: { id: string }) {
           title: listingsCopy.userListingsEmpty,
           action: {
             label: listingsCopy.browseListings,
-            variant: "tinted",
             onPress: () => router.navigate(routes.browse),
           },
         }}

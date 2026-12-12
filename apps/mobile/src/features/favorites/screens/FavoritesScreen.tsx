@@ -4,7 +4,7 @@ import type { ListingSummary } from "@marketplace/shared";
 import { type Href, useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useRef } from "react";
 import { View } from "react-native";
-import { useRequireAuth, useSession } from "@/features/session";
+import { REGISTER_PATH, useRequireAuth, useSession } from "@/features/session";
 import {
   Button,
   EmptyState,
@@ -30,6 +30,7 @@ function listingKey(listing: ListingSummary): string {
 
 function GuestFavorites() {
   const requireAuth = useRequireAuth();
+  const router = useRouter();
   return (
     <View className="flex-1 bg-bg" testID="favorites-guest">
       <EmptyState
@@ -41,6 +42,10 @@ function GuestFavorites() {
           onPress: () => {
             requireAuth({ returnTo: FAVORITES_PATH });
           },
+        }}
+        secondaryAction={{
+          label: favoritesCopy.createAccount,
+          onPress: () => router.push(REGISTER_PATH),
         }}
       />
     </View>
