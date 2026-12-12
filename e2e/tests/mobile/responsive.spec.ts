@@ -61,7 +61,7 @@ test.describe("Layouts adapt to phone sizes", () => {
       }
     });
 
-    test(`the composer clears the tab bar on a ${size.width} pt wide phone`, async ({
+    test(`the composer sits at the bottom without a tab bar on a ${size.width} pt wide phone`, async ({
       page,
       loginAs,
     }) => {
@@ -70,16 +70,13 @@ test.describe("Layouts adapt to phone sizes", () => {
       await page.goto(`/messages/${fixtures.sellerBike.id}/${users.seller.id}`);
       const input = page.getByRole("textbox", { name: "Message" });
       await expect(input).toBeVisible();
+      await expect(page.getByRole("tablist")).toBeHidden();
       const box = await input.boundingBox();
-      const tabBar = await page
-        .getByRole("tablist")
-        .first()
-        .boundingBox()
-        .catch(() => null);
       expect(box).not.toBeNull();
       expect(box?.height).toBeLessThanOrEqual(46);
-      if (tabBar && box) {
-        expect(box.y + box.height).toBeLessThanOrEqual(tabBar.y - 8);
+      if (box) {
+        expect(box.y + box.height).toBeLessThanOrEqual(size.height - 8);
+        expect(box.y + box.height).toBeGreaterThanOrEqual(size.height - 24);
       }
     });
 
