@@ -28,7 +28,10 @@ export function SegmentedControl<T extends string>({
     <View
       accessibilityRole="tablist"
       accessibilityLabel={accessibilityLabel}
-      className={cx("flex-row rounded-full bg-fill p-0.5", className)}
+      className={cx(
+        "flex-row rounded-full bg-fill p-0.5 dark:bg-surface",
+        className,
+      )}
     >
       {segments.map((segment) => {
         const selected = segment.value === value;
@@ -47,7 +50,7 @@ export function SegmentedControl<T extends string>({
             className={cx(
               "min-h-11 flex-1 items-center justify-center rounded-full border px-2 transition-colors duration-150 motion-reduce:transition-none",
               selected
-                ? "border-transparent bg-elevated shadow-sm dark:border-separator"
+                ? "border-transparent bg-elevated shadow-sm dark:border-separator dark:bg-fill"
                 : "border-transparent hover:bg-separator active:bg-separator",
               focusRingInset,
             )}
