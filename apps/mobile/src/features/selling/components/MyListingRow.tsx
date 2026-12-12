@@ -54,7 +54,7 @@ export const MyListingRow = memo(function MyListingRow({
         haptic="none"
         scaleTo={0.99}
         accessibilityRole="button"
-        className="min-h-20 flex-1 flex-row items-center gap-3 py-2.5 pl-3 hover:bg-fill active:bg-fill"
+        className="min-h-20 flex-1 flex-row items-center gap-3 py-2.5 pl-4 hover:bg-fill active:bg-fill"
       >
         <View
           className="h-16 w-16 overflow-hidden rounded-md bg-fill"

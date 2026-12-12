@@ -239,7 +239,7 @@ export function PhotoPicker({
         )}
       </ScrollView>
       <Text variant="footnote" tone="secondary" className="px-4">
-        {sellCopy.photoHint(photos.length, MAX_PHOTOS)}
+        {sellCopy.photoHint(MAX_PHOTOS)}
       </Text>
     </View>
   );

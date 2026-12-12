@@ -4,7 +4,7 @@ import { Stack, useFocusEffect, useRouter } from "expo-router";
 import { type ReactElement, useCallback, useEffect, useMemo } from "react";
 import { FlatList, Platform, View } from "react-native";
 import { usePaginationOptions } from "@/data";
-import { useRequireAuth, useSession } from "@/features/session";
+import { REGISTER_PATH, useRequireAuth, useSession } from "@/features/session";
 import { useIsOnline } from "@/platform/network";
 import {
   Button,
@@ -80,19 +80,23 @@ function SellCta({
 function RowSeparator() {
   return (
     <View className="mx-4 bg-surface">
-      <View className="ml-[88px] h-px bg-separator" />
+      <View className="ml-[92px] h-px bg-separator" />
     </View>
   );
 }
 
 function GuestSell({ onLogIn }: { onLogIn: () => void }) {
+  const router = useRouter();
   return (
     <EmptyState
-      icon="tag.fill"
-      iconColor="tint"
+      icon="tag"
       title={sellCopy.guestTitle}
       body={sellCopy.guest}
       action={{ label: sellCopy.logIn, onPress: onLogIn }}
+      secondaryAction={{
+        label: sellCopy.createAccount,
+        onPress: () => router.push(REGISTER_PATH),
+      }}
       testID="sell-guest"
     />
   );

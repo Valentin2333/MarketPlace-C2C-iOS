@@ -5,6 +5,7 @@ export const sellCopy = {
   guest: "Sell your stuff in minutes. Log in to list an item.",
   guestTitle: "Sell on MarketPlace",
   logIn: "Log in",
+  createAccount: "Create account",
   listAnItem: "List an item",
   ctaTitle: "Got something to sell?",
   empty: "You haven't listed anything yet.",
@@ -18,8 +19,8 @@ export const sellCopy = {
   keepEditing: "Keep editing",
   discardNew: "Discard this listing? Your photos and details will be lost.",
   discardEdit: "Discard your changes?",
-  photoHint: (count: number, max: number) =>
-    `Up to ${max} photos · ${count}/${max} added. Tap a photo to make it the main one.`,
+  photoHint: (max: number) =>
+    `Up to ${max} photos. Tap a photo to make it the main one.`,
   prohibitedNotice: "No weapons, drugs, tobacco or counterfeit goods.",
   preparing: "Preparing photos…",
   uploading: (k: number, n: number) => `Uploading photo ${k} of ${n}…`,
