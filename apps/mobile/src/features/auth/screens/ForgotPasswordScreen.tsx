@@ -10,7 +10,7 @@ import { Controller, useForm } from "react-hook-form";
 import { View } from "react-native";
 import { haptics } from "@/platform/haptics";
 import { useIsOnline } from "@/platform/network";
-import { Button, Icon, KeyboardScreen, Text, TextField } from "@/ui";
+import { BrandMark, Button, Icon, KeyboardScreen, Text, TextField } from "@/ui";
 import { AuthHeader } from "../components/AuthHeader";
 import { FormBanner, type FormNotice } from "../components/FormBanner";
 import { InlineLink } from "../components/InlineLink";
@@ -117,7 +117,13 @@ export function ForgotPasswordScreen({ email }: ForgotPasswordScreenProps) {
       padded
       contentContainerClassName="w-full max-w-[440px] gap-5 self-center"
     >
-      <AuthHeader title={authCopy.forgotTitle} subtitle={authCopy.forgotBody} />
+      <View className="gap-4 pt-2">
+        <BrandMark size={56} />
+        <AuthHeader
+          title={authCopy.forgotTitle}
+          subtitle={authCopy.forgotBody}
+        />
+      </View>
       <FormBanner
         notice={
           notice ??

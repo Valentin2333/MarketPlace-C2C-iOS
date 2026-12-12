@@ -16,6 +16,7 @@ import { BrandMark, Button, KeyboardScreen, Text, TextField } from "@/ui";
 import { AuthHeader } from "../components/AuthHeader";
 import { FormBanner, type FormNotice } from "../components/FormBanner";
 import { InlineLink } from "../components/InlineLink";
+import { LegalLinks } from "../components/LegalLinks";
 import { SocialSignIn, useSocialButtons } from "../components/SocialSignIn";
 import { PROFILE_PATH, useCompleteSignIn } from "../hooks/useCompleteSignIn";
 import { useCountdown } from "../hooks/useCountdown";
@@ -246,22 +247,7 @@ export function RegisterScreen({ returnTo }: RegisterScreenProps) {
         <Text variant="footnote" tone="secondary" className="text-center">
           {authCopy.agree}
         </Text>
-        <View className="flex-row flex-wrap items-center justify-center">
-          <Button
-            label="Terms"
-            variant="plain"
-            size="small"
-            className="self-center"
-            onPress={() => router.push("/terms" as Href)}
-          />
-          <Button
-            label="Privacy Policy"
-            variant="plain"
-            size="small"
-            className="self-center"
-            onPress={() => router.push("/privacy" as Href)}
-          />
-        </View>
+        <LegalLinks includeHelp={false} />
       </View>
       <Button
         label={

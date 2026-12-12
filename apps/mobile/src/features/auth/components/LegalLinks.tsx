@@ -2,14 +2,20 @@ import { type Href, useRouter } from "expo-router";
 import { View } from "react-native";
 import { Button, Text } from "@/ui";
 
-const links: readonly { label: string; href: Href }[] = [
+const policyLinks: readonly { label: string; href: Href }[] = [
   { label: "Terms", href: "/terms" as Href },
-  { label: "Privacy", href: "/privacy" as Href },
-  { label: "Help", href: "/faq" as Href },
+  { label: "Privacy Policy", href: "/privacy" as Href },
 ];
 
-export function LegalLinks() {
+const helpLink = { label: "Help", href: "/faq" as Href };
+
+export type LegalLinksProps = {
+  includeHelp?: boolean;
+};
+
+export function LegalLinks({ includeHelp = true }: LegalLinksProps) {
   const router = useRouter();
+  const links = includeHelp ? [...policyLinks, helpLink] : policyLinks;
   return (
     <View className="flex-row flex-wrap items-center justify-center">
       {links.map((link, index) => (
