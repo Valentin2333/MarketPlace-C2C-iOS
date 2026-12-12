@@ -153,7 +153,7 @@ describe("labels", () => {
         time: "5m",
         unread: "2",
       }),
-    ).toBe("Maria, 5m, Bike, Hi, 2 unread");
+    ).toBe("Maria, Bike, Hi, 5m, 2 unread");
   });
 });
 

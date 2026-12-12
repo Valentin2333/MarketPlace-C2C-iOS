@@ -357,7 +357,7 @@ describe("Thread blocking", () => {
 
 describe("Inbox long-press blocking", () => {
   const rowLabel =
-    "Maria Seller, Now, Road bike, Is it still available?, 2 unread";
+    "Maria Seller, Road bike, Is it still available?, Now, 2 unread";
 
   async function renderInbox(
     features: Partial<ConfigFeatures>,

@@ -176,18 +176,14 @@ function ConversationRowBase({
             <Text variant="subheadline" tone="secondary" numberOfLines={1}>
               {`${listingTitle} `}
             </Text>
-            <View className="flex-row items-center gap-2">
-              <Text
-                variant="subheadline"
-                tone={isUnread ? "primary" : "secondary"}
-                weight={isUnread ? "semibold" : "regular"}
-                numberOfLines={1}
-                className="flex-1"
-              >
-                {`${preview} `}
-              </Text>
-              <Badge count={unread} />
-            </View>
+            <Text
+              variant="subheadline"
+              tone={isUnread ? "primary" : "secondary"}
+              weight={isUnread ? "semibold" : "regular"}
+              numberOfLines={1}
+            >
+              {`${preview} `}
+            </Text>
           </View>
         </Pressable>
         <View className="items-end gap-1 self-stretch py-3">
@@ -200,13 +196,18 @@ function ConversationRowBase({
           >
             {time}
           </Text>
-          <MoreButton
-            actions={actions}
-            title={name}
-            size={36}
-            color="labelSecondary"
-            accessibilityLabel={`${copy.moreActions}, ${name}`}
-          />
+          <View className="flex-row items-center gap-1">
+            <View aria-hidden>
+              <Badge count={unread} />
+            </View>
+            <MoreButton
+              actions={actions}
+              title={name}
+              size={36}
+              color="labelSecondary"
+              accessibilityLabel={`${copy.moreActions}, ${name}`}
+            />
+          </View>
         </View>
       </View>
     </SwipeToDelete>

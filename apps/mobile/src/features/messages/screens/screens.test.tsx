@@ -183,18 +183,18 @@ describe("InboxScreen", () => {
 
     expect(
       await screen.findByLabelText(
-        "Maria Seller, Now, Road bike, Is it still available?, 2 unread",
+        "Maria Seller, Road bike, Is it still available?, Now, 2 unread",
       ),
     ).toBeOnTheScreen();
     expect(
       screen.getByLabelText(
-        /^Unknown user, .+, Listing unavailable, You: See you then$/,
+        /^Unknown user, Listing unavailable, You: See you then, .+$/,
       ),
     ).toBeOnTheScreen();
 
     await fireEvent.press(
       screen.getByLabelText(
-        "Maria Seller, Now, Road bike, Is it still available?, 2 unread",
+        "Maria Seller, Road bike, Is it still available?, Now, 2 unread",
       ),
     );
     expect(mockPush).toHaveBeenCalledWith(threadPath);
