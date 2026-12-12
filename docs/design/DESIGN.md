@@ -626,7 +626,15 @@ Searches with weak results:
 | Brand mark is the same in both modes | Lighter persimmon in dark | A logo should be stable. `#cf5427` passes 3:1 on all dark surfaces (≥ 3.78). |
 | BrandTitle capped at 1.5× | Uncapped | It is navigation chrome. Uncapped at AX5 it overflows the bar. iOS caps nav titles the same way. This adds one item to the README's cap list. |
 
-### 8.3 Conflicts the orchestrator should know about
+### 8.3 Orchestrator decisions on the open questions
+
+| Question | Decision |
+|---|---|
+| 1. App icon, splash and favicon PNGs | **Regenerate.** `icon.png` (1024, opaque, full bleed), `splash-icon.png` (1024, transparent, rounded mark) and `favicon.png` (196, transparent, rounded mark) are rendered from `assets/images/brand-mark.svg` in persimmon with a white cart, by `apps/mobile/scripts/render-brand-assets.ts` (`pnpm --filter @marketplace/mobile brand-assets`). It drives the Playwright that the e2e package already has; no raster tool and no Python were added. Splash backgrounds are `#f6f3ee` / `#100e0c`. |
+| 2. Sticky "Message seller" | **Stays inline**, as this spec says. |
+| 3. Custom font | **Manrope approved** for titles, prices and the wordmark only. Body and UI text stay on the system font. Only `Manrope_700Bold` and `Manrope_800ExtraBold` are loaded (per-weight subpath imports, so the other five files are not bundled). Web loads the bundled files same-origin, which the existing CSP (`font-src 'self' data:`) already allows. |
+
+### 8.4 Conflicts the orchestrator should know about
 
 1. **Custom font vs "everything should feel like iOS".** This is resolved by keeping SF for all UI text. If the owner wants zero custom fonts, drop Manrope. Only 3.1–3.3 and 5.18 change: titles and prices fall back to SF Heavy (800) for display roles, and the palette still carries the identity.
 2. **Raster brand assets.** `assets/images/icon.png`, `splash-icon.png` and `favicon.png` are PNGs of the old sky-blue mark. The SVG can be updated in code, but regenerating PNGs needs a raster tool, which is not in the repo (and Python is not allowed). This needs an owner decision (open question 1).
@@ -689,7 +697,28 @@ Each PR must pass `pnpm lint` (Biome, no comments in code), `typecheck`, `test` 
 
 ---
 
+### 9.3 Implementation notes
+
+Deviations and technical limits found while building. Each keeps to the principles above.
+
+1. **Class conflicts resolve by CSS order, not by string order.** Uniwind and Tailwind apply two utilities for the same property in stylesheet order (for radii, `rounded-sm` beats `rounded-lg` and `rounded-full`; `rounded-xl` beats the rest). Components therefore never stack a default and an override for the same property: `Skeleton` only adds its default `rounded-sm` when the caller passes no `rounded-*`; `Button` picks one padding class per variant; cards that need padding 20 use `padded={false}` plus `p-5`. The README records the rule.
+2. **Display text is styled in `Text` through `style`, not a font class.** `displayFontStyle()` sets the per-weight family (with the system stack as the web fallback), `fontWeight: "normal"` and the tracking. Tracking is also emitted as `--text-*--letter-spacing` for the web utilities.
+3. **Web tab bar item height is 50, not 52.** The glass capsule's 1 px hairline counts toward the 64 pt `WEB_TAB_BAR_HEIGHT`, so items are 50 + 2 × 6 padding + 2 × 1 border = 64.
+4. **Wordmark weight.** 3.1 lists Manrope 700 for the wordmark with a subtitle; 5.18 says 800 in both layouts. The component spec (5.18) was followed: 800 everywhere.
+5. **Row focus ring.** `PressableScale` on web uses the inset ring when `scaleTo === 1` (rows, plain buttons and plain icon buttons, which also switch to an opacity press per 5.1/5.2) and the offset ring otherwise.
+6. **Listing photo badge.** Over photos the label badge is solid (5.10) through a small `PhotoBadge` in `Badge.tsx`; `Badge`'s own props are unchanged, and the badge stays hidden from VoiceOver as before (the card label carries it).
+7. **Composer send glyph.** The iOS `send` glyph moved from `arrow.up.circle.fill` to `arrow.up`, because the `filled` 36 pt `IconButton` now draws the circle. The web glyph is unchanged.
+8. **Photo page dots** sit in a small glass capsule with `label` / `labelTertiary` dots, so they read on any photo in both modes (the old `onTint` dot was near-black on photos in dark mode).
+9. **Sell list** is a `FlatList`, so the inset-grouped look is drawn per item (rounded first and last rows, separator inset 88 to the title) instead of wrapping rows in `ListSection`, which would lose virtualisation.
+10. **Order on Login / Register.** Social sign-in stays above the fields as today (6 lists it last) to keep focus order and the e2e flows unchanged. The legal links keep the small plain button style (`subheadline`) rather than `footnote`, because `Button` has no footnote size.
+11. **Apple button** is 52 tall with a capsule corner (26) to match `large` buttons.
+12. **Policy notice on the listing form** keeps its own view instead of `Banner`, because `Banner` is an `alert` live region and swapping would change what VoiceOver announces. It now matches the banner spacing and `subheadline` size.
+13. **Centred plain links.** A `plain` `Button` takes `self-start` unless the caller passes a `self-*` class, so links in centred groups pass `self-center`: "Change photo" under the avatar on Edit profile, "Forgot password?" on Log in, and the links in `InlineLink` and `LegalLinks`. On Register the agreement sentence is centred and the Terms / Privacy Policy row is centred under it (the old `-ml-2` optical inset is gone). `e2e/tests/mobile/alignment.spec.ts` checks the three centres within 2 px.
+14. **Not done here:** `docs/pdf/src/04-design-system.md` and `docs/assets/screens/*.png` still describe the old look; they need a docs pass and new captures.
+
 ## Open questions for the owner
+
+All three were decided by the orchestrator (8.3). Kept for the record:
 
 1. **App icon, splash and favicon PNGs.** Regenerate them in persimmon from the new SVG? It needs a raster step: a one-off export by the owner, or approval to add a dev-only Node tool. Until then, the home-screen icon stays sky blue.
 2. **Sticky "Message seller".** Should listing detail pin "Message seller" in a bottom bar (common in marketplaces) instead of inline? This spec keeps it inline, because pinning changes layout around the web tab bar and needs owner approval.
