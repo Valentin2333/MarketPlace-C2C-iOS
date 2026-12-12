@@ -22,10 +22,10 @@ export function GlassSurface({
       className={cx(
         glassBaseClass,
         shapeClass[shape],
-        "bg-surface supports-[backdrop-filter]:bg-glass motion-safe:transition-colors",
+        "bg-surface motion-safe:transition-colors",
         intensity === "clear"
-          ? "supports-[backdrop-filter]:backdrop-blur-md"
-          : "supports-[backdrop-filter]:backdrop-blur-xl supports-[backdrop-filter]:backdrop-saturate-150",
+          ? "supports-[backdrop-filter]:bg-glass supports-[backdrop-filter]:backdrop-blur-md"
+          : "supports-[backdrop-filter]:bg-surface/90 supports-[backdrop-filter]:backdrop-blur-2xl supports-[backdrop-filter]:backdrop-saturate-150",
         className,
       )}
     >

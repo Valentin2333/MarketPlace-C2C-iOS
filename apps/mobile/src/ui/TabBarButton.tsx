@@ -56,9 +56,9 @@ export function TabBarButton({
           <View
             aria-hidden
             importantForAccessibility="no-hide-descendants"
-            className="absolute -top-1 -right-2.5"
+            className="absolute -top-2 left-3.5"
           >
-            <Badge count={badge} className="ring-2 ring-surface" />
+            <Badge count={badge} className="border-2 border-surface" />
           </View>
         ) : null}
       </View>
