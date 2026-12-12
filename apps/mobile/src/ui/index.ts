@@ -166,6 +166,7 @@ export {
   type SkeletonProps,
   SkeletonText,
 } from "./Skeleton";
+export { isDynamicRoute, tabStackScreenOptions } from "./stackOptions";
 export { TabBarButton, type TabBarButtonProps } from "./TabBarButton";
 export {
   Text,
