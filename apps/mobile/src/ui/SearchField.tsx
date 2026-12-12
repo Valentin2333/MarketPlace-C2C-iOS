@@ -69,7 +69,7 @@ export function SearchField({
         enterKeyHint="search"
         role="searchbox"
         accessibilityLabel={accessibilityLabel ?? placeholder}
-        className="min-h-10 flex-1 py-2 text-body text-label outline-none"
+        className="min-h-10 flex-1 self-stretch py-2 text-body text-label outline-none"
       />
       {value.length > 0 ? (
         <IconButton
