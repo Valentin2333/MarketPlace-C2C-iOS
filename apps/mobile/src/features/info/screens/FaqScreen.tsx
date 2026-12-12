@@ -9,6 +9,7 @@ import {
   focusRingInset,
   Icon,
   ScreenScroll,
+  SectionHeader,
   Text,
 } from "@/ui";
 import { faqs } from "../model/content";
@@ -27,14 +28,9 @@ export function FaqScreen() {
       contentContainerClassName="w-full max-w-[640px] gap-6 self-center px-4 py-6"
       testID="info-faq"
     >
-      <View className="gap-2">
-        <Text variant="largeTitle" accessibilityRole="header">
-          Help & FAQ
-        </Text>
-        <Text tone="secondary" className="leading-6">
-          Everything you need to know about buying and selling on MarketPlace.
-        </Text>
-      </View>
+      <Text tone="secondary" className="leading-6">
+        Everything you need to know about buying and selling on MarketPlace.
+      </Text>
       <View
         className="overflow-hidden rounded-lg bg-surface"
         style={continuousCorners}
@@ -42,10 +38,13 @@ export function FaqScreen() {
         {faqs.map((faq, index) => {
           const expanded = open === index;
           return (
-            <View
-              key={faq.question}
-              className={index > 0 ? "border-t border-separator" : undefined}
-            >
+            <View key={faq.question}>
+              {index > 0 ? (
+                <View
+                  className="ml-4 h-px bg-separator"
+                  importantForAccessibility="no"
+                />
+              ) : null}
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ expanded }}
@@ -77,10 +76,8 @@ export function FaqScreen() {
           );
         })}
       </View>
-      <View className="gap-2">
-        <Text variant="headline" accessibilityRole="header">
-          Selling rules
-        </Text>
+      <View>
+        <SectionHeader title="Selling rules" />
         <Button
           label="What you can't sell"
           variant="tinted"

@@ -138,18 +138,6 @@ function EditProfileForm() {
               />
             </HeaderAction>
           ),
-          headerRight: () => (
-            <HeaderAction side="right">
-              <Button
-                label="Save"
-                variant="plain"
-                loading={saving}
-                disabled={!online || saving || avatar.preparing}
-                onPress={() => void onSubmit()}
-                testID="edit-save-header"
-              />
-            </HeaderAction>
-          ),
         }}
       />
       <KeyboardScreen contentContainerClassName="gap-5 px-4 py-6">

@@ -52,9 +52,6 @@ export function InfoDocumentScreen({ document }: InfoDocumentScreenProps) {
       accessibilityLabel={document.title}
     >
       <View className="gap-2">
-        <Text variant="largeTitle" accessibilityRole="header">
-          {document.title}
-        </Text>
         <Text tone="secondary" className="leading-6">
           {document.lead}
         </Text>
