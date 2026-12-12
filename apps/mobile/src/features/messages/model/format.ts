@@ -1,3 +1,4 @@
+import { formatPrice as formatSharedPrice } from "@marketplace/shared";
 import { copy } from "../copy";
 
 const MINUTE = 60_000;
@@ -72,16 +73,7 @@ export function formatDayLabel(iso: string, now: Date, locale: string): string {
 }
 
 export function formatPrice(price: number | null, locale: string): string {
-  if (price === null) return copy.priceOnRequest;
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency: "EUR",
-      maximumFractionDigits: Number.isInteger(price) ? 0 : 2,
-    }).format(price);
-  } catch {
-    return `€${price}`;
-  }
+  return formatSharedPrice(price, locale, copy.priceOnRequest);
 }
 
 export function previewText(body: string, fromMe: boolean): string {
