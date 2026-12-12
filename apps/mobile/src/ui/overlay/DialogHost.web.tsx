@@ -105,7 +105,7 @@ export function DialogHost() {
     <Modal
       transparent
       visible
-      animationType="fade"
+      animationType="none"
       onRequestClose={() => close(dialog, false)}
     >
       <View className="flex-1 items-center justify-end bg-overlay p-4 min-[600px]:justify-center">
