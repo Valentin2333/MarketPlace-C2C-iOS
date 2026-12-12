@@ -83,7 +83,9 @@ export function FaqScreen() {
         </Text>
         <Button
           label="What you can't sell"
-          variant="plain"
+          variant="tinted"
+          icon="block"
+          fullWidth
           onPress={() => router.push("/prohibited-items" as Href)}
         />
       </View>
