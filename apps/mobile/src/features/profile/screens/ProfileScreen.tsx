@@ -143,7 +143,11 @@ export function ProfileScreen() {
       ) : null}
       {banners}
       <List>
-        <Card padded={false} className="mx-4 gap-4 p-5" testID="profile-header">
+        <Card
+          padded={false}
+          className="mx-4 gap-4 px-5 pt-5 pb-2"
+          testID="profile-header"
+        >
           <View className="flex-row items-center gap-4">
             <Avatar
               name={name ?? profileCopy.unnamed}

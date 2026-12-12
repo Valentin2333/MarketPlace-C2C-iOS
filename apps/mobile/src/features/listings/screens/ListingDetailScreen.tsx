@@ -227,8 +227,8 @@ function ListingContent({ listing }: { listing: ListingDetail }) {
                   testID="listing-see-all"
                   label={listingsCopy.seeAllBy(sellerName)}
                   variant="plain"
+                  fullWidth
                   onPress={() => router.push(routes.userListings(seller.id))}
-                  className="self-start"
                 />
               </>
             ) : (
